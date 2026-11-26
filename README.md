@@ -23,7 +23,13 @@
 
 适合想了解折叠屏交互、比较不同屏幕布局，或展示多任务使用场景的用户。
 
-[观看演示视频（约 64 秒）](https://github.com/user-attachments/assets/ee175436-2e33-4813-834c-dd9afb31efb5)
+## 演示视频
+
+点击下方封面观看完整演示（约 3 分 28 秒，20.3 MB）。
+
+[![FoldMobileGym 演示视频：点击封面观看](media_sources/demo-poster.jpg)](media_sources/demo.mp4)
+
+[▶ 观看或下载演示视频](media_sources/demo.mp4)
 
 ## 界面预览
 

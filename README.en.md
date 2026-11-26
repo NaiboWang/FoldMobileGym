@@ -23,7 +23,13 @@ The current version includes **30 simulated apps**, covering everyday apps and s
 
 It is suited to anyone interested in foldable phone interactions, comparing screen layouts, or demonstrating multitasking scenarios.
 
-[Watch the demo (about 64 seconds)](https://github.com/user-attachments/assets/ee175436-2e33-4813-834c-dd9afb31efb5)
+## Demo Video
+
+Click the thumbnail below to watch the full demo (about 3 minutes 28 seconds, 20.3 MB).
+
+[![FoldMobileGym demo video: click to watch](media_sources/demo-poster.jpg)](media_sources/demo.mp4)
+
+[▶ Watch or download the demo video](media_sources/demo.mp4)
 
 ## Screenshots
 
