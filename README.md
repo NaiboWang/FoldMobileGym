@@ -27,7 +27,7 @@
 
 https://github.com/user-attachments/assets/29b14365-fbfa-48a8-a756-196291f48ebc
 
-[下载高清演示视频](media_sources/demo.mp4)
+[下载高清演示视频](https://github.com/NaiboWang/FoldMobileGym/releases/download/media-v0.3.0/demo.mp4)
 
 ## 界面预览
 

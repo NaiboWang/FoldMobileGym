@@ -25,11 +25,9 @@ It is suited to anyone interested in foldable phone interactions, comparing scre
 
 ## Demo Video
 
-Click the thumbnail below to watch the full demo (about 3 minutes 28 seconds, 20.3 MB).
+https://github.com/user-attachments/assets/29b14365-fbfa-48a8-a756-196291f48ebc
 
-[![FoldMobileGym demo video: click to watch](media_sources/demo-poster.jpg)](media_sources/demo.mp4)
-
-[▶ Watch or download the demo video](media_sources/demo.mp4)
+[download the HD demo video](https://github.com/NaiboWang/FoldMobileGym/releases/download/media-v0.3.0/demo.mp4)
 
 ## Screenshots
 
