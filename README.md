@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/f966935b-9064-4046-b4ae-e3cf732e9d3c
+
 # FoldMobileGym：面向 GUI Agent 研究的折叠屏手机交互仿真平台
 
 **简体中文** | [English](README.en.md)
@@ -25,11 +29,11 @@
 
 ## 演示视频
 
-点击下方封面观看完整演示（约 3 分 28 秒，20.3 MB）。
+点击下方封面观看完整演示。
 
-[![FoldMobileGym 演示视频：点击封面观看](media_sources/demo-poster.jpg)](media_sources/demo.mp4)
+https://github.com/user-attachments/assets/29b14365-fbfa-48a8-a756-196291f48ebc
 
-[▶ 观看或下载演示视频](media_sources/demo.mp4)
+[下载高清演示视频](media_sources/demo.mp4)
 
 ## 界面预览
 
