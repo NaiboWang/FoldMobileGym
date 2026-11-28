@@ -7,11 +7,11 @@
   "readmes": [
     {
       "path": "README.md",
-      "text_sha256_lf": "d212a90b816000912c5af68bd64de072a3e4dd656a03682752efd91699fd4548"
+      "text_sha256_lf": "9f6fd34b2c9c5faaeec04f1d9721e9e7c485611a46a2ebcdc9117d6d2369b556"
     },
     {
       "path": "README.en.md",
-      "text_sha256_lf": "b465991f1db5fb22bc8f5c7cefc5aefa85a9de0c1f6c1b248b569b11ba199330"
+      "text_sha256_lf": "15f124b9668583ac7c83df94fd9d4586e475c6c0dc16f1829ed7026de6685902"
     }
   ],
   "showcase_assets": [
@@ -466,7 +466,9 @@
   ],
   "source_url_scope": "Occurrences from the pinned manifest, not live requests, active-app reachability or a fresh source scan. Loopback examples are separate.",
   "demo": {
-    "readme_filenames": [],
+    "readme_filenames": [
+      "demo.mp4"
+    ],
     "local_receipts": [
       {
         "path": "media_sources/simulator-release.json",
@@ -480,7 +482,7 @@
       }
     ],
     "unsupported_remote_demo_references": 0,
-    "readme_links_have_matching_local_receipt": null,
+    "readme_links_have_matching_local_receipt": false,
     "network_or_media_content_verified": false
   }
 }
