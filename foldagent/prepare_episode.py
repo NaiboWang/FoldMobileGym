@@ -62,7 +62,11 @@ def load_episode(args):
 
 
 def main():
+    # The JSON protocol and diagnostics are consumed by automation as UTF-8.
+    # Configure stderr explicitly: isolated Python on Windows otherwise uses
+    # the active ANSI code page for errors containing non-ASCII paths.
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument("--task")
