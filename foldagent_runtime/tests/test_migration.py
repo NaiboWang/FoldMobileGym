@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -174,6 +175,60 @@ class RuntimeMigrationTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("--task-file", result.stderr)
         self.assertIn("foldagent_runtime", result.stderr)
+
+    def copy_cli_checkout(self, checkout):
+        (checkout / "foldagent").mkdir(parents=True)
+        shutil.copy2(ROOT / "foldagent/prepare_episode.py",
+                     checkout / "foldagent/prepare_episode.py")
+        shutil.copytree(ROOT / "foldagent_runtime", checkout / "foldagent_runtime",
+                        ignore=shutil.ignore_patterns("__pycache__", "tests"))
+
+    def prepare_with_legacy_streams(self, checkout, *args):
+        # Reproduce Windows redirected CP936 streams even on Linux CI. Disable
+        # UTF-8 mode explicitly; the CLI, not a caller flag, must set its protocol.
+        bootstrap = (
+            "import runpy, sys; "
+            "sys.stdout.reconfigure(encoding='cp936', errors='strict'); "
+            "sys.stderr.reconfigure(encoding='cp936', errors='strict'); "
+            "script = sys.argv.pop(1); sys.argv[0] = script; "
+            "runpy.run_path(script, run_name='__main__')"
+        )
+        return subprocess.run(
+            [sys.executable, "-I", "-X", "utf8=0", "-c", bootstrap,
+             str(checkout / "foldagent/prepare_episode.py"), *map(str, args)],
+            cwd=checkout.parent, capture_output=True,
+        )
+
+    def test_missing_catalog_emits_utf8_from_ascii_and_chinese_checkouts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ["checkout-ascii", "中文路径-折叠屏"]:
+                with self.subTest(checkout=name):
+                    checkout = Path(folder) / name
+                    self.copy_cli_checkout(checkout)
+                    result = self.prepare_with_legacy_streams(checkout, "--task", "G04-001")
+                    self.assertNotEqual(result.returncode, 0)
+                    stderr = result.stderr.decode("utf-8")  # strict: do not hide corrupt diagnostics
+                    self.assertIn("--task-file", stderr)
+                    self.assertIn(str((checkout / "foldagent_runtime/tasks/converted").resolve()), stderr)
+                    self.assertNotIn("\ufffd", stderr)
+                    self.assertEqual(result.stdout, b"")
+
+    def test_custom_episode_emits_utf8_from_ascii_and_chinese_checkouts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ["checkout-ascii", "中文路径-折叠屏"]:
+                with self.subTest(checkout=name):
+                    checkout = Path(folder) / name
+                    self.copy_cli_checkout(checkout)
+                    result = self.prepare_with_legacy_streams(
+                        checkout, "--task-file", EXAMPLES / "calculator.task.json",
+                        "--seed-file", EXAMPLES / "calculator.seed.json",
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8"))
+                    episode = json.loads(result.stdout.decode("utf-8"))
+                    self.assertEqual(episode["task"]["instruction"], self.task["instruction"])
+                    self.assertEqual(episode["task_hash"], _digest(episode["task"]))
+                    self.assertEqual(episode["seed_hash"], _digest(episode["seed_state"]))
+                    self.assertEqual(result.stderr, b"")
 
     def test_direct_validator_entry_works_after_package_rename(self):
         result = subprocess.run(

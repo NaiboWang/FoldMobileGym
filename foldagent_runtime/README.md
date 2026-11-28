@@ -20,6 +20,10 @@ The published task suite is in [`tasks/unfolded_static/`](../tasks/unfolded_stat
 
 Custom tasks use explicit `--task-file` and `--seed-file`. Optional `--task ID` registration expects `tasks/converted/<ID>.json`, `tasks/instances/<pair>/<instance>.json`, and the seed path declared by that instance, relative to this runtime directory. Registration must include the original task/seed hashes and complete instance contracts. No catalog is bundled.
 
+`foldagent/prepare_episode.py` emits both JSON on stdout and diagnostics on stderr as UTF-8. Subprocess callers should decode both streams strictly as UTF-8, including on Windows or when using Python isolated mode (`-I`). The CLI explicitly configures its streams rather than relying on `PYTHONUTF8`, which isolated Python ignores. Error exit codes and task/seed hash validation are unchanged.
+
+Runtime regressions include ASCII and Chinese checkout paths with simulated legacy CP936 streams, so this contract is also exercised by Linux CI.
+
 Run runtime regressions from the repository root:
 
 ```powershell
