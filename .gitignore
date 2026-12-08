@@ -37,3 +37,6 @@ Thumbs.db
 *.pt
 *.pth
 *.ckpt
+
+# Generated static project page (source lives in website/)
+.site/

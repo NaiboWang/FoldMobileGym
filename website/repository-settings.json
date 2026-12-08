@@ -1,0 +1,25 @@
+{
+  "homepage": "https://naibowang.github.io/FoldMobileGym/",
+  "topics": [
+    "foldable",
+    "foldable-phones",
+    "foldable-simulator",
+    "gui-agents",
+    "gui-automation",
+    "mobile-agent",
+    "mobile-gui",
+    "multimodal-agents",
+    "vision-language-models",
+    "human-computer-interaction",
+    "agent-benchmark",
+    "web-simulator",
+    "split-screen",
+    "multi-window",
+    "react",
+    "typescript",
+    "playwright",
+    "llm-agents",
+    "mobilegym",
+    "reproducible-research"
+  ]
+}
