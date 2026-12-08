@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://naibowang.github.io/FoldMobileGym/sitemap.xml

@@ -1,0 +1,91 @@
+name: Project page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'tasks/unfolded_static/manifest.json'
+      - 'README.md'
+      - 'media_sources/readme-screenshots/**'
+      - 'media_sources/demo-readme.mp4'
+      - '.github/workflows/project-page.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'tasks/unfolded_static/manifest.json'
+      - 'README.md'
+      - 'media_sources/readme-screenshots/**'
+      - 'media_sources/demo-readme.mp4'
+      - '.github/workflows/project-page.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages_enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.14.0'
+          package-manager-cache: false
+      - name: Test static site contracts
+        run: node --test website/test/*.test.mjs
+      - name: Build the public-asset allowlist (no frontend dependencies)
+        run: node website/build.mjs
+      - name: Upload the project page
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
+        with:
+          path: .site
+          retention-days: 7
+      - name: Detect whether the owner has enabled Actions-based Pages
+        id: pages
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import {appendFileSync} from 'node:fs';
+          const response = await fetch('https://api.github.com/repos/' + process.env.GITHUB_REPOSITORY + '/pages', {
+            headers: {Authorization: 'Bearer ' + process.env.GH_TOKEN, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}
+          });
+          if (!response.ok && ![403,404].includes(response.status)) throw new Error('Pages inspection failed: HTTP ' + response.status);
+          const config = response.ok ? await response.json() : null;
+          const enabled = config?.build_type === 'workflow';
+          appendFileSync(process.env.GITHUB_OUTPUT, 'enabled=' + enabled + '\n');
+          const message = enabled ? 'GitHub Pages is enabled; the main-branch artifact will be deployed.' : 'Site build passed. Deployment is pending: a repository admin must select Settings → Pages → Source: GitHub Actions, then rerun this workflow. No site has been published by this run.';
+          appendFileSync(process.env.GITHUB_STEP_SUMMARY, '## Project page\n\n' + message + '\n');
+          if (!enabled) console.log('::notice::' + message);
+          NODE
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.build.outputs.pages_enabled == 'true'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure the existing Pages site
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
