@@ -37,18 +37,6 @@ All screenshots below are from the simulator. The apps and data shown are simula
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | ![Launcher in the folded state](media_sources/readme-screenshots/launcher-folded.png) | ![Launcher in the unfolded state](media_sources/readme-screenshots/launcher-unfolded.png) |
 
-| Unfolded: side-by-side split screen                                                         | Folded: stacked split screen                                                         |
-| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| ![Two apps side by side when unfolded](media_sources/readme-screenshots/split-unfolded.png) | ![Two apps stacked after folding](media_sources/readme-screenshots/split-folded.png) |
-
-| Folded: note editor                                                                          | Unfolded: note list and editor                                                                            |
-| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| ![Note editor in the folded state](media_sources/readme-screenshots/notes-editor-folded.png) | ![Note list and editor in the unfolded state](media_sources/readme-screenshots/notes-editor-unfolded.png) |
-
-| Folded: weather forecast                                                                              | Unfolded: weather forecast                                                                                |
-| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| ![Weather forecast in the folded state](media_sources/readme-screenshots/weather-forecast-folded.png) | ![Weather forecast in the unfolded state](media_sources/readme-screenshots/weather-forecast-unfolded.png) |
-
 | Calendar                                                                                  | Calculator                                                                                    |
 | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | ![Calendar in the unfolded state](media_sources/readme-screenshots/calendar-unfolded.png) | ![Calculator in the unfolded state](media_sources/readme-screenshots/calculator-unfolded.png) |
