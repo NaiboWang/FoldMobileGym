@@ -101,9 +101,11 @@ const SearchPage: React.FC = () => {
   const recentSearches = useEbayStore(st => st.recentSearches);
   const setSearchCurrent = useEbayStore(st => st.setSearchCurrent);
   const recordSearchSnapshot = useEbayStore(st => st.recordSearchSnapshot);
+  const seededProducts = useEbayStore(st => st.seededProducts);
 
   // Async data
-  const [allProducts, setAllProducts] = useState<ProductItem[]>(getProductsSync() ?? []);
+  const [catalogProducts, setAllProducts] = useState<ProductItem[]>(getProductsSync() ?? []);
+  const allProducts = seededProducts ?? catalogProducts;
   const [allCategories, setAllCategories] = useState<CategoryDef[]>(getCategoriesSync() ?? []);
   useEffect(() => {
     if (!allProducts.length) loadProducts().then(setAllProducts);

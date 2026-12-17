@@ -1,3 +1,5 @@
+import { useLocale } from '@/os/locale';
+import { eventText } from '../utils/eventText';
 import React, { useContext, useEffect, useId, useRef } from 'react';
 import { UNSAFE_NavigationContext, useLocation } from 'react-router-dom';
 import { getTracker } from '@/os/utils/memoryHistoryTracker';
@@ -9,6 +11,7 @@ import { strings } from '../res/strings';
 import { stringsEn } from '../res/strings.en';
 
 export function CalendarDeleteDialog({ eventId }: { eventId: string }) {
+  const locale = useLocale();
   const event = useCalendarStore(state => state.events.find(event => event.id === eventId));
   const remove = useCalendarStore(state => state.deleteEvent);
   const { bindBack, bindTap, back } = useCalendarGestures();
@@ -43,7 +46,7 @@ export function CalendarDeleteDialog({ eventId }: { eventId: string }) {
         }
       }}>
       <h2 id={titleId}>{s.confirm_delete_event}</h2>
-      <p id={`${titleId}-target`}>{event?.title ?? s.event_not_found}</p>
+      <p id={`${titleId}-target`}>{event ? eventText(event.id, event, locale).title : s.event_not_found}</p>
       <div className="calendar-delete-buttons">
         <button ref={cancel} type="button" {...bindBack()}>{s.cancel}</button>
         <button type="button" disabled={!event} {...bindTap({ kind: 'action', id: 'calendar.event.delete.submit' }, {

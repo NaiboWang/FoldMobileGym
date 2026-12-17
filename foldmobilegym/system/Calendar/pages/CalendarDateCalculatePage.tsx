@@ -24,12 +24,12 @@ export const CalendarDateCalculatePage: React.FC = () => {
   const [startYmd, setStartYmd] = React.useState(() => toYmd(selectedDate));
   const [days, setDays] = React.useState('1');
   const [direction, setDirection] = React.useState<'after' | 'before'>('after');
-  const [calcResult, setCalcResult] = React.useState<string>('');
+  const [calcResult, setCalcResult] = React.useState<Date | null>(null);
 
   // interval
   const [fromYmd, setFromYmd] = React.useState(() => toYmd(selectedDate));
   const [toYmdValue, setToYmdValue] = React.useState(() => toYmd(selectedDate));
-  const [intervalResult, setIntervalResult] = React.useState<string>('');
+  const [intervalResult, setIntervalResult] = React.useState<number | null>(null);
 
   const doCalculate = () => {
     const start = TimeService.fromTimestamp(TimeService.parseToTimestamp(`${startYmd}T00:00:00`));
@@ -38,7 +38,7 @@ export const CalendarDateCalculatePage: React.FC = () => {
     const delta = Math.max(0, Math.trunc(n));
     const next = TimeService.fromTimestamp(start.getTime());
     next.setDate(start.getDate() + (direction === 'after' ? delta : -delta));
-    setCalcResult(`${toYmd(next)}（${next.getMonth() + 1}月${next.getDate()}日）`);
+    setCalcResult(next);
   };
 
   const doInterval = () => {
@@ -46,7 +46,7 @@ export const CalendarDateCalculatePage: React.FC = () => {
     const b = TimeService.fromTimestamp(TimeService.parseToTimestamp(`${toYmdValue}T00:00:00`));
     if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return;
     const diff = Math.round((b.getTime() - a.getTime()) / 86400000);
-    setIntervalResult(`${s.calculate_interval_result_prefix}${diff} ${s.day_unit}`);
+    setIntervalResult(diff);
   };
 
   return (
@@ -133,7 +133,10 @@ export const CalendarDateCalculatePage: React.FC = () => {
             {calcResult && (
               <div className="mt-2 bg-app-surface dark:bg-[#1c1c1e] border border-gray-100 dark:border-white/10 rounded-2xl p-4">
                 <div className="text-[13px] text-app-text-muted dark:text-gray-400">{s.calculate_result}</div>
-                <div className="mt-1 text-[16px] text-app-text dark:text-gray-100">{calcResult}</div>
+                <div className="mt-1 text-[16px] text-app-text dark:text-gray-100">
+                  {s.calculate_date_result.replace('{{date}}', toYmd(calcResult))
+                    .replace('{{month}}', String(calcResult.getMonth() + 1)).replace('{{day}}', String(calcResult.getDate()))}
+                </div>
               </div>
             )}
           </div>
@@ -166,10 +169,10 @@ export const CalendarDateCalculatePage: React.FC = () => {
               {s.calculate_start}
             </button>
 
-            {intervalResult && (
+            {intervalResult !== null && (
               <div className="mt-2 bg-app-surface dark:bg-[#1c1c1e] border border-gray-100 dark:border-white/10 rounded-2xl p-4">
                 <div className="text-[13px] text-app-text-muted dark:text-gray-400">{s.calculate_result}</div>
-                <div className="mt-1 text-[16px] text-app-text dark:text-gray-100">{intervalResult}</div>
+                <div className="mt-1 text-[16px] text-app-text dark:text-gray-100">{s.calculate_interval_result_prefix}{intervalResult} {Math.abs(intervalResult) === 1 ? s.day_unit_one : s.day_unit}</div>
               </div>
             )}
           </div>

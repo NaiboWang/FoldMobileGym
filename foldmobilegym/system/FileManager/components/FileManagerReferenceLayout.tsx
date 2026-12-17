@@ -7,6 +7,7 @@ import {
   IcBookmark,
   IcClock,
   IcFileText,
+  IcFilter,
   IcFolder,
   IcGrid,
   IcImage,
@@ -183,8 +184,9 @@ export const FileManagerReferenceHeader: React.FC<{
   showBack?: boolean;
   onBack?: () => void;
   onAdd?: () => void;
+  onFilter?: () => void;
   count: number;
-}> = ({ title, context, searchBindings, showBack = false, onBack, onAdd, count }) => {
+}> = ({ title, context, searchBindings, showBack = false, onBack, onAdd, onFilter, count }) => {
   const s = useAppStrings(strings, stringsEn);
   const [isUnfolded, setIsUnfolded] = React.useState(
     () => window.__FOLDAGENT__?.getState().posture === 'unfolded',
@@ -204,7 +206,7 @@ export const FileManagerReferenceHeader: React.FC<{
         <div className="fm-reference-pane-actions">
           <button type="button" {...searchBindings} aria-label={isUnfolded ? s.toolbar_search : undefined}><IcSearch size={25} /></button>
           <button type="button" onClick={onAdd} disabled={!onAdd} aria-label={isUnfolded ? s.toolbar_new_folder : undefined}><span className="fm-reference-plus">+</span></button>
-          <button type="button" disabled aria-label={isUnfolded ? s.toolbar_filter : undefined}><IcFilterReference /></button>
+          <button type="button" onClick={onFilter} disabled={!onFilter} aria-label={isUnfolded ? s.toolbar_filter : undefined}><IcFilter size={26} className="text-gray-700" strokeWidth={1.5} /></button>
         </div>
       </header>
       <div className="fm-reference-pane-context">{context ?? title}</div>
@@ -215,9 +217,3 @@ export const FileManagerReferenceHeader: React.FC<{
     </div>
   );
 };
-
-const IcFilterReference = () => (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 5h16l-6 7v5l-4 2v-7L4 5Z" />
-  </svg>
-);

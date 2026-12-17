@@ -2023,6 +2023,7 @@ export const stringsEn: Partial<Record<StringKey, string>> = {
   swipe_down_to: 'Swipe down to',
   messages_3: 'Messages',
   bubbles: 'Bubbles',
+  ai_assistant: 'AI Assistant',
   mi_ai: 'Mi AI',
   app_flashcards: 'App flashcards',
   minimize_window: 'Minimize window',

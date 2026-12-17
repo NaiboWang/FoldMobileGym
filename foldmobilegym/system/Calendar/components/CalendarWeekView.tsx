@@ -1,6 +1,8 @@
+import { eventText } from '../utils/eventText';
+import { useLocale } from '@/os/locale';
 import { useCalendarMainScrollName } from './CalendarSurfaceContext';
 import React from 'react';
-import { generateWeekDays, getWeekNumber, getLunarInfo, isSameDay, formatCalendarDateKey } from '../utils/calendarUtils';
+import { generateWeekDays, getWeekNumber, weekdayLabels, isSameDay, formatCalendarDateKey } from '../utils/calendarUtils';
 import { buildWeekEventLayout, formatWeekMinute } from '../utils/weekEventLayout';
 import { useCalendarWeekViewports, retainWeekOffset } from './CalendarWeekViewport';
 import type { CalendarEvent } from '../types';
@@ -23,10 +25,8 @@ interface CalendarWeekViewProps {
 export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({ currentDate, events, dayTapProps, eventTapProps, weekStartDay = 'monday' }) => {
     const mainScrollName = useCalendarMainScrollName();
   const s = useAppStrings(strings, stringsEn), snapshots = useCalendarWeekViewports();
-  const labels = weekStartDay === 'sunday'
-    ? [s.weekday_sun, s.weekday_mon, s.weekday_tue, s.weekday_wed, s.weekday_thu, s.weekday_fri, s.weekday_sat]
-    : [s.weekday_mon, s.weekday_tue, s.weekday_wed, s.weekday_thu, s.weekday_fri, s.weekday_sat, s.weekday_sun];
-  const days = generateWeekDays(currentDate, weekStartDay, labels);
+  const locale = useLocale();
+  const days = generateWeekDays(currentDate, weekStartDay, weekdayLabels(s, weekStartDay), locale);
   const layout = buildWeekEventLayout(events, days.map(day => day.date));
   const weekKey = layout[0].dateKey, dateKey = formatCalendarDateKey(currentDate);
   const columns = React.useRef<HTMLDivElement>(null), main = React.useRef<HTMLDivElement>(null), allDay = React.useRef<HTMLDivElement>(null);
@@ -104,17 +104,19 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({ currentDate,
             const selected = isSameDay(day.date, currentDate), key = layout[index].dateKey;
             return <button key={key} type="button" {...dayTapProps(day.date)} aria-pressed={selected}
               aria-label={`${key} ${day.weekDay}`} aria-current={day.isToday ? 'date' : undefined} data-calendar-week-date={key} data-calendar-week-today={day.isToday}>
-              <span>{day.weekDay}</span><strong>{day.date.getDate()}</strong><small>{getLunarInfo(day.date).label}</small>
+              <span>{day.weekDay}</span><strong>{day.date.getDate()}</strong><small>{day.lunarLabel}</small>
             </button>;
           })}
         </div>
         {hasAllDay && <div ref={allDay} className="calendar-week-allday" style={{ gridTemplateColumns: gridColumns }}
           data-scroll-container="weekAllDay" data-scroll-direction="vertical" onScroll={remember}>
           <span className="calendar-week-allday-label">{s.label_all_day_value}</span>
-          {layout.map(day => <div key={day.dateKey}>{day.allDay.map(event =>
-            <button key={event.id} type="button" className="calendar-week-all-event" {...eventTapProps(event, day.dateKey)}
+          {layout.map(day => <div key={day.dateKey}>{day.allDay.map(event => {
+            const { title } = eventText(event.id, event, locale);
+            return <button key={event.id} type="button" className="calendar-week-all-event" {...eventTapProps(event, day.dateKey)}
               data-calendar-week-event={event.id} data-calendar-week-day={day.dateKey}
-              aria-label={`${day.dateKey} ${s.label_all_day_value} ${event.title}`} title={event.title}>{event.title}</button>)}</div>)}
+              aria-label={`${day.dateKey} ${s.label_all_day_value} ${title}`} title={title}>{title}</button>;
+          })}</div>)}
         </div>}
         {empty && <div className="calendar-week-empty">{s.week_empty}</div>}
         <div ref={main} className="calendar-week-time-scroll" data-scroll-container={mainScrollName} data-scroll-direction="vertical" onScroll={remember}>
@@ -126,15 +128,16 @@ export const CalendarWeekView: React.FC<CalendarWeekViewProps> = ({ currentDate,
             <div className="calendar-week-days" style={{ left: dimens.weekGutterWidth }}>
               {layout.map(day => <div key={day.dateKey} className="calendar-week-day-column">
                 {day.timed.map(segment => {
+                  const { title } = eventText(segment.event.id, segment.event, locale);
                   const label = `${formatWeekMinute(segment.startMinutes)}–${formatWeekMinute(segment.endMinutes)}`;
                   const continues = segment.continuesBefore || segment.continuesAfter;
                   return <button key={segment.event.id} type="button" className="calendar-week-timed-event"
                     {...eventTapProps(segment.event, day.dateKey)} data-calendar-week-event={segment.event.id} data-calendar-week-day={day.dateKey}
-                    aria-label={`${day.dateKey} ${segment.event.title} ${label}${continues ? ' ' + s.week_continues : ''}`}
-                    title={`${segment.event.title} · ${label}`}
+                    aria-label={`${day.dateKey} ${title} ${label}${continues ? ' ' + s.week_continues : ''}`}
+                    title={`${title} · ${label}`}
                     style={{ top: segment.topMinutes * pxPerMinute, height: (segment.bottomMinutes - segment.topMinutes) * pxPerMinute,
                       left: `calc(${segment.lane * 100 / segment.laneCount}% + 2px)`, width: `calc(${100 / segment.laneCount}% - 4px)` }}>
-                    <strong>{segment.event.title}</strong><small>{label}</small>{continues && <span aria-hidden="true">↔</span>}
+                    <strong>{title}</strong><small>{label}</small>{continues && <span aria-hidden="true">↔</span>}
                   </button>;
                 })}
                 {day.dateKey === nowKey && <div className="calendar-week-now" style={{ top: nowMinute * pxPerMinute }} aria-hidden="true"><span>{formatWeekMinute(nowMinute)}</span></div>}

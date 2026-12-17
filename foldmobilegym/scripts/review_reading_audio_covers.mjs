@@ -15,6 +15,11 @@ try {
   await page.evaluate(({locale,posture})=>{window.__OS__.locale.setLocale(locale);window.__FOLDAGENT__.setPosture(posture);},{locale,posture});
   await openPilotApp(page,'wechat_reading','/');await page.click('[data-app-id="wechat_reading"] [data-trigger="tab.audiobooks"]');
   const grid='[data-app-id="wechat_reading"] .wr-audio-recommend-grid';await page.waitForSelector(grid+' > div', {visible:true});
+  const activeTab='[data-app-id="wechat_reading"] button[aria-current="page"]';
+  const audioRoute=await page.evaluate(()=>window.__OS__.getAppRoute('wechat_reading')?.path);
+  await page.click(activeTab);
+  assert.equal(await page.evaluate(()=>window.__OS__.getAppRoute('wechat_reading')?.path),audioRoute);
+  assert.deepEqual(errors,[],'Clicking the selected audiobooks tab must not throw');
   const measure=async()=>page.$eval(grid,el=>{const box=el.firstElementChild.firstElementChild.getBoundingClientRect();return {ratio:box.width/box.height,count:el.children.length,overflow:el.scrollWidth>el.clientWidth+2};});
   const before=await measure();assert.ok(before.count>0&&!before.overflow);assert.ok(Math.abs(before.ratio-(posture==='unfolded'?1:.75))<.03,`unexpected ${posture} cover ratio ${before.ratio}`);
   const ids=async()=>page.$$eval(grid+' > div',els=>els.map(el=>JSON.parse(el.getAttribute('data-trigger-params')).bookId));

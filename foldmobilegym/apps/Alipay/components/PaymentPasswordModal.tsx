@@ -151,7 +151,7 @@ export const PaymentPasswordModal: React.FC<PaymentPasswordModalProps> = ({
   );
 
   const PasswordDots = () => (
-    <div className="flex gap-2 justify-center">
+    <div className="flex gap-2 justify-center" data-payment-pin-length={password.length} data-payment-pin-error={error || undefined}>
       {[0, 1, 2, 3, 4, 5].map((index) => (
         <div
           key={index}
@@ -296,7 +296,7 @@ export const PaymentPasswordModal: React.FC<PaymentPasswordModalProps> = ({
               {error && <div className="text-[#FF3B30] text-sm animate-pulse">{s.incorrect_payment_password}</div>}
             </div>
 
-            <div className="flex gap-2 mb-4">
+            <div className="flex gap-2 mb-4" data-payment-pin-length={password.length} data-payment-pin-error={error || undefined}>
               {[0, 1, 2, 3, 4, 5].map((index) => (
                 <div
                   key={index}

@@ -1,3 +1,4 @@
+import { useFileFilter } from '../components/useFileFilter';
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { useFileManagerGestures } from '../hooks/useFileManagerGestures';
 import { FileManagerReferenceHeader, FileManagerReferenceShell } from '../components/FileManagerReferenceLayout';
@@ -31,9 +32,11 @@ export const PrivatePage: React.FC = () => {
     () => { const counts = FileSystem.getDestructiveOperationCounts(); return `${counts.deleted}:${counts.moved}`; },
   );
   const removePrivate = useFileManagerStore(state => state.removePrivate);
+  const filter = useFileFilter();
   const items = privateIds
     .map(id => ({ id, node: FileSystem.getNodeById(id) }))
-    .filter((entry): entry is { id: string; node: FSNode } => Boolean(entry.node));
+    .filter((entry): entry is { id: string; node: FSNode } => Boolean(entry.node))
+    .filter(entry => filter.matches(entry.node));
 
   const openItem = (item: FSNode) => {
     if (!ownsList() || FileSystem.getNode(item.path)?.id !== item.id) return;
@@ -48,7 +51,7 @@ export const PrivatePage: React.FC = () => {
   return (
     <FileManagerReferenceShell section="private" settingsBindings={bindTap('settings.open')}>
       <div className="h-full bg-app-surface flex flex-col">
-        <FileManagerReferenceHeader title={s.directory_private} searchBindings={bindTap('search.open')} count={items.length} />
+        <FileManagerReferenceHeader title={s.directory_private} searchBindings={bindTap('search.open')} onFilter={filter.toggle} count={items.length} />
         <div className="fm-compact-toolbar">
           <CollapsingToolbar
             title={s.directory_private}
@@ -68,10 +71,11 @@ export const PrivatePage: React.FC = () => {
         </div>
         <div className="flex-1 min-h-0 flex flex-col overflow-y-auto" data-scroll-container="main" data-scroll-direction="vertical">
           <div className="fm-compact-only" style={{ height: TOOLBAR_SPACER_HEIGHT }} />
+        {filter.panel}
           {items.length === 0 ? (
             <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-gray-400 gap-3">
               <IcLock size={48} />
-              <span>{s.private_empty}</span>
+              <span>{filter.active ? s.search_no_results : s.private_empty}</span>
             </div>
           ) : (
             <div className="divide-y divide-gray-100">

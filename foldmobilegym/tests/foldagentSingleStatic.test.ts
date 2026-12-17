@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 vi.mock('../os/FileSystemService',()=>({initFileSystem:vi.fn(),getNode:vi.fn(),getFileContentToken:vi.fn(),readFile:vi.fn(),writeFile:vi.fn(),snapshotFileSystem:vi.fn()}));
-import {staticSingleContract,validateStaticSingle,judgeStaticSingle,prepareSingleFiles,refreshSingleFiles,singleFileSnapshot} from '../foldagent_single_app_static';
+import {staticSingleContract,validateStaticSingle,judgeStaticSingle,prepareSingleFiles,validateBenchmarkFiles,refreshSingleFiles,singleFileSnapshot} from '../foldagent_single_app_static';
 import {singleAppContract,validateSingleAppInitial,judgeSingleApp,observeSingleApp} from '../foldagent_single_app_contract';
 import {initFileSystem,getNode,getFileContentToken,readFile,writeFile,snapshotFileSystem} from '../os/FileSystemService';
 const root=path.resolve(import.meta.dirname,'../..');
@@ -65,6 +65,20 @@ describe('single-app Static v3 admission and grading',()=>{
     const c=example(rows.find((r:any)=>r.card==='SA13')).c;
     await prepareSingleFiles({single_app_files:[1,2].map(i=>({path:'/sdcard/FoldAgentSingle/'+i,text:'data',mime:'text/plain'}))},c);
     expect(calls).toEqual(['ready','write','write']);
+  });
+  it('rejects incomplete and same-size corrupted initial file fixtures', async () => {
+    const archive = '/sdcard/FoldAgentSingle/archive/';
+    const text = {path: archive + 'list.txt', text: 'one'};
+    const image = {path: archive + 'photo.png', base64: 'AQID', mime: 'image/png'};
+    const node = (path: string) => ({id: path, path, type: 'file' as const});
+    vi.mocked(getNode).mockImplementation(path => path === text.path ? node(path) as any : null);
+    vi.mocked(readFile).mockResolvedValue(new Blob(['one']));
+    await expect(validateBenchmarkFiles([text, image])).rejects.toThrow(image.path);
+    vi.mocked(getNode).mockImplementation(path => node(path) as any);
+    vi.mocked(readFile).mockImplementation(async path => new Blob([path === text.path ? 'one' : new Uint8Array([1, 2, 4])]));
+    await expect(validateBenchmarkFiles([text, image])).rejects.toThrow('Benchmark fixture content mismatch');
+    vi.mocked(readFile).mockImplementation(async path => new Blob([path === text.path ? 'one' : new Uint8Array([1, 2, 3])]));
+    await expect(validateBenchmarkFiles([text, image])).resolves.toBeUndefined();
   });
   it('invalidates bytes on same-ID metadata reconstruction and on same-size content writes',async()=>{
     const c=example(rows.find((r:any)=>r.card==='SA13')).c;

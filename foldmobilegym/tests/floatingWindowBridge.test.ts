@@ -8,6 +8,16 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 describe('volatile floating bridge state', () => {
+  it('uses the active display for default sizes and preserves explicit bounds', () => {
+    for (const posture of ['unfolded', 'half_folded', 'folded'] as const) {
+      setPosture(posture);
+      expect(setFloatingWindow('a').multi_window.floating?.bounds).toEqual(
+        posture === 'folded' ? { x: 0.38, y: 0.09, width: 0.58, height: 0.45 }
+          : { x: 0.61, y: 0.08, width: 0.36, height: 0.56 });
+      const custom = { x: 0.1, y: 0.2, width: 0.45, height: 0.7 };
+      expect(setFloatingWindow('a', custom).multi_window.floating?.bounds).toEqual(custom);
+    }
+  });
   it('publishes task identity and normalized bounds without a fake second app', () => {
     setFloatingWindow('task-notes');
     expect(getState().multi_window).toMatchObject({ mode: 'floating', primary_task_id: 'task-notes', secondary_task_id: null,

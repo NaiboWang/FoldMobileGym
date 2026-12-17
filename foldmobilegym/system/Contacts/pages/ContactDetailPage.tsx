@@ -11,7 +11,7 @@ import { toggleStarred, useContact } from '../state';
 import { ChevronRightIcon, IcSymbolBack, IcSymbolDelete, IcSymbolMessages, IcSymbolMore, IcSymbolPhone } from '../res/icons';
 import { strings } from '../res/strings';
 import { stringsEn } from '../res/strings.en';
-import { localizeContactLabel } from '../utils/localizedText';
+import { localizeCallLogText, localizeContactLabel } from '../utils/localizedText';
 import { primaryContactPhone } from '../utils/contactPhone';
 import { useContactDetailOwner } from '../hooks/useContactDetailOwner';
 import { isFavoriteContactOrigin } from '../utils/detailOrigin';
@@ -96,7 +96,7 @@ export const ContactDetailPage: React.FC = () => {
     const address = normalizeNumber(number);
     if (!address) { showToast(s.contact_no_phone); return; }
     // Borrow a compose Activity so back returns here without replacing a warm SMS task.
-    window.__OS__?.startActivity({ action: 'ACTION_VIEW', scheme: 'sms', data: { address } });
+    window.__OS__?.startActivity({ action: 'ACTION_VIEW', scheme: 'sms', data: { address } }, { newTask: true });
   };
 
   return (
@@ -346,9 +346,9 @@ export const ContactDetailPage: React.FC = () => {
                     <div className="flex items-center gap-3 min-w-0">
                       <CallTypeBadge type={entry.type ?? 'incoming'} />
                       <div className="min-w-0">
-                        <div className="text-[15px] font-semibold text-app-text truncate">{entry.dateText}</div>
+                        <div className="text-[15px] font-semibold text-app-text truncate">{localizeCallLogText(entry.dateText, locale)}</div>
                         <div className="text-[12px] text-gray-400 mt-0.5 truncate">
-                          {entry.locationText || ({
+                          {localizeCallLogText(entry.locationText || '', locale) || ({
                             incoming: s.call_type_incoming,
                             outgoing: s.call_type_outgoing,
                             missed: s.call_type_missed,

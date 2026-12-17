@@ -29,12 +29,18 @@ try {
   const text = async value => { for (const char of value) await press(char); };
   await open();
   assert.equal((await read()).calculationCount, 0);
-  await text('24.8'); await press('×'); await press('2');
+  const selectedOperator = () => page.$$eval(`${app} .calculator-reference-keypad [aria-pressed="true"]`,
+    buttons => buttons.map(button => button.textContent.trim()));
+  await text('24.8');
+  await press('×');
+  assert.deepEqual(await selectedOperator(), ['×']);
+  await press('2');
   const draft = await read();
   for (const posture of ['folded', 'unfolded', 'half_folded']) {
     await page.evaluate(posture => window.__FOLDAGENT__.setPosture(posture), posture);
     await new Promise(resolve => setTimeout(resolve, 400));
     assert.deepEqual(await read(), draft);
+    assert.deepEqual(await selectedOperator(), ['×']);
     assert.equal(await page.$eval(`${app} [data-calculator-display]`, el => el.textContent.trim()), '2');
     const clipped = await page.$eval(app, el => {
       const outer = el.getBoundingClientRect();
@@ -55,6 +61,7 @@ try {
   assert.deepEqual(await read(), draft);
   await press('=');
   assert.equal((await read()).calculations[0].result, 49.6);
+  assert.deepEqual(await selectedOperator(), []);
   await page.reload({ waitUntil: 'domcontentloaded' }); await open();
   assert.equal((await read()).display, '49.6');
   await press('AC');

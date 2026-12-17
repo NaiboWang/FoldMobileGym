@@ -107,9 +107,11 @@ const ItemDetailPage: React.FC = () => {
   const isEn = locale === 'en';
   const numberLocale = isEn ? 'en-US' : 'zh-CN';
 
-  const [allProducts, setAllProducts] = useState<ProductItem[]>(getProductsSync() ?? []);
+  const seededProducts = useEbayStore(state => state.seededProducts);
+  const [catalogProducts, setCatalogProducts] = useState<ProductItem[]>(getProductsSync() ?? []);
+  const allProducts = seededProducts ?? catalogProducts;
   useEffect(() => {
-    if (!allProducts.length) loadProducts().then(setAllProducts);
+    if (!allProducts.length) loadProducts().then(setCatalogProducts);
   }, []);
 
   const product = useMemo(
@@ -149,6 +151,17 @@ const ItemDetailPage: React.FC = () => {
   const isOffer = product.buyingFormat === 'offer';
   const isAuction = product.buyingFormat === 'auction';
   const isSaved = Array.isArray(savedItems) && savedItems.includes(product.id);
+
+  const watchlistButton = {
+    'data-action': 'item.watchlist.toggle',
+    'data-action-params': JSON.stringify({ productId: product.id }),
+    'aria-pressed': isSaved,
+    'aria-label': isSaved ? s.item_remove_from_watchlist : s.item_add_to_watchlist,
+    onClick: () => {
+      toggleSavedItem(product.id);
+      setNotice(isSaved ? s.item_removed_from_watchlist : s.item_added_to_watchlist);
+    },
+  };
 
   // 货币
   const cur = getCurrency(product.location);
@@ -220,10 +233,13 @@ const ItemDetailPage: React.FC = () => {
             alt={title}
             onError={showImageFallback}
           />
-          <div className="absolute bottom-3 right-3 bg-white/90 rounded-full px-3 py-1.5 flex items-center space-x-1 shadow-sm">
-            <span className="text-sm font-medium text-black">{watcherCount}</span>
-            <IcHeart size={18} className="text-black" />
-          </div>
+          <button type="button" {...watchlistButton}
+            className="absolute bottom-0 right-0 p-3">
+            <span className="bg-white/90 rounded-full px-3 py-2 flex items-center space-x-1 shadow-sm">
+              <span className="text-sm font-medium text-black">{watcherCount}</span>
+              <IcHeart size={18} className={isSaved ? 'text-red-500 fill-current' : 'text-black'} />
+            </span>
+          </button>
         </div>
 
         {/* ── Thumbnail strip ── */}
@@ -337,7 +353,7 @@ const ItemDetailPage: React.FC = () => {
               {s.item_make_offer}
             </button>
           )}
-          <button type="button" data-action="item.watchlist.toggle" data-action-params={JSON.stringify({ productId: product.id })} onClick={() => { toggleSavedItem(product.id); setNotice(isSaved ? s.item_removed_from_watchlist : s.item_added_to_watchlist); }} className="w-full h-12 border-2 border-gray-300 text-black font-medium text-base rounded-full flex items-center justify-center space-x-2">
+          <button type="button" {...watchlistButton} className="w-full h-12 border-2 border-gray-300 text-black font-medium text-base rounded-full flex items-center justify-center space-x-2">
             <IcHeart size={18} className="text-black" />
             <span>{isSaved ? s.item_remove_from_watchlist : s.item_add_to_watchlist}</span>
           </button>

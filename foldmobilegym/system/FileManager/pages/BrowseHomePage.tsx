@@ -1,3 +1,4 @@
+import { useFileFilter } from '../components/useFileFilter';
 /**
  * Browse Home Page
  * 
@@ -102,7 +103,11 @@ export const BrowseHomePage: React.FC = () => {
     back();
   };
   
-  const [storageItems, setStorageItems] = useState<FSNode[]>([]);
+  const [rootItems, setStorageItems] = useState<FSNode[]>([]);
+  const filter = useFileFilter();
+  const storageItems = filter.active && filter.kind !== 'directory'
+    ? FileSystem.searchFiles('', { path: '/sdcard/', type: 'file' }).filter(filter.matches)
+    : rootItems.filter(filter.matches);
   const [scrollTop, setScrollTop] = useState(0);
   const [toast, setToast] = useState({ message: '', visible: false });
 
@@ -256,7 +261,7 @@ export const BrowseHomePage: React.FC = () => {
         <FileManagerReferenceHeader
           title={s.directory_my_files}
           searchBindings={bindTap('search.open')}
-          count={storageItems.length}
+          onFilter={filter.toggle} count={storageItems.length}
         />
       ) : null}
       <div className="fm-compact-toolbar">
@@ -277,7 +282,7 @@ export const BrowseHomePage: React.FC = () => {
         ) : (
           <>
             <button type="button" className="w-10 h-10 flex items-center justify-center" aria-label={s.toolbar_search} {...bindTap('search.open')}><IcSearch size={26} /></button>
-            <ToolbarIconButton icon={IcFilter} label={s.toolbar_filter} />
+            <ToolbarIconButton icon={IcFilter} onClick={filter.toggle} label={s.toolbar_filter} />
             <ToolbarIconButton icon={IcMoreVert} label={s.toolbar_more} />
           </>
         )}
@@ -292,6 +297,7 @@ export const BrowseHomePage: React.FC = () => {
         data-scroll-direction="vertical"
       >
         <div className="fm-compact-only" style={{ height: TOOLBAR_SPACER_HEIGHT }} />
+        {!isSelecting && filter.panel}
         <div className="fm-compact-only">
         <CollapsingLargeTitle
           title={isSelecting ? (selectedIds.size > 0 ? `${s.selected_prefix}${selectedIds.size}${s.item_count_suffix}` : s.select_items_prompt) : s.tab_browse}
@@ -300,7 +306,7 @@ export const BrowseHomePage: React.FC = () => {
         </div>
 
         {/* Categories Section */}
-        <div className="fm-compact-only px-6 mb-4 mt-1">
+        <div className="fm-compact-only px-6 mb-4 mt-1" style={filter.active ? { display: 'none' } : undefined}>
           <div className="flex justify-between items-center mb-3">
             <span className="text-[15px] font-medium text-gray-400">{s.section_file_type}</span>
             <button className="text-[14px] text-gray-400 flex items-center gap-0.5">
@@ -333,6 +339,7 @@ export const BrowseHomePage: React.FC = () => {
           </div>
           
           <div className="fm-reference-file-list space-y-0.5">
+            {!storageItems.length && <p className="py-6 text-center text-gray-500">{s.search_no_results}</p>}
             {storageItems.map(item => {
               const Icon = getFileIcon(item);
               const iconColor = getFileIconColor(item);

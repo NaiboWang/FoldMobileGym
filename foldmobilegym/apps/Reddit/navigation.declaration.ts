@@ -757,6 +757,9 @@ export const NAVIGATION_DECLARATION = {
             }
           ]
         },
+        { id: 'postComments.postMenu', search: { sheet: 'post' }, description: '帖子菜单', actions: [
+          { id: 'postComments.post.save.toggle', label: '保存或取消保存帖子', behavior: 'toggle', scope: 'item', paramsSchema: { postId: 'string' } },
+        ] },
         { id: 'postComments.sort', search: { sheet: 'sort' }, description: '评论排序弹层', actions: [
           { id: 'postComments.sort.select.best', label: '评论排序-默认', behavior: 'select' },
           { id: 'postComments.sort.select.top', label: '评论排序-热门', behavior: 'select' },
@@ -823,6 +826,13 @@ export const NAVIGATION_DECLARATION = {
   ],
   
   transitions: [
+    {
+      id: 'postComments.postMenu.open',
+      from: { path: '/post/:postId', search: { sheet: null } },
+      to: '/post/:postId', search: { sheet: 'post' }, searchParams: {}, preserveParams: ['commentId'],
+      mode: 'push', params: { postId: 'string' }, label: '打开帖子菜单',
+      ui: { placement: 'topbar', icon: 'more', gesture: 'tap' },
+    },
     {
       id: 'postComments.sort.open',
       from: { path: '/post/:postId', search: { sheet: null } },

@@ -1,3 +1,4 @@
+import { eventText, accountName } from '../utils/eventText';
 import { useCalendarEventId } from '../hooks/useCalendarEventId';
 import { useCalendarMainScrollName } from '../components/CalendarSurfaceContext';
 import React from 'react';
@@ -34,9 +35,10 @@ export const CalendarEventDetailPage: React.FC = () => {
 
   const event = eventId ? calendarEvents.find(e => e.id === eventId) : undefined;
 
+  const text = event && eventText(event.id, event, locale);
   const range = event ? formatCalendarRange(event.startTs, event.endTs, event.allDay, locale) : null;
 
-  if (!event) {
+  if (!event || !text) {
     return (
       <div className="calendar-event-detail relative flex flex-col h-full bg-app-surface dark:bg-black text-black dark:text-white pt-10">
         <div inert={showDeleteConfirm || undefined} style={{ display: 'contents' }}>
@@ -74,7 +76,7 @@ export const CalendarEventDetailPage: React.FC = () => {
       <div className="calendar-event-detail-content flex-1 overflow-y-auto px-4 pb-24" data-scroll-container={mainScrollName} data-scroll-direction="vertical">
         <div className="bg-app-surface dark:bg-[#1c1c1e] rounded-3xl overflow-hidden shadow-sm border border-gray-100 dark:border-white/10">
           <div className="px-5 pt-5 pb-4">
-            <div className="text-[20px] font-semibold text-app-text dark:text-gray-100 break-words">{event.title}</div>
+            <div className="text-[20px] font-semibold text-app-text dark:text-gray-100 break-words">{text.title}</div>
             <div className="text-[13px] text-gray-400 mt-1 break-words">
               {range ? <><p data-calendar-range-start>{s.label_start_time}: {range.start}</p><p data-calendar-range-end>{s.label_end_time}: {range.end}</p></> : s.detail_time_unavailable}
               {event.allDay && <p data-calendar-all-day-boundary>{s.label_all_day_value} · {s.detail_all_day_boundary}</p>}
@@ -86,14 +88,14 @@ export const CalendarEventDetailPage: React.FC = () => {
           <div className="px-5 py-4">
             <div className="text-[13px] text-app-text-muted dark:text-gray-400">{s.label_calendar_account}</div>
             <div className="text-[15px] text-app-text dark:text-gray-100 mt-1 break-words">
-              {event.calendarAccount ?? s.default_account}
+              {accountName(event.calendarAccount, s.default_account)}
             </div>
           </div>
 
           {event.location && <>
             <div className="h-px bg-gray-100 dark:bg-white/10 mx-5" />
             <div className="px-5 py-4"><div className="text-[13px] text-app-text-muted dark:text-gray-400">{s.detail_location_label}</div>
-              <div data-calendar-location className="text-[15px] text-app-text dark:text-gray-100 mt-1 whitespace-pre-wrap break-words">{event.location}</div>
+              <div data-calendar-location className="text-[15px] text-app-text dark:text-gray-100 mt-1 whitespace-pre-wrap break-words">{text.location}</div>
             </div>
           </>}
 
@@ -116,7 +118,7 @@ export const CalendarEventDetailPage: React.FC = () => {
               <div className="px-5 py-4">
                 <div className="text-[13px] text-app-text-muted dark:text-gray-400">{s.detail_notes_label}</div>
                 <div className="text-[15px] text-app-text dark:text-gray-100 mt-1 whitespace-pre-wrap break-words">
-                  {event.description}
+                  {text.description}
                 </div>
               </div>
             </>

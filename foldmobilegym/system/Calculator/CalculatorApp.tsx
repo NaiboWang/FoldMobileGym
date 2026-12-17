@@ -74,6 +74,7 @@ const CalculatorNavigationHandler: React.FC = () => {
 
 const CalculatorContent: React.FC = () => {
   const display = useCalculatorStore(s => s.display);
+  const operator = useCalculatorStore(s => s.operator);
   const editor = useCalculatorStore(s => s.expressionEditor);
   const { taskId, activityId } = useActivityContext();
   const location = useLocation();
@@ -93,11 +94,12 @@ const CalculatorContent: React.FC = () => {
     return 'text-2xl';
   };
 
-  const Btn = ({ label, actionProps, className = '' }: {
-    label: string; actionProps: React.HTMLAttributes<HTMLButtonElement>; className?: string;
+  const Btn = ({ label, actionProps, className = '', pressed }: {
+    label: string; actionProps: React.HTMLAttributes<HTMLButtonElement>; className?: string; pressed?: boolean;
   }) => (
     <button
       {...actionProps}
+      aria-pressed={pressed}
       className={`calculator-reference-key h-16 w-16 rounded-full text-xl font-medium flex items-center justify-center transition-opacity active:opacity-60 ${className}`}
     >
       {label}
@@ -126,22 +128,22 @@ const CalculatorContent: React.FC = () => {
         <Btn label="AC" actionProps={bindTap({ kind: 'action', id: 'calculator.home.clear' }, { onTrigger: clear })} className="bg-gray-400 text-black" />
         <Btn label="+/-" actionProps={bindTap({ kind: 'action', id: 'calculator.home.sign' }, { onTrigger: toggleSign })} className="bg-gray-400 text-black" />
         <Btn label="%" actionProps={bindTap({ kind: 'action', id: 'calculator.home.percent' }, { onTrigger: handlePercent })} className="bg-gray-400 text-black" />
-        <Btn label="÷" actionProps={bindTap({ kind: 'action', id: 'calculator.home.operator.press' }, { params: { value: '/' }, onTrigger: () => handleOp('/') })} className="bg-app-primary" />
+        <Btn label="÷" pressed={operator === '/'} actionProps={bindTap({ kind: 'action', id: 'calculator.home.operator.press' }, { params: { value: '/' }, onTrigger: () => handleOp('/') })} className="bg-app-primary" />
 
         <Btn label="7" actionProps={bindTap({ kind: 'action', id: 'calculator.home.keypad.press' }, { params: { value: '7' }, onTrigger: () => handleInput('7') })} className="bg-gray-800" />
         <Btn label="8" actionProps={bindTap({ kind: 'action', id: 'calculator.home.keypad.press' }, { params: { value: '8' }, onTrigger: () => handleInput('8') })} className="bg-gray-800" />
         <Btn label="9" actionProps={bindTap({ kind: 'action', id: 'calculator.home.keypad.press' }, { params: { value: '9' }, onTrigger: () => handleInput('9') })} className="bg-gray-800" />
-        <Btn label="×" actionProps={bindTap({ kind: 'action', id: 'calculator.home.operator.press' }, { params: { value: '*' }, onTrigger: () => handleOp('*') })} className="bg-app-primary" />
+        <Btn label="×" pressed={operator === '*'} actionProps={bindTap({ kind: 'action', id: 'calculator.home.operator.press' }, { params: { value: '*' }, onTrigger: () => handleOp('*') })} className="bg-app-primary" />
 
         <Btn label="4" actionProps={bindTap({ kind: 'action', id: 'calculator.home.keypad.press' }, { params: { value: '4' }, onTrigger: () => handleInput('4') })} className="bg-gray-800" />
         <Btn label="5" actionProps={bindTap({ kind: 'action', id: 'calculator.home.keypad.press' }, { params: { value: '5' }, onTrigger: () => handleInput('5') })} className="bg-gray-800" />
         <Btn label="6" actionProps={bindTap({ kind: 'action', id: 'calculator.home.keypad.press' }, { params: { value: '6' }, onTrigger: () => handleInput('6') })} className="bg-gray-800" />
-        <Btn label="-" actionProps={bindTap({ kind: 'action', id: 'calculator.home.operator.press' }, { params: { value: '-' }, onTrigger: () => handleOp('-') })} className="bg-app-primary" />
+        <Btn label="-" pressed={operator === '-'} actionProps={bindTap({ kind: 'action', id: 'calculator.home.operator.press' }, { params: { value: '-' }, onTrigger: () => handleOp('-') })} className="bg-app-primary" />
 
         <Btn label="1" actionProps={bindTap({ kind: 'action', id: 'calculator.home.keypad.press' }, { params: { value: '1' }, onTrigger: () => handleInput('1') })} className="bg-gray-800" />
         <Btn label="2" actionProps={bindTap({ kind: 'action', id: 'calculator.home.keypad.press' }, { params: { value: '2' }, onTrigger: () => handleInput('2') })} className="bg-gray-800" />
         <Btn label="3" actionProps={bindTap({ kind: 'action', id: 'calculator.home.keypad.press' }, { params: { value: '3' }, onTrigger: () => handleInput('3') })} className="bg-gray-800" />
-        <Btn label="+" actionProps={bindTap({ kind: 'action', id: 'calculator.home.operator.press' }, { params: { value: '+' }, onTrigger: () => handleOp('+') })} className="bg-app-primary" />
+        <Btn label="+" pressed={operator === '+'} actionProps={bindTap({ kind: 'action', id: 'calculator.home.operator.press' }, { params: { value: '+' }, onTrigger: () => handleOp('+') })} className="bg-app-primary" />
 
         <div className="col-span-2">
           <button

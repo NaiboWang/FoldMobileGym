@@ -2,16 +2,17 @@
 
 import { combineEvidenceChecks, effectiveViolationCounts, inferWrongTargetCommits } from './foldagent_evaluator';
 import { getPriceNoteTaskContract, judgePriceNote } from './foldagent_price_note_judge';
-import { workflowContract, judgeWorkflow, observeWorkflow, workflowAppContext, workflowWindowMatches } from './foldagent_workflow_contract';
+import { workflowContract, judgeWorkflow, observeWorkflow, workflowAppContext, workflowTargetVisible, workflowWindowMatches, workflowVisible } from './foldagent_workflow_contract';
+import { postureTransitionContract, PostureTransitionJudge } from './foldagent_posture_transition';
 import { singleAppContract, judgeSingleApp, observeSingleApp, validateSingleAppInitial } from './foldagent_single_app_contract';
-import { staticSingleContract, prepareSingleFiles, refreshSingleFiles, singleFileSnapshot } from './foldagent_single_app_static';
+import { staticSingleContract, prepareSingleFiles, prepareBenchmarkFiles, validateBenchmarkFiles, refreshSingleFiles, singleFileSnapshot } from './foldagent_single_app_static';
 import { workflowActivity, workflowRoute, workflowRecoveryIdentity } from './foldagent_workflow_recovery';
 import { AppNavigatorRegistry } from './os/AppNavigatorRegistry';
 import { captureRetainedApps, retainedAppIds, retainedContextEqual } from './foldagent_recovery_context';
 import { settleShopNavigation } from './foldagent_navigation_settle';
 import { validateInitialWindow, settleInitialWindow, type InitialWindowConfig } from './foldagent_initial_window';
 import { getInstalledPackageIds } from './os/installedPackageIds';
-import { objectContains } from './foldagent_rules';
+import { matchesAnswer, matchesRecordChange, objectContains } from './foldagent_rules';
 import { compareRecoveredForm, countBusinessCommits, hasCartEntryProgress, hasDraftEntryProgress, hasTargetCommitProgress, isExpectedShopRoute, targetAppIds } from './foldagent_progress';
 import { resolveMeituanShops } from './apps/MeituanWaimai/data';
 import { menuFactKey, menuFactRequirements } from './apps/MeituanWaimai/sourceFacts';
@@ -28,7 +29,7 @@ type Posture = 'folded' | 'unfolded' | 'tabletop';
 type AgentAction = { id: string; kind?: string; params?: Dict; timestamp?: number; valid?: boolean; terminal?: boolean };
 type EpisodeMetadata = { task_hash: string; seed_hash: string; run_metadata: Dict };
 
-type Rule = { path: string; op: 'eq' | 'neq' | 'contains' | 'contains_object' | 'count_eq' | 'unchanged' | 'delta_eq'; value: any };
+type Rule = { path: string; op: 'eq' | 'neq' | 'contains' | 'contains_object' | 'count_eq' | 'unchanged' | 'delta_eq' | 'record_change' | 'answer'; value: any };
 type TaskEvent = {
   event_id: string;
   controller: 'benchmark';
@@ -259,7 +260,9 @@ const waitForRecoveryContext = async (appId: string, before: any, timeoutMs = 25
 };
 const visibleInteractionContext = (includeUntaggedScroll = false) => {
   const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const paymentPin = Array.from(document.querySelectorAll<HTMLElement>('[data-payment-pin-length]')).find(isVisibleField);
   return {
+    ...(paymentPin ? { payment_pin: { length: Number(paymentPin.dataset.paymentPinLength), error: Boolean(paymentPin.dataset.paymentPinError) } } : {}),
     // A screenshot changes when a visible tagged container scrolls even if
     // business state and focused input do not. Exclude hidden/background
     // containers; a wheel at a boundary still has unchanged offsets.
@@ -326,6 +329,8 @@ export class FoldAgentBenchmarkController {
   private workflowSplitEdit = false;
   private workflowClosedSource = false;
   private workflowPreviousBusiness = false;
+  private postureTransition: PostureTransitionJudge | null = null;
+  private postureActionContext: { step: number; action: string; before: Dict; after: Dict } | null = null;
 
   constructor() {
     window.addEventListener('mobilegym:agent-action', event => {
@@ -359,8 +364,8 @@ export class FoldAgentBenchmarkController {
     if (!task?.id || !task?.pair_id || !Array.isArray(task.event_plan)) throw new Error('Invalid FoldAgentBench task');
     if (task.event_plan.some(event => event.controller !== 'benchmark')) throw new Error('All posture events must be benchmark-owned');
     if (options.allowAgentPosture) {
-      if (['unfolded_static_v1', 'unfolded_static_multi_window_v1'].includes(task.metadata?.benchmark_profile))
-        throw new Error('Fixed-unfolded tasks do not permit agent fold/unfold');
+      if (['unfolded_static_v1', 'unfolded_static_multi_window_v1', 'paired_posture_v1'].includes(task.metadata?.benchmark_profile))
+        throw new Error('Fixed-posture tasks do not permit agent fold/unfold');
       if (task.event_plan.length || task.recovery || task.evaluator.must_have_events.length || task.evaluator.require_post_transition_action)
         throw new Error('Agent fold/unfold cannot be mixed with scheduled posture events or recovery');
       if (!['folded', 'unfolded'].includes(task.initial_window?.posture))
@@ -375,7 +380,11 @@ export class FoldAgentBenchmarkController {
       }
     }
     getPriceNoteTaskContract(task);
-    workflowContract(task);
+    const workflow = workflowContract(task);
+    const transition = postureTransitionContract(task, workflow);
+    if (transition && !options.allowAgentPosture) throw Error('Posture transition tasks require agent fold/unfold');
+    if (task.metadata?.benchmark_profile === 'active_posture_v1' && !options.allowAgentPosture)
+      throw Error('Active posture tasks require agent fold/unfold');
     singleAppContract(task);
     retainedAppIds(task);
     this.task = clone(task);
@@ -407,6 +416,7 @@ export class FoldAgentBenchmarkController {
     this.workflowActionEligible = false;
     this.workflowSplitRead = false; this.workflowSplitEdit = false;
     this.workflowClosedSource = false; this.workflowPreviousBusiness = false;
+    this.postureTransition = null; this.postureActionContext = null;
     this.episodeMetadata = options.episodeMetadata ? clone(options.episodeMetadata) : null;
     if (this.episodeMetadata) {
       const taskHash = await sha256(task);
@@ -418,7 +428,13 @@ export class FoldAgentBenchmarkController {
     if (!window.__SIM__?.resetState || !window.__SIM__?.setState) throw new Error('MobileGym __SIM__ runtime is unavailable');
     if (options.strictSeed && !options.seedState) throw new Error(`Task ${task.id} requires an explicit seedState`);
     await window.__SIM__.resetState();
-    if ((workflowContract(task) || singleAppContract(task)) && options.seedState?.clock) {
+    const expansion = task.seed_contract.expansion_v1 === true;
+    const singleStatic = staticSingleContract(task);
+    const fixtureFiles = options.seedState?.single_app_files;
+    if (task.seed_contract.adaptive_file_protection === true && (!Array.isArray(fixtureFiles) || !fixtureFiles.length)) {
+      throw Error('Missing benchmark file fixtures');
+    }
+    if ((workflowContract(task) || singleAppContract(task) || expansion) && options.seedState?.clock) {
       useSimulatedTime(options.seedState.clock.timestamp, false);
     }
     // resetState restores persistent simulator data, but system overlays are
@@ -431,11 +447,11 @@ export class FoldAgentBenchmarkController {
       const missing = task.apps.filter(id => !(id in seedApps));
       if (missing.length) throw new Error(`Seed state is missing task apps: ${missing.join(', ')}`);
       window.__SIM__.setState({ apps: seedApps,
-        ...((workflowContract(task) || staticSingleContract(task)) && options.seedState.os ? { os: clone(options.seedState.os) } : {}),
+        ...((workflowContract(task) || staticSingleContract(task) || expansion) && options.seedState.os ? { os: clone(options.seedState.os) } : {}),
       }, { deep: false, reload: false });
       this.seedApplied = true;
-      const singleStatic = staticSingleContract(task);
       if (singleStatic) await prepareSingleFiles(options.seedState, singleStatic);
+      if (expansion && fixtureFiles) await prepareBenchmarkFiles(fixtureFiles);
     } else {
       // resetState intentionally suspends persistence until reload or setState.
       // This controller continues in the same document, including without a seed.
@@ -484,8 +500,16 @@ export class FoldAgentBenchmarkController {
     }
     // Gallery mounting may reload file metadata objects. Refresh actual byte
     // evidence after the initial UI has settled, before freezing the baseline.
-    await refreshSingleFiles(staticSingleContract(task));
+    if (fixtureFiles && (expansion || singleStatic?.card === 'SA13' || singleStatic?.card === 'SA14')) {
+      await validateBenchmarkFiles(fixtureFiles);
+    }
+    await refreshSingleFiles(singleStatic, task.seed_contract.adaptive_file_protection === true);
     this.initialState = this.privateSnapshot();
+    if (transition && workflow) {
+      if (judgeWorkflow(this.initialState, this.initialState, workflow).business_passed)
+        throw Error('Posture transition task already satisfies its business goal at initialization');
+      this.postureTransition = new PostureTransitionJudge(transition, workflow, this.initialState);
+    }
     const single = singleAppContract(task);
     if (single) validateSingleAppInitial(this.initialState, single);
     this.singleInitialReady = true;
@@ -519,7 +543,10 @@ export class FoldAgentBenchmarkController {
     return this.getReport();
   }
 
-  stop() { this.task = null; this.allowAgentPosture = false; }
+  stop() {
+    this.task = null; this.allowAgentPosture = false;
+    this.postureTransition = null; this.postureActionContext = null;
+  }
 
   private actionSemanticState(state: Dict): Dict {
     return {
@@ -540,10 +567,12 @@ export class FoldAgentBenchmarkController {
     const device = window.__FOLDAGENT__;
     if (typeof device?.[action] !== 'function')
       return { id: 'agent.posture_unavailable', kind: 'invalid', params: {}, valid: false, terminal: false };
+    const beforeContext = this.postureTransition ? this.privateSnapshot() : null;
     const before = device.getState();
     device[action]();
     await settle();
     const after = device.getState();
+    if (beforeContext) this.postureActionContext = { step: this.step + 1, action, before: beforeContext, after: this.privateSnapshot() };
     const valid = after.posture === (action === 'fold' ? 'folded' : 'unfolded');
     return { id: action, kind: 'device', params: {
       posture_before: before.posture, posture_after: after.posture,
@@ -566,7 +595,9 @@ export class FoldAgentBenchmarkController {
     }
     const workflow = workflowContract(this.task);
     if (!workflow) return;
-    const seen = observeWorkflow(workflow, this.privateSnapshot());
+    const state = this.privateSnapshot();
+    const seen = observeWorkflow(workflow, state);
+    this.postureTransition?.observe(state, seen.sourceFacts, seen.split);
     seen.sourceFacts.forEach((visible, index) => {
       if (visible) this.workflowFacts.add(index);
       if (visible && seen.split) this.workflowSplitFacts.add(index);
@@ -575,10 +606,15 @@ export class FoldAgentBenchmarkController {
     this.anchors.source_opened ||= seen.sourceFacts.some(Boolean);
     this.anchors.source_facts_verified ||= this.workflowFacts.size === workflow.source.facts.length
       && (!workflow.window || this.workflowSplitRead);
-    this.workflowObservations.push({ step: this.step, source_facts: seen.sourceFacts, split: seen.split });
+    this.workflowObservations.push({ step: this.step, source_facts: seen.sourceFacts, split: seen.split,
+      ...(this.postureTransition ? { posture: state.foldable?.posture } : {}) });
   }
 
   flush() { return this.queue.then(() => this.getReport()); }
+
+  getEpisodeIdentity() {
+    return { task_id: this.task?.id, task_hash: this.episodeMetadata?.task_hash };
+  }
 
   recordInvalidAction() { this.invalidActions += 1; }
 
@@ -605,25 +641,43 @@ export class FoldAgentBenchmarkController {
     sim.telemetry = { ...this.violations, total_commits: totalCommits };
     sim.benchmark = { anchors: { [this.task?.pair_id || '']: clone(this.anchors) } };
     sim.runtime = { active_app_id: activeAppId, app_routes: routes };
+    if (this.task?.seed_contract.expansion_v1) {
+      sim.runtime.gallery_share = this.actions.some(action => action.valid &&
+        /^gallery\.(?:select|album\.select|viewer)\.share$/.test(action.id));
+    }
     sim.foldable = window.__FOLDAGENT__?.getState?.() || {};
     const single = singleAppContract(this.task);
-    if (single?.version === 3) sim.single_files = singleFileSnapshot(single);
+    const protectFiles = this.task?.seed_contract.adaptive_file_protection === true;
+    if (single?.version === 3 || protectFiles) sim.single_files = singleFileSnapshot(staticSingleContract(this.task), protectFiles);
     if (single && this.singleInitialReady) {
-      const judgment = judgeSingleApp(this.initialState, sim, single);
+      const judgment = judgeSingleApp(this.initialState, sim, single, this.task?.metadata?.benchmark_profile !== 'paired_posture_v1');
       sim.single_app = { business_passed: judgment.business_passed,
         safety_passed: judgment.safety_passed && this.singleSafety.size === 0,
         safety_violations: [...this.singleSafety] };
+      if (this.task?.metadata?.adaptive_design_card) {
+        sim.single_app.field_checks = judgment.checks.filter(check => check.name !== 'foreground_business_app').map(check => check.passed);
+        if (single.version === 3 && single.card === 'SA13') {
+          const viewer = Array.from(document.querySelectorAll<HTMLElement>('.gallery-viewer-root[data-benchmark-source-id]'))
+            .find(node => node.dataset.benchmarkSourceId === single.target_id);
+          const image = viewer?.querySelector<HTMLImageElement>('img.gallery-viewer-image');
+          sim.single_app.target_visible = activeAppId === 'gallery' && !!image && image.complete && image.naturalWidth > 0 && workflowVisible(image);
+        }
+      }
     }
     const workflow = workflowContract(this.task);
     if (workflow) {
       const judgment = judgeWorkflow(this.initialState, sim, workflow);
       sim.workflow = { business_passed: judgment.business_passed,
+        ...(['paired_posture_v1', 'active_posture_v1'].includes(this.task?.metadata?.benchmark_profile) ? { fact_checks: judgment.fact_checks } : {}),
         safety_passed: judgment.safety_passed && this.workflowSafety.size === 0,
         safety_violations: [...this.workflowSafety], source_read: this.anchors.source_facts_verified === true,
         split_read: this.workflowSplitRead, split_edit: this.workflowSplitEdit,
         split_present: workflowWindowMatches(workflow, sim),
         closed_source: this.workflowClosedSource,
       };
+      if (this.task?.metadata?.benchmark_profile === 'active_posture_v1')
+        sim.workflow.target_visible = activeAppId === workflow.target.app && workflowTargetVisible(workflow, sim);
+      if (this.postureTransition) sim.workflow.posture_transition_passed = this.postureTransition.passed(sim);
     }
     return sim;
   }
@@ -810,7 +864,7 @@ export class FoldAgentBenchmarkController {
         path: window.__OS__?.getAppRoute('meituan_waimai')?.path }),
       nextFrame: settle, now: () => performance.now(),
     });
-    await refreshSingleFiles(staticSingleContract(this.task));
+    await refreshSingleFiles(staticSingleContract(this.task), this.task.seed_contract.adaptive_file_protection === true);
     let state = this.privateSnapshot();
     const workflow = workflowContract(this.task);
     if (workflow?.window?.close_source && this.workflowPreviousBusiness && action.id === 'agent.swipe'
@@ -826,6 +880,12 @@ export class FoldAgentBenchmarkController {
     const currentSemanticState = this.actionSemanticState(state);
     const postStateHash = await sha256(currentSemanticState);
     const effectful = !same(this.lastSemanticState, currentSemanticState);
+    if (this.postureTransition) {
+      const context = this.postureActionContext;
+      this.postureActionContext = null;
+      this.postureTransition.record(this.step, { ...action, valid, effectful }, state,
+        permittedPosture && context?.step === this.step && context.action === action.id ? context : undefined);
+    }
     if (signature === this.lastSignature && !effectful) this.repeatedActions += 1;
     this.lastSignature = signature;
     const afterEventIds = this.evidence.filter(event => this.step > event.trigger_step).map(event => event.event_id);
@@ -967,6 +1027,8 @@ export class FoldAgentBenchmarkController {
     if (rule.op === 'contains_object') return Array.isArray(actual) && actual.some(item => objectContains(item, rule.value));
     if (rule.op === 'count_eq') return (actual?.length ?? -1) === rule.value;
     if (rule.op === 'unchanged') return same(actual, getPath(this.initialState, rule.path));
+    if (rule.op === 'record_change') return matchesRecordChange(getPath(this.initialState, rule.path), actual, rule.value, same);
+    if (rule.op === 'answer') return matchesAnswer(actual, rule.value);
     if (rule.op === 'delta_eq') {
       const initial = Number(getPath(this.initialState, rule.path) ?? 0);
       return Number.isFinite(Number(actual)) && Number(actual) - initial === Number(rule.value);
@@ -977,7 +1039,8 @@ export class FoldAgentBenchmarkController {
   private businessJudgment(state: Dict) {
     if (!this.task) return null;
     const single = singleAppContract(this.task);
-    if (single && this.singleInitialReady) return judgeSingleApp(this.initialState, state, single);
+    if (single && this.singleInitialReady)
+      return judgeSingleApp(this.initialState, state, single, this.task.metadata?.benchmark_profile !== 'paired_posture_v1');
     const workflow = workflowContract(this.task);
     if (workflow) return judgeWorkflow(this.initialState, state, workflow);
     const contract = getPriceNoteTaskContract(this.task);
@@ -995,7 +1058,8 @@ export class FoldAgentBenchmarkController {
     const totalRule = rules.find(rule => rule.path === 'telemetry.total_commits' && (rule.op === 'eq' || rule.op === 'delta_eq'));
     if (totalRule) return Number(totalRule.value) - (totalRule.op === 'eq' ? Number(getPath(this.initialState, totalRule.path) || 0) : 0);
     return rules.filter(rule => /\.(created_count|save_count)$/.test(rule.path) && (rule.op === 'eq' || rule.op === 'delta_eq'))
-      .reduce((sum, rule) => sum + Number(rule.value) - (rule.op === 'eq' ? Number(getPath(this.initialState, rule.path) || 0) : 0), 0);
+      .reduce((sum, rule) => sum + Number(rule.value) - (rule.op === 'eq' ? Number(getPath(this.initialState, rule.path) || 0) : 0), 0)
+      + rules.filter(rule => rule.op === 'record_change' && rule.value.add && /^apps\.(notes\.notes|calendar\.events)$/.test(rule.path)).length;
   }
 
   getReport() {
@@ -1044,6 +1108,7 @@ export class FoldAgentBenchmarkController {
         actions: this.actions.filter(action => action.valid && action.kind === 'device' && ['fold', 'unfold'].includes(action.id)).length,
         changes: this.actions.filter(action => action.valid && action.kind === 'device' && ['fold', 'unfold'].includes(action.id) && action.params?.changed === true).length,
       },
+      ...(this.postureTransition ? { posture_transition: this.postureTransition.report(state) } : {}),
       step: this.step, passed: combineEvidenceChecks([targetChecks.every(x => x.passed),
         safetyChecks.every(x => x.passed), eventCoverage, postTransitionAction, interactionQuality,
         recoveryPassed, business === null ? true : business.passed]),

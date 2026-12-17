@@ -60,8 +60,9 @@ const TabBar: React.FC = () => {
     <div className="absolute bottom-0 left-0 right-0 h-14 bg-app-surface border-t border-(--app-c-tw-border-slate-100) flex items-center justify-around pb-safe z-50">
       {tabs.map(tab => {
         const isActive = activeTab === tab.id;
-        const tapBinding =
-          tab.id === 'reading'
+        const tapBinding = isActive
+          ? undefined
+          : tab.id === 'reading'
             ? bindTap<HTMLButtonElement>('tab.reading')
             : tab.id === 'bookshelf'
               ? bindTap<HTMLButtonElement>('tab.bookshelf')
@@ -72,7 +73,9 @@ const TabBar: React.FC = () => {
         return (
           <button
             key={tab.id}
+            type="button"
             {...tapBinding}
+            aria-current={isActive ? 'page' : undefined}
             className="flex flex-col items-center justify-center flex-1 h-full active:opacity-70"
           >
             <div className="mb-0.5">{getIcon(tab.id, isActive)}</div>

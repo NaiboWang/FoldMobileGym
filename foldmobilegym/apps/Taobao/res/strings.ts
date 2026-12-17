@@ -1,4 +1,6 @@
 export const strings = {
+  home_tech: '数码', home_clothes: '服饰', home_food: '食品', home_house: '家居', home_sports: '运动',
+  home_deals: '淘宝好价', home_now_live: '正在直播', home_icons: '猫补鲜飞币聚闲闪播全',
   cart_edit_sku: '修改规格和数量', cart_sku_choose: '请选择规格', cart_sku_unknown: '当前规格未提供',
   cart_sku_current_only: '仅提供购物车中的当前规格，暂无其它规格数据。', cart_sku_save: '保存修改',
   cart_sku_unavailable: '原购物车商品不可用，未创建或替换商品。', cart_sku_changed: '商品或购物车条目已变化，请关闭后重新打开。',

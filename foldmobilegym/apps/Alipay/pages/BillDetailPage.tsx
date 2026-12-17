@@ -47,7 +47,11 @@ const buildDetailRows = (
   const paymentMethod = getBillPaymentMethod(record, isEnglish);
   if (paymentMethod) {
     if (!(isRedPacket && record.delta >= 0)) {
-      rows.push({ label: s.payment_method, value: paymentMethod, withArrow: true });
+      rows.push({
+        label: s.payment_method,
+        value: <span data-benchmark-bill-field="payment-method">{paymentMethod}</span>,
+        withArrow: true,
+      });
     }
   }
   if (isRedPacket) {
@@ -124,8 +128,8 @@ const SummaryCard: React.FC<{ record: AlipayTransferRecord; isEnglish: boolean }
             <DefaultAvatar iconSize={30} />
           )}
         </div>
-        <div className="text-[15px] text-gray-800">{getBillDisplayTitle(record, isEnglish, 'detail')}</div>
-        <div className="mt-2 text-[24px] font-semibold text-gray-900">{formatAmount(record.delta)}</div>
+        <div className="text-[15px] text-gray-800" data-benchmark-bill-field="title">{getBillDisplayTitle(record, isEnglish, 'detail')}</div>
+        <div className="mt-2 text-[24px] font-semibold text-gray-900" data-benchmark-bill-field="amount">{formatAmount(record.delta)}</div>
         <div className="mt-1 text-sm text-gray-500">{s.transaction_successful}</div>
       </div>
 
@@ -210,7 +214,8 @@ export const BillDetailPage: React.FC = () => {
   }
 
   return (
-    <div className="flex h-full w-full flex-col bg-[#F5F5F7] pt-10" data-status-bar-foreground="dark">
+    <div className="flex h-full w-full flex-col bg-[#F5F5F7] pt-10" data-status-bar-foreground="dark"
+      data-benchmark-bill-detail-id={record.id}>
       <div className="sticky top-0 z-20 flex items-center gap-3 bg-app-surface px-4 py-4">
         <button {...bindBack<HTMLButtonElement>()} className="p-1 -ml-1">
           <IcNavBack size={22} className="text-gray-800" />

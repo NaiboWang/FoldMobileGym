@@ -1,3 +1,4 @@
+import { useFileFilter } from '../components/useFileFilter';
 /**
  * Folder Browser Page
  * 
@@ -103,7 +104,9 @@ export const FolderPage: React.FC = () => {
   // Get path from URL
   const currentPath = searchParams.get('path') || '/sdcard';
   
-  const [items, setItems] = useState<FSNode[]>([]);
+  const [contents, setItems] = useState<FSNode[]>([]);
+  const filter = useFileFilter(currentPath);
+  const items = contents.filter(filter.matches);
   const [shareSources, setShareSources] = useState<FileManagerShareSources>(() => new Map());
   const [loadedPath, setLoadedPath] = useState<string>();
   const [scrollTop, setScrollTop] = useState(0);
@@ -114,20 +117,26 @@ export const FolderPage: React.FC = () => {
     setTimeout(() => setToast({ message: '', visible: false }), 2000);
   };
   
-  // Load directory contents
+  const readItems = useCallback(() => {
+    if (!filter.active) return FileSystem.listDirectory(currentPath);
+    // Include descendants, but never a sibling with the same name prefix.
+    const prefix = currentPath.replace(/\/+$/, '') + '/';
+    return FileSystem.searchFiles('', { path: prefix });
+  }, [currentPath, filter.active]);
+
   const refreshItems = useCallback(() => {
-    const contents = FileSystem.listDirectory(currentPath);
+    const contents = readItems();
     setShareSources(captureFileManagerShareSources(contents));
     setLoadedPath(currentPath);
     setItems(contents);
-  }, [currentPath]);
+  }, [currentPath, readItems]);
   
   useEffect(() => {
     refreshItems();
     setScrollTop(0);
   }, [refreshItems]);
 
-  useFileListRefresh(() => FileSystem.listDirectory(currentPath), refreshItems,
+  useFileListRefresh(readItems, refreshItems,
     () => ownsList() && !isSelecting && !modal);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
@@ -317,6 +326,7 @@ export const FolderPage: React.FC = () => {
           showBack
           onBack={handleBack}
           onAdd={() => openModal('newFolder')}
+          onFilter={filter.toggle}
           count={items.length}
         />
       ) : null}
@@ -339,7 +349,7 @@ export const FolderPage: React.FC = () => {
         ) : (
           <>
             <ToolbarIconButton icon={IcFolderAdd} onClick={() => openModal('newFolder')} label={s.toolbar_new_folder} />
-            <ToolbarIconButton icon={IcFilter} label={s.toolbar_filter} />
+            <ToolbarIconButton icon={IcFilter} onClick={filter.toggle} label={s.toolbar_filter} />
           </>
         )}
       />
@@ -353,6 +363,7 @@ export const FolderPage: React.FC = () => {
         data-scroll-direction="vertical"
       >
         <div className="fm-compact-only" style={{ height: TOOLBAR_SPACER_HEIGHT }} />
+        {!isSelecting && filter.panel}
         {/* Breadcrumbs */}
         <div className="fm-reference-breadcrumbs fm-compact-breadcrumbs px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap">
           {breadcrumbs.map((crumb, index) => (
@@ -389,7 +400,7 @@ export const FolderPage: React.FC = () => {
           {items.length === 0 ? (
             <div className="h-64 flex flex-col items-center justify-center text-gray-300">
               <IcFolder size={64} strokeWidth={1} className="mb-4" />
-              <span className="text-[15px]">{s.folder_empty}</span>
+              <span className="text-[15px]">{filter.active ? s.search_no_results : s.folder_empty}</span>
             </div>
           ) : (
             <div className="space-y-1">
@@ -415,7 +426,7 @@ export const FolderPage: React.FC = () => {
                   : undefined;
 
                 return (
-                  <button key={item.id} onClick={() => handleItemClick(item)} onContextMenu={(e) => e.preventDefault()} {...bindItemPress(item)} data-file-item-id={item.id} data-selected={isSelected}
+                  <button key={item.id} onClick={() => handleItemClick(item)} onContextMenu={(e) => e.preventDefault()} {...bindItemPress(item)} data-file-item-id={item.id} data-file-path={item.path} data-selected={isSelected}
                     {...(triggerId ? {
                       'data-trigger': triggerId,
                       'data-trigger-type': 'tap',
@@ -434,6 +445,9 @@ export const FolderPage: React.FC = () => {
                         <span>|</span>
                         <span>{item.type === 'directory' ? `${FileSystem.listDirectory(item.path).length}${s.item_count_suffix}` : FileSystem.formatFileSize(item.size)}</span>
                       </div>
+                      {filter.active && (
+                        <div className="text-[13px] text-gray-500 break-all">{item.path.slice(0, item.path.lastIndexOf('/'))}</div>
+                      )}
                     </div>
                     {isSelecting && (
                       <div className={`w-7 h-7 rounded-full border-2 flex items-center justify-center shrink-0 ml-2 ${isSelected ? 'bg-blue-500 border-blue-500' : 'border-app-border'}`}>

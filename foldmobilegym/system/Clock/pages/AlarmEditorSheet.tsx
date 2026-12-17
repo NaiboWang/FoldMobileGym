@@ -99,16 +99,16 @@ export const AlarmEditorSheet: React.FC<{
               <span className="text-[16px] text-black">{s.alarm_ringtone}</span>
               <span className="text-[16px] text-app-text-muted">{formatAlarmToneLabel(alarm.tone, s)} <span aria-hidden="true">›</span></span>
             </button>
-            <div className="px-4 py-5 flex items-center justify-between">
+            <label className="pl-4 flex items-center gap-2 cursor-text focus-within:bg-blue-50">
               <span className="text-[16px] text-black">{s.alarm_note}</span>
               <input
                 aria-label={s.alarm_note}
                 value={note}
                 onChange={e => setNote(e.target.value)}
                 placeholder={s.alarm_note_placeholder}
-                className="bg-transparent text-right text-[16px] text-app-text-muted placeholder:text-gray-300 outline-none w-40"
+                className="bg-transparent text-right text-[16px] text-app-text-muted placeholder:text-gray-300 outline-none min-w-0 flex-1 py-5 pr-4"
               />
-            </div>
+            </label>
             <div className="px-4 py-5 flex items-center justify-between">
               <span className="text-[16px] text-black">{s.alarm_vibrate}</span>
               <Switch value={vibrate} onChange={setVibrate} />

@@ -3,7 +3,7 @@ import React, { useState, useRef, useEffect, useSyncExternalStore, useCallback, 
 import './styles/device-typography.css';
 import { prioritizeVisibleActivityImages } from './activityImagePriority';
 import './styles/multi-window.css';
-import { classifyBottomGesture, previewBottomGesture, splitCardPresentation, type FloatingBounds } from './windowGestures';
+import { classifyBottomGesture, previewBottomGesture, floatingCardPresentation, splitCardPresentation, type FloatingBounds } from './windowGestures';
 import { splitOrientationForPosture } from '../foldagent_window_policy';
 import { BackDispatcher } from './BackDispatcher';
 import { FloatingWindowChrome } from './components/WindowControls';
@@ -201,11 +201,17 @@ const RecentsBlur: React.FC = () => {
   );
 };
 
-const RecentsChrome: React.FC = () => {
+type RecentsHandoff = React.MutableRefObject<{ pid: number; x: number } | null>;
+
+const RecentsChrome = ({ handoff }: { handoff: RecentsHandoff }) => {
   const { state, launchTaskById, closeTask, goHome, launchApp } = useOS();
   const t = useOsT();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const swipeStartRef = useRef<{ pid: number; y: number; taskId: string } | null>(null);
+  const swipeStartRef = useRef<{
+    pid: number; x: number; y: number; left: number; scale: number;
+    taskId?: string; axis?: 'x' | 'y';
+  } | null>(null);
+  const suppressClick = useRef(false);
   const swipeOffset = useRef(0);
   const lastDismissTs = useRef(0);
 
@@ -265,6 +271,28 @@ const RecentsChrome: React.FC = () => {
     };
   }, [state.isRecentsVisible, tasksMRU, topActivityByTaskId]);
 
+  const startDrag = useCallback((pid: number, x: number, y: number, taskId?: string, held = false) => {
+    const row = scrollRef.current;
+    if (!row) return;
+    const scale = row.getBoundingClientRect().width / row.offsetWidth || 1;
+    swipeStartRef.current = { pid, x, y, left: row.scrollLeft, scale, taskId, axis: held ? 'x' : undefined };
+    swipeOffset.current = 0;
+    suppressClick.current = held;
+  }, []);
+
+  React.useLayoutEffect(() => {
+    // The gesture bar unmounts when Recents opens. Keep tracking the held pointer.
+    const pending = handoff.current;
+    handoff.current = null;
+    if (state.isRecentsVisible && pending && scrollRef.current) {
+      try {
+        scrollRef.current.setPointerCapture(pending.pid);
+        startDrag(pending.pid, pending.x, 0, undefined, true);
+      } catch { /* Released before the row mounted. */ }
+    }
+    return () => { swipeStartRef.current = null; };
+  }, [state.isRecentsVisible, handoff, startDrag]);
+
   if (!state.isRecentsVisible) return null;
 
   const handleClearAll = () => {
@@ -280,33 +308,47 @@ const RecentsChrome: React.FC = () => {
     }
   };
 
-  const handleCardPointerDown = (e: React.PointerEvent, taskId: string) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    swipeStartRef.current = { pid: e.pointerId, y: e.clientY, taskId };
-    swipeOffset.current = 0;
-    const topActivityId = topActivityByTaskId.get(taskId);
-    if (topActivityId) syncSwipeToActivityContainer(topActivityId, taskId, 0, 'resetImmediate');
-    try { (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId); } catch { /* ignore */ }
+  const handleRowPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    const card = (e.target as Element).closest<HTMLElement>('[data-recents-card]');
+    const taskId = card?.dataset.recentsCard;
+    startDrag(e.pointerId, e.clientX, e.clientY, taskId);
+    const topActivityId = taskId && topActivityByTaskId.get(taskId);
+    if (taskId && topActivityId) syncSwipeToActivityContainer(topActivityId, taskId, 0, 'resetImmediate');
+    (card ?? e.currentTarget).setPointerCapture(e.pointerId);
   };
 
-  const handleCardPointerMove = (e: React.PointerEvent) => {
+  const handleRowPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const s = swipeStartRef.current;
     if (!s || s.pid !== e.pointerId) return;
-    const diff = s.y - e.clientY;
-    if (diff <= 0) return; // 只允许向上滑动
+    const dx = s.x - e.clientX;
+    const dy = s.y - e.clientY;
+    if (!s.axis) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
+      s.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+      suppressClick.current = true;
+    }
+    if (s.axis === 'x') {
+      e.currentTarget.scrollLeft = s.left + dx / s.scale;
+      return;
+    }
+    if (!s.taskId) return;
+    const diff = Math.max(0, dy);
     swipeOffset.current = diff;
     const topActivityId = topActivityByTaskId.get(s.taskId);
     if (topActivityId) syncSwipeToActivityContainer(topActivityId, s.taskId, diff, 'drag');
   };
 
-  const handleCardPointerEnd = (e: React.PointerEvent) => {
+  const handleRowPointerEnd = (e: React.PointerEvent) => {
     const s = swipeStartRef.current;
     if (!s || s.pid !== e.pointerId) return;
 
+    swipeStartRef.current = null;
+    if (!s.taskId || s.axis !== 'y') return;
     const offset = swipeOffset.current;
     const topActivityId = topActivityByTaskId.get(s.taskId);
 
-    if (offset > recentsSwipeThreshold) {
+    if (e.type === 'pointerup' && offset > recentsSwipeThreshold) {
       lastDismissTs.current = TimeService.realNow();
       closeTask(s.taskId);
       if (tasksMRU.length === 1) {
@@ -316,7 +358,6 @@ const RecentsChrome: React.FC = () => {
       if (topActivityId) syncSwipeToActivityContainer(topActivityId, s.taskId, 0, 'resetAnimated');
     }
 
-    swipeStartRef.current = null;
     swipeOffset.current = 0;
   };
 
@@ -333,10 +374,18 @@ const RecentsChrome: React.FC = () => {
       </div>
       <div
         ref={scrollRef}
-        className="flex overflow-x-auto w-full px-12 no-scrollbar items-center pointer-events-auto"
+        className="flex overflow-x-auto w-full px-12 no-scrollbar items-center pointer-events-auto touch-none select-none"
         style={{
           gap: `${cardGap}px`,
           height: `${scrollHeight}px`,
+        }}
+        onPointerDown={handleRowPointerDown}
+        onPointerMove={handleRowPointerMove}
+        onPointerUp={handleRowPointerEnd}
+        onPointerCancel={handleRowPointerEnd}
+        onLostPointerCapture={handleRowPointerEnd}
+        onClickCapture={e => {
+          if (suppressClick.current && e.detail > 0) e.stopPropagation();
         }}
         onScroll={handleScroll}
         onClick={handleScrollContainerClick}
@@ -352,10 +401,6 @@ const RecentsChrome: React.FC = () => {
                 width: `${cardWidth}px`,
                 height: `${cardHeight}px`,
               }}
-              onPointerDown={(e) => handleCardPointerDown(e, task.taskId)}
-              onPointerMove={handleCardPointerMove}
-              onPointerUp={handleCardPointerEnd}
-              onPointerCancel={handleCardPointerEnd}
               onClick={() => launchTaskById(task.taskId)}
             >
               <div className="recents-task-label absolute -top-7 left-3 flex items-center gap-2 pointer-events-none z-10">
@@ -947,8 +992,10 @@ const StatusBar = () => {
   );
 };
 
-type WindowDragPreview = { direction: 'split' | 'floating'; progress: number; dxRatio: number; upRatio: number; taskId: string | null } | null;
-const GestureBar = ({ onWindowGesture, onPreview }: {
+type WindowDragPreview = { direction: 'split' | 'floating'; dxRatio: number; upRatio: number; taskId: string | null } | null;
+const GestureBar = ({ onWindowGesture, onPreview, handoff, cover }: {
+  cover: boolean;
+  handoff: RecentsHandoff;
   onWindowGesture: (mode: 'split' | 'floating') => void; onPreview: (preview: WindowDragPreview) => void;
 }) => {
   const t = useOsT();
@@ -959,7 +1006,7 @@ const GestureBar = ({ onWindowGesture, onPreview }: {
     isRecentsVisible,
   } = useTaskManagerSelector(getChromeTaskSnapshot, areChromeTaskSnapshotsEqual);
   const barRef = useRef<HTMLDivElement | null>(null);
-  const pointer = useRef<{ id: number; x: number; y: number; time: number; width: number; height: number; held: boolean; task: string | null } | null>(null);
+  const pointer = useRef<{ id: number; x: number; y: number; time: number; width: number; height: number; held: boolean; coverFloating?: boolean; lastX: number; task: string | null } | null>(null);
   const [swipeProgress, setSwipeProgress] = useState(0);
   const holdTimerRef = useRef<number | null>(null);
   // 检测背景颜色：桌面/多任务 或 声明式属性（限定在当前活跃应用内查找）
@@ -1058,33 +1105,75 @@ const GestureBar = ({ onWindowGesture, onPreview }: {
 
   useEffect(() => { cancelGesture(); }, [activeTopActivityId, cancelGesture]);
 
+  // Observe the strip above the cover bar without covering app buttons.
+  // Capture only a committed diagonal, then use the normal move/release handlers.
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!cover || !bar || !activeTopActivityId) return;
+    let pending: typeof pointer.current = null;
+    const reset = () => { pending = null; };
+    const down = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button !== 0 || SystemShadeService.isOpen()) return;
+      const rect = bar.getBoundingClientRect();
+      if (e.clientY < rect.bottom - 36 || e.clientY >= rect.top || e.clientX < rect.left || e.clientX >= rect.right) return;
+      pending = { id: e.pointerId, x: e.clientX, y: e.clientY, time: TimeService.realNow(),
+        width: rect.width, height: bar.parentElement!.getBoundingClientRect().height,
+        held: false, lastX: e.clientX, task: TaskManager.getState().activeTaskId };
+    };
+    const move = (e: PointerEvent) => {
+      if (!pending || pending.id !== e.pointerId || !(e.buttons & 1)) return;
+      const dx = e.clientX - pending.x, up = pending.y - e.clientY;
+      if (up < -12 || dx < -12 || (up > 48 && dx < up * 0.2)) return reset();
+      if (classifyBottomGesture(dx, up, pending.width, pending.height, false) !== 'floating') return;
+      bar.setPointerCapture(e.pointerId);
+      pending.coverFloating = true;
+      pointer.current = pending;
+      reset();
+    };
+    window.addEventListener('pointerdown', down, true);
+    window.addEventListener('pointermove', move, true);
+    window.addEventListener('pointerup', reset, true);
+    window.addEventListener('pointercancel', reset, true);
+    window.addEventListener('blur', reset);
+    return () => {
+      window.removeEventListener('pointerdown', down, true);
+      window.removeEventListener('pointermove', move, true);
+      window.removeEventListener('pointerup', reset, true);
+      window.removeEventListener('pointercancel', reset, true);
+      window.removeEventListener('blur', reset);
+    };
+  }, [cover, activeTopActivityId]);
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!e.isPrimary || e.button !== 0 || SystemShadeService.isOpen()) return;
     const rect = e.currentTarget.parentElement!.getBoundingClientRect();
     pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY, time: TimeService.realNow(),
-      width: rect.width, height: rect.height, held: false, task: TaskManager.getState().activeTaskId };
+      width: rect.width, height: rect.height, held: false, lastX: e.clientX, task: TaskManager.getState().activeTaskId };
     e.currentTarget.setPointerCapture(e.pointerId);
     e.preventDefault();
   };
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const start = pointer.current;
     if (!start || start.id !== e.pointerId) return;
+    start.lastX = e.clientX;
     const up = start.y - e.clientY, dx = e.clientX - start.x;
-    const mode = classifyBottomGesture(dx, up, start.width, start.height, window.__FOLDAGENT__?.getState().posture === 'unfolded');
+    const mode = classifyBottomGesture(dx, up, start.width, start.height, window.__FOLDAGENT__?.getState().posture === 'unfolded', start.coverFloating);
+    start.coverFloating = window.__FOLDAGENT__?.getState().posture === 'folded' && mode === 'floating';
     e.currentTarget.dataset.windowGesture = mode;
     e.currentTarget.dataset.windowHint = mode === 'split' ? t('松开选择分屏应用') : mode === 'floating' ? t('松开进入悬浮窗') : '';
-    const previewMode = previewBottomGesture(dx, up, start.width, start.height, window.__FOLDAGENT__?.getState().posture === 'unfolded');
+    const previewMode = previewBottomGesture(dx, up, start.width, start.height, window.__FOLDAGENT__?.getState().posture === 'unfolded', start.coverFloating);
     const latest = TaskManager.getState();
     onPreview(previewMode === 'vertical' || !start.task || latest.isLauncherVisible || latest.isRecentsVisible ? null
-      : { direction: previewMode, progress: Math.min(1, up / 240),
+      : { direction: previewMode,
         dxRatio: dx / start.width, upRatio: up / start.height, taskId: start.task });
     setSwipeProgress(Math.min(Math.max(up / gestureProgressDivisor, 0), 1));
     // A diagonal drag never also opens Recents. Holding a straight swipe still does.
-    if (previewMode !== 'vertical' || Math.abs(dx) > 38 || up < homeSwipeThreshold) clearHold();
+    if (mode !== 'vertical' || previewMode === 'split' || Math.abs(dx) > 38 || up < homeSwipeThreshold) clearHold();
     else if (holdTimerRef.current === null && !start.held) {
       holdTimerRef.current = window.setTimeout(() => {
         if (pointer.current !== start || TaskManager.getState().activeTaskId !== start.task) return;
         start.held = true;
+        handoff.current = { pid: start.id, x: start.lastX };
         window.__OS__?.showRecents();
         holdTimerRef.current = null;
       }, recentsHoldDuration);
@@ -1094,7 +1183,7 @@ const GestureBar = ({ onWindowGesture, onPreview }: {
     const start = pointer.current;
     if (!start || start.id !== e.pointerId) return;
     const up = start.y - e.clientY, dx = e.clientX - start.x;
-    const mode = classifyBottomGesture(dx, up, start.width, start.height, window.__FOLDAGENT__?.getState().posture === 'unfolded');
+    const mode = classifyBottomGesture(dx, up, start.width, start.height, window.__FOLDAGENT__?.getState().posture === 'unfolded', start.coverFloating);
     cancelGesture();
     delete e.currentTarget.dataset.windowGesture;
     const latest = TaskManager.getState();
@@ -1250,6 +1339,10 @@ const MemoizedActivityContent = React.memo<{
   );
 });
 
+// Pointer movement updates the card every frame, but the desktop behind it
+// only needs to react to its own state or a change in split selection.
+const MemoizedLauncher = React.memo(Launcher);
+
 export const SystemShell: React.FC = () => {
   const t = useOsT();
   const { state, launchApp, launchTaskById, intentChooser, chooseIntentActivity, cancelIntentChooser } = useOS();
@@ -1267,11 +1360,32 @@ export const SystemShell: React.FC = () => {
     return KeyboardService.subscribe(sync);
   }, []);
   const [splitCandidate, setSplitCandidate] = useState<string | null>(null);
+  const recentsHandoff = useRef<RecentsHandoff["current"]>(null);
   const [windowPreview, setWindowPreview] = useState<WindowDragPreview>(null);
   const [floatingBackground, setFloatingBackground] = useState<string | null>(null);
   const floating = foldableDevice?.multi_window.mode === 'floating' ? foldableDevice.multi_window.floating : undefined;
+  const floatingRelease = useRef<{ element: HTMLElement; rect: DOMRect } | null>(null);
+  React.useLayoutEffect(() => {
+    const release = floatingRelease.current;
+    if (!release || !floating) return;
+    floatingRelease.current = null;
+    const { element, rect: from } = release;
+    if (element.dataset.foldagentPane !== 'floating' || !element.animate
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Lay out the compact app once, then animate from the last visible drag
+    // rectangle. Relative offsets also work when the simulator is scaled.
+    const to = element.getBoundingClientRect();
+    if (!from.width || !from.height || !to.width || !to.height) return;
+    const dx = (from.left - to.left) / to.width * 100;
+    const dy = (from.top - to.top) / to.height * 100;
+    const animation = element.animate([
+      { transform: `translate(${dx}%, ${dy}%) scale(${from.width / to.width}, ${from.height / to.height})` },
+      { transform: 'translate(0%, 0%) scale(1, 1)' },
+    ], { duration: 250, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    return () => animation.cancel();
+  }, [floating]);
   const [secondarySplitRatio, setSecondarySplitRatio] = useState(0.5);
-  const [splitDropTaskId, setSplitDropTaskId] = useState<string | null>(null);
+  const [splitDropAppId, setSplitDropAppId] = useState<AppId | null>(null);
   const [edgePanelOpen, setEdgePanelOpen] = useState(false);
   const splitDragRef = useRef<{ pointerId: number; origin: number; size: number; stacked: boolean } | null>(null);
   const horizontalSplitDragRef = useRef<{ pointerId: number; top: number; height: number } | null>(null);
@@ -1395,16 +1509,20 @@ export const SystemShell: React.FC = () => {
   const beginWindowGesture = (mode: 'split' | 'floating') => {
     const latest = TaskManager.getState();
     if (!latest.activeTaskId || latest.isLauncherVisible || latest.isRecentsVisible) return;
+    if (mode === 'floating') {
+      const element = document.getElementById(`activity-container-${getActiveTopActivityId(latest)}`);
+      floatingRelease.current = element ? { element, rect: element.getBoundingClientRect() } : null;
+    }
     document.activeElement instanceof HTMLElement && document.activeElement.blur();
     KeyboardService.hide();
     setEdgePanelOpen(false);
-    setSplitDropTaskId(null);
+    setSplitDropAppId(null);
     setSplitTasks(null);
     window.__FOLDAGENT__?.setMultiWindow('fullscreen');
     if (mode === 'split' && isUnfolded) setSplitCandidate(latest.activeTaskId);
     else if (mode === 'floating') {
       setSplitCandidate(null);
-      window.__FOLDAGENT__?.setFloatingWindow(latest.activeTaskId, isUnfolded ? undefined : { x: 0.1, y: 0.09, width: 0.82, height: 0.68 });
+      window.__FOLDAGENT__?.setFloatingWindow(latest.activeTaskId);
       // The recording reveals the desktop under the shrinking application.
       window.__OS__?.goHome();
     }
@@ -1463,7 +1581,7 @@ export const SystemShell: React.FC = () => {
       splitTasks?.tertiary,
     ].find((taskId): taskId is string => !!taskId && validTaskIds.has(taskId));
     setSplitTasks(null);
-    setSplitDropTaskId(null);
+    setSplitDropAppId(null);
     window.__FOLDAGENT__?.setMultiWindow('fullscreen');
     if (!keepTaskId) {
       window.__OS__?.goHome();
@@ -1487,27 +1605,51 @@ export const SystemShell: React.FC = () => {
     }, 0);
   }, [launchTaskById, splitTasks, state.activeTaskId, state.tasks]);
 
-  const startSplitWithTask = useCallback((taskId: string, side: 'primary' | 'secondary' = 'secondary') => {
-    if (!isUnfolded || !state.activeTaskId) return;
+  const canDragToSplit = (appId: AppId, current: OSState) => {
+    if (!isUnfolded || !current.activeTaskId || current.isLauncherVisible || current.isRecentsVisible || splitTasks?.tertiary) return false;
+    const occupied = splitTasks ? [splitTasks.primary, splitTasks.secondary] : [current.activeTaskId];
+    return !current.tasks.some(task => task.rootAppId === appId && occupied.includes(task.taskId));
+  };
+
+  const splitDragProps = (appId: AppId) => ({
+    draggable: canDragToSplit(appId, state),
+    onDragStart: (event: React.DragEvent) => {
+      if (!canDragToSplit(appId, TaskManager.getState())) return event.preventDefault();
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('application/x-foldagent-app', appId);
+      setSplitDropAppId(appId);
+    },
+    onDragEnd: () => setSplitDropAppId(null),
+  });
+
+  const dropSplitApp = (appId: AppId, side: 'primary' | 'secondary') => {
+    setSplitDropAppId(null);
+    // Capture the original pane before a cold launch changes the active task.
+    const current = TaskManager.getState();
+    const sourceId = current.activeTaskId;
+    if (!sourceId || !canDragToSplit(appId, current)) return;
+    let target = current.tasks.find(task => task.rootAppId === appId);
+    if (!target) {
+      launchApp(appId);
+      target = TaskManager.getState().tasks.find(task => task.rootAppId === appId);
+    }
+    if (!target) return;
+    const taskId = target.taskId;
+    setEdgePanelOpen(false);
     if (splitTasks) {
-      const occupied = [splitTasks.primary, splitTasks.secondary, splitTasks.tertiary];
-      if (occupied.includes(taskId) || splitTasks.tertiary) return;
       const next = { ...splitTasks, tertiary: taskId };
       setSplitTasks(next);
       setSecondarySplitRatio(0.5);
-      setSplitDropTaskId(null);
       window.__FOLDAGENT__?.setMultiWindow('triple', next.primary, next.secondary, splitRatio, taskId, 0.5);
       return;
     }
-    if (state.activeTaskId === taskId) return;
     const next = side === 'primary'
-      ? { primary: taskId, secondary: state.activeTaskId }
-      : { primary: state.activeTaskId, secondary: taskId };
+      ? { primary: taskId, secondary: sourceId }
+      : { primary: sourceId, secondary: taskId };
     setSplitTasks(next);
     setSplitRatio(0.5);
-    setSplitDropTaskId(null);
     window.__FOLDAGENT__?.setMultiWindow('split', next.primary, next.secondary, 0.5);
-  }, [isUnfolded, splitRatio, splitTasks, state.activeTaskId]);
+  };
 
   const displayScale: number = SIMULATOR_CONFIG.display.scale ?? 1;
   const viewportWidth: number = foldableViewportWidth;
@@ -1550,7 +1692,7 @@ export const SystemShell: React.FC = () => {
         >
           {(state.isLauncherVisible || state.isRecentsVisible || !!floating || !!splitCandidate || !!windowPreview) && (
             <SystemErrorBoundary componentName="Launcher">
-              <Launcher splitSelection={splitCandidate ? { onChoose: chooseSplitApp, onCancel: () => setSplitCandidate(null) } : undefined} />
+              <MemoizedLauncher splitSelection={splitCandidate ? { onChoose: chooseSplitApp, onCancel: () => setSplitCandidate(null) } : undefined} />
             </SystemErrorBoundary>
           )}
         </div>
@@ -1565,8 +1707,9 @@ export const SystemShell: React.FC = () => {
           const isSplitTop = !!splitPane && activity.isTaskTop && !state.isLauncherVisible && !state.isRecentsVisible;
           const isPendingSplit = splitCandidate === activity.taskId && activity.isTaskTop;
           const preview = windowPreview?.taskId === activity.taskId && activity.activityId === activeTopActivityId ? windowPreview : null;
-          const splitCard = isPendingSplit || preview?.direction === 'split'
-            ? splitCardPresentation(preview?.dxRatio ?? 0, preview?.upRatio ?? 0, isPendingSplit) : null;
+          const card = isPendingSplit || preview?.direction === 'split'
+            ? splitCardPresentation(preview?.dxRatio ?? 0, preview?.upRatio ?? 0, isPendingSplit)
+            : preview ? floatingCardPresentation(preview.dxRatio, preview.upRatio) : null;
           const isFloating = floating?.task_id === activity.taskId && activity.isTaskTop && !state.isRecentsVisible;
           const isFloatingBackground = floatingBackground === activity.taskId && activity.isTaskTop && !!floating && !state.isLauncherVisible && !state.isRecentsVisible;
           const isActive = !state.isLauncherVisible && !state.isRecentsVisible && (
@@ -1596,7 +1739,7 @@ export const SystemShell: React.FC = () => {
                 left: `${floating!.bounds.x * 100}%`, bottom: 'auto', right: 'auto',
                 width: `${paneWidth * 100}%`,
                 height: `min(${floating!.bounds.height * 100}%, max(0px, calc(100% - var(--os-floating-keyboard-height, 0px))))`,
-                overflow: 'hidden', zIndex: 1100,
+                overflow: 'hidden', zIndex: 1100, transformOrigin: 'top left',
               }
             : isPendingSplit ? {
                 position: 'absolute', display: 'block', visibility: 'visible', pointerEvents: 'none',
@@ -1631,13 +1774,10 @@ export const SystemShell: React.FC = () => {
               style={{
                 ...containerStyle,
                 ...splitContainerStyle,
-                ...(splitCard ? {
-                  transform: `translate(${splitCard.x * 100}%, ${splitCard.y * 100}%) scale(${splitCard.scale})`,
-                  transformOrigin: 'top left', borderRadius: splitCard.radius, border: 0, outline: 0, boxShadow: 'none',
+                ...(card ? {
+                  transform: `translate(${card.x * 100}%, ${card.y * 100}%) scale(${card.scale})`,
+                  transformOrigin: 'top left', borderRadius: card.radius, border: 0, outline: 0, boxShadow: 'none',
                   transition: isPendingSplit ? 'transform 180ms cubic-bezier(.2,.8,.2,1), border-radius 180ms ease-out' : 'none',
-                } : preview ? {
-                  transform: `translate(${preview.progress * 10}%, -${preview.progress * 10}%) scale(${1 - preview.progress * 0.2})`,
-                  transformOrigin: 'center bottom', borderRadius: 18,
                 } : {}),
                 ...(themeVarsByApp[activity.appId] as any),
                 ...(skinImageFilter ? ({ '--skin-image-filter': skinImageFilter } as any) : {}),
@@ -1679,25 +1819,13 @@ export const SystemShell: React.FC = () => {
             </button>
             <div className="foldagent-taskbar-apps">
               {taskbarEntries.map(({ manifest, kind }, index) => {
-                const existingTask = tasksMRU.find(task => task.rootAppId === manifest.id);
-                const occupiedTaskIds = splitTasks
-                  ? [splitTasks.primary, splitTasks.secondary, splitTasks.tertiary]
-                  : [state.activeTaskId];
-                const canSplit = !!existingTask && !!state.activeTaskId && !occupiedTaskIds.includes(existingTask.taskId) && !splitTasks?.tertiary;
                 return (
                   <React.Fragment key={manifest.id}>
                     {kind === 'recent' && index === edgePanelApps.length ? <span className="foldagent-taskbar-separator" aria-hidden="true" /> : null}
                     <div
                       className="foldagent-taskbar-item"
                       data-taskbar-kind={kind}
-                      draggable={canSplit}
-                      onDragStart={(event) => {
-                        if (!canSplit || !existingTask) return;
-                        event.dataTransfer.effectAllowed = 'move';
-                        event.dataTransfer.setData('application/x-foldagent-task', existingTask.taskId);
-                        setSplitDropTaskId(existingTask.taskId);
-                      }}
-                      onDragEnd={() => setSplitDropTaskId(null)}
+                      {...splitDragProps(manifest.id)}
                     >
                       <button type="button" className="foldagent-taskbar-open" aria-label={`打开 ${getLocalizedAppName(manifest.id)}`} onClick={() => launchApp(manifest.id)}>
                         <AppIcon manifest={manifest} size={29} />
@@ -1710,7 +1838,7 @@ export const SystemShell: React.FC = () => {
           </div>
         ) : null}
 
-        {splitDropTaskId && isUnfolded ? (
+        {splitDropAppId && isUnfolded ? (
           <div className="foldagent-split-drop-overlay" aria-label="选择分屏位置">
             {(['primary', 'secondary'] as const).map(side => (
               <div
@@ -1722,11 +1850,10 @@ export const SystemShell: React.FC = () => {
                 }}
                 onDrop={(event) => {
                   event.preventDefault();
-                  const taskId = event.dataTransfer.getData('application/x-foldagent-task') || splitDropTaskId;
-                  startSplitWithTask(taskId, side);
+                  dropSplitApp(splitDropAppId, side);
                 }}
               >
-                <span>{splitTasks ? '添加为第三窗口' : side === 'primary' ? '放到左侧' : '放到右侧'}</span>
+                <span className="pointer-events-none">{splitTasks ? '添加为第三窗口' : side === 'primary' ? '放到左侧' : '放到右侧'}</span>
               </div>
             ))}
           </div>
@@ -1813,22 +1940,14 @@ export const SystemShell: React.FC = () => {
                 <div className="foldagent-edge-panel-title">应用</div>
                 <div className="foldagent-edge-panel-grid">
                   {edgePanelApps.map(manifest => {
-                    const existingTask = tasksMRU.find(task => task.rootAppId === manifest.id);
-                    const canDrag = !!existingTask && !!state.activeTaskId && existingTask.taskId !== state.activeTaskId && !splitTasks?.tertiary;
                     return (
                       <button
                         type="button"
                         key={manifest.id}
                         className="foldagent-edge-app"
-                        draggable={canDrag}
+                        data-edge-app-id={manifest.id}
+                        {...splitDragProps(manifest.id)}
                         aria-label={`打开 ${getLocalizedAppName(manifest.id)}`}
-                        onDragStart={(event) => {
-                          if (!canDrag || !existingTask) return;
-                          event.dataTransfer.effectAllowed = 'move';
-                          event.dataTransfer.setData('application/x-foldagent-task', existingTask.taskId);
-                          setSplitDropTaskId(existingTask.taskId);
-                        }}
-                        onDragEnd={() => setSplitDropTaskId(null)}
                         onClick={() => {
                           launchApp(manifest.id);
                           setEdgePanelOpen(false);
@@ -1840,7 +1959,7 @@ export const SystemShell: React.FC = () => {
                     );
                   })}
                 </div>
-                <div className="foldagent-edge-panel-hint">已打开的应用可拖到屏幕左右区域，最多平铺三个窗口</div>
+                <div className="foldagent-edge-panel-hint">拖动应用到屏幕左侧或右侧即可分屏，最多平铺三个窗口</div>
               </aside>
             ) : null}
           </>
@@ -1850,10 +1969,10 @@ export const SystemShell: React.FC = () => {
           <RecentsBlur />
         </SystemErrorBoundary>
         <SystemErrorBoundary componentName="RecentsChrome">
-          <RecentsChrome />
+          <RecentsChrome handoff={recentsHandoff} />
         </SystemErrorBoundary>
         <EdgeGestures />
-        {!state.isLauncherVisible && !state.isRecentsVisible && !splitCandidate && <GestureBar onWindowGesture={beginWindowGesture} onPreview={setWindowPreview} />}
+        {!state.isLauncherVisible && !state.isRecentsVisible && !splitCandidate && <GestureBar cover={foldableDevice?.posture === 'folded'} handoff={recentsHandoff} onWindowGesture={beginWindowGesture} onPreview={setWindowPreview} />}
         {(state.isLauncherVisible || state.isRecentsVisible) && <SamsungNavigationButtons />}
         <SystemErrorBoundary componentName="HeadsUpNotification">
           <HeadsUpNotification />

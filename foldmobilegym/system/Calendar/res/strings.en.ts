@@ -163,6 +163,10 @@ export const stringsEn: Partial<Record<StringKey, string>> = {
   // Common
   cancel: 'Cancel',
   close: 'Close',
+  day_scenery: 'Sunset over the lake',
+  day_unit_one: 'day',
+  settings_unavailable: '{{feature}} is not available yet.',
+  calculate_date_result: '{{date}}',
   day_unit: 'days',
 
   // Grid badges

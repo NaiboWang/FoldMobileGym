@@ -414,12 +414,15 @@ export const ChatDetail: React.FC = () => {
       </div>
 
       <div
-        className="flex-shrink-0 border-t border-app-border px-3 py-2 flex items-center gap-3"
-        style={{ backgroundColor: 'var(--app-c-chat-input-bar-bg)' }}
+        className="flex-shrink-0 border-t border-app-border px-3 flex items-center gap-3"
+        style={{
+          backgroundColor: 'var(--app-c-chat-input-bar-bg)',
+          paddingBottom: showChatPlusMenu ? 0 : 'var(--wechat-composer-inset, 0px)',
+        }}
         data-keep-keyboard="true"
       >
         <IcAudioLines className="w-7 h-7 stroke-[1.5] active:opacity-50" style={{ color: 'var(--app-c-settings-item-text)' }} />
-        <div className="flex-1 min-w-0">
+        <label className="flex-1 min-w-0 py-2 cursor-text">
           <textarea
             data-benchmark-field="wechat-draft"
             ref={inputRef}
@@ -433,7 +436,7 @@ export const ChatDetail: React.FC = () => {
             className="w-full bg-app-surface rounded-[6px] px-3 py-2 text-(--app-chat-bubble-text-size) focus:outline-none min-h-(--app-card-height-40) max-h-(--app-card-height-120) shadow-sm resize-none"
             style={{ lineHeight: '24px' }}
           />
-        </div>
+        </label>
         <IcSmile className="w-7 h-7 stroke-[1.5] active:opacity-50" style={{ color: 'var(--app-c-settings-item-text)' }} />
         {inputValue.length > 0 ? (
           <button

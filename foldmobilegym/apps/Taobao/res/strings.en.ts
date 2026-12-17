@@ -1,5 +1,7 @@
 import type { StringKey } from './strings';
 export const stringsEn: Partial<Record<StringKey, string>> = {
+  home_tech: 'Tech', home_clothes: 'Fashion', home_food: 'Food', home_house: 'Home', home_sports: 'Sports',
+  home_deals: 'Taobao deals', home_now_live: 'Live now', home_icons: 'T%F✈C⚡S↗▶⋯',
   cart_edit_sku: 'Edit specification and quantity', cart_sku_choose: 'Choose an option', cart_sku_unknown: 'Current specification unavailable',
   cart_sku_current_only: 'Only the current cart specification is provided. No other options are available.', cart_sku_save: 'Save changes',
   cart_sku_unavailable: 'The original cart entry is unavailable. No item was created or replaced.', cart_sku_changed: 'The product or cart entry changed. Close and reopen this sheet.',

@@ -1,3 +1,4 @@
+import { PostMoreMenu } from '../components/PostMoreMenu';
 import React from 'react';
 import { useAppStrings } from '@/os/useAppStrings';
 import { TopBar } from '../components/TopBar';
@@ -12,18 +13,6 @@ import {
   IcMore,
   IcMoreVert,
   IcMedal,
-  IcMessage,
-  IcMail,
-  IcComment,
-  IcBell,
-  IcBookmark,
-  IcLanguage,
-  IcSettings,
-  IcFlag,
-  IcEyeOff,
-  IcHelp,
-  IcCopy,
-  IcShare,
 } from '../res/icons';
 import { useRedditGestures } from '../hooks/useRedditGestures';
 import { copyPostShare } from '../utils/share';
@@ -251,15 +240,13 @@ const PostCard: React.FC<PostCardProps> = React.memo(({
 export const HomePage: React.FC = () => {
   const s = useAppStrings(strings, stringsEn);
   const posts = useRedditPosts();
-  const { joinedCommunityIds, postVotes, savedPostIds } = useRedditStore(useShallow((s) => ({
+  const { joinedCommunityIds, postVotes } = useRedditStore(useShallow((s) => ({
     joinedCommunityIds: s.user.joinedCommunityIds,
     postVotes: s.user.postVotes,
-    savedPostIds: s.user.savedPostIds,
   })));
   const votePost = useRedditStore((s) => s.votePost);
   const toggleJoin = useRedditStore((s) => s.toggleJoin);
-  const toggleSave = useRedditStore((s) => s.toggleSave);
-  const { go, bindTap } = useRedditGestures();
+  const { go } = useRedditGestures();
   const [postMoreMenuPostId, setPostMoreMenuPostId] = React.useState<string | null>(null);
   const [shareNotice, setShareNotice] = React.useState<'link' | 'text' | null>(null);
   React.useEffect(() => {
@@ -317,57 +304,7 @@ export const HomePage: React.FC = () => {
       <TopBar isHome />
 
       {postMoreMenuPostId && (
-        <div className="fixed inset-0 z-[250]">
-          <div className="absolute inset-0 bg-black/40" aria-label="Close post menu" onClick={closePostMoreMenu} />
-          <div
-            className="absolute left-0 right-0 bottom-0 bg-app-surface rounded-t-3xl px-4 pt-3 pb-8 shadow-[0_-12px_28px_rgba(0,0,0,0.18)]"
-            onClick={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            <div className="flex justify-center pb-3"><div className="w-10 h-1 rounded-full bg-gray-200" /></div>
-            <div className="flex items-center justify-between px-2 pb-3">
-              {[
-                { bg: 'bg-gray-100', icon: <IcMessage className="w-6 h-6 text-blue-600" strokeWidth={2} /> },
-                { bg: 'bg-gray-100', icon: <IcMail className="w-6 h-6 text-gray-700" strokeWidth={2} /> },
-                { bg: 'bg-gray-100', icon: <IcComment className="w-6 h-6 text-green-600" strokeWidth={2} /> },
-                { bg: 'bg-gray-100', icon: <IcMore className="w-6 h-6 text-gray-700" strokeWidth={2} /> },
-              ].map((x, idx) => (
-                <div key={idx} className={`w-14 h-14 rounded-full ${x.bg} flex items-center justify-center`} aria-hidden="true">{x.icon}</div>
-              ))}
-            </div>
-            <div className="pt-2">
-              {[
-                { icon: IcBell, label: '关注帖子' },
-                { icon: IcBookmark, label: savedPostIds.includes(postMoreMenuPostId) ? s.post_menu_unsave : s.post_menu_save, save: true },
-                { icon: IcLanguage, label: '翻译' },
-                { icon: IcSettings, label: '翻译设置' },
-                { icon: IcFlag, label: '举报' },
-                { icon: IcEyeOff, label: '减少显示此类帖子' },
-                { icon: IcHelp, label: '为何向我推荐此内容？' },
-                { icon: IcCopy, label: '复制文本' },
-                { icon: IcShare, label: '转发到社区' },
-              ].map((item) => {
-                const Icon = item.icon;
-                if (item.save) return (
-                  <button key="save" type="button" className="flex items-center gap-4 py-3 w-full text-left"
-                    {...bindTap({ kind: 'action', id: 'homeFeed.item.save.toggle' }, {
-                      params: { postId: postMoreMenuPostId },
-                      onTrigger: () => { toggleSave(postMoreMenuPostId); closePostMoreMenu(); },
-                    })}>
-                    <Icon className="w-6 h-6 text-gray-800" strokeWidth={1.8} />
-                    <span className="text-[16px] text-app-text">{item.label}</span>
-                  </button>
-                );
-                return (
-                  <div key={item.label} className="flex items-center gap-4 py-3">
-                    <Icon className="w-6 h-6 text-gray-800" strokeWidth={1.8} />
-                    <span className="text-[16px] text-app-text">{item.label}</span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <PostMoreMenu postId={postMoreMenuPostId} onClose={closePostMoreMenu} />
       )}
 
       <div

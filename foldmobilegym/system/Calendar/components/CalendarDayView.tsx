@@ -1,3 +1,7 @@
+import { useLocale } from '@/os/locale';
+import { useAppStrings } from '@/os/useAppStrings';
+import { strings } from '../res/strings';
+import { stringsEn } from '../res/strings.en';
 import { useCalendarMainScrollName } from './CalendarSurfaceContext';
 import React from 'react';
 import { getLunarFullInfo } from '../utils/calendarUtils';
@@ -15,11 +19,13 @@ interface CalendarDayViewProps {
     }>;
 }
 
-const WEEKDAY = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
-
 export const CalendarDayView: React.FC<CalendarDayViewProps> = ({ date, agendaItems = [] }) => {
     const mainScrollName = useCalendarMainScrollName();
-    const lunar = getLunarFullInfo(date);
+    const locale = useLocale();
+    const s = useAppStrings(strings, stringsEn);
+    const lunar = getLunarFullInfo(date, locale);
+    const weekday = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' })
+        .format(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 
     return (
         <div className="flex flex-col h-full overflow-y-auto bg-app-surface dark:bg-black" data-scroll-container={mainScrollName} data-scroll-direction="vertical">
@@ -58,7 +64,7 @@ export const CalendarDayView: React.FC<CalendarDayViewProps> = ({ date, agendaIt
                             </span>
                         </div>
                         <div className="flex flex-col items-end text-right mt-8">
-                            <span className="text-base opacity-90">{WEEKDAY[date.getDay()]}</span>
+                            <span className="text-base opacity-90">{weekday}</span>
                             <span className="text-base opacity-90 mt-0.5">{lunar.title}</span>
                             <span className="text-sm opacity-70 mt-0.5">
                                 {lunar.subtitle}
@@ -67,7 +73,7 @@ export const CalendarDayView: React.FC<CalendarDayViewProps> = ({ date, agendaIt
                     </div>
 
                     {/* Caption at bottom */}
-                    <span className="text-sm opacity-60 mt-auto">山湖夕照</span>
+                    <span className="text-sm opacity-60 mt-auto">{s.day_scenery}</span>
                 </div>
             </div>
 

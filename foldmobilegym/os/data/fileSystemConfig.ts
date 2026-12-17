@@ -46,4 +46,8 @@ export const ALBUM_DEFINITIONS = [
   { id: 'redbook', name: '小红书', type: 'app' as const, pathPattern: '/sdcard/Pictures/Redbook' },
   { id: 'downloads', name: '下载', type: 'system' as const, pathPattern: '/sdcard/Download' },
   { id: 'movies', name: '电影', type: 'system' as const, pathPattern: '/sdcard/Movies' },
+  ...['巡检照片', '场地照片', '报销照片', '会场布置', '展区布置'].map((name, index) => ({
+    id: `foldgym_fixture_${index}`, name, type: 'system' as const,
+    pathPattern: `/sdcard/FoldAgentSingle/${name}`,
+  })),
 ];

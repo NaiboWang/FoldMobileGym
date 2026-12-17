@@ -1,3 +1,4 @@
+import { eventText } from '../utils/eventText';
 import { useCalendarEventId } from '../hooks/useCalendarEventId';
 import React, { useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useCalendarStore, selectSelectedDate } from '../state';
@@ -72,13 +73,23 @@ export function CalendarAgendaMaster({ home = false }: { home?: boolean }) {
       onScroll={event=>{const node=event.currentTarget;if(node.clientHeight&&!restoring.current){saved.current=node.scrollTop;if(node.scrollTop<20)extend(-1);else if(node.scrollTop+node.clientHeight>=node.scrollHeight-30)extend(1);}}}>
       {groups.length ? groups.map(group => <section key={group.key} data-calendar-agenda-group={group.key} className="calendar-workspace-group">
         <h2>{dateFormat.format(TimeService.fromTimestamp(group.dateTs))}</h2>
-        {group.events.map(event => <button type="button" key={event.id} data-calendar-agenda-event={event.id} data-calendar-agenda-day={group.key} data-benchmark-source-id={event.id}
-          aria-current={event.id === eventId && group.key===selectedDay ? 'page' : undefined}
-          {...(home ? bindTap('home.agenda.event.open', { params: {eventId:event.id,agendaDate:group.key}, onTrigger:()=>run(()=>go('home.agenda.event.open',{eventId:event.id,agendaDate:group.key})) }) : bindTap('workspace.event.select', { params:{ eventId:event.id, agendaDate:group.key }, onTrigger:()=>{ if(event.id!==eventId||group.key!==selectedDay)run(()=>go('workspace.event.select',{eventId:event.id,agendaDate:group.key})); } }))}>
-          <span className="calendar-workspace-event-marker" style={{backgroundColor:event.color || '#ed6b4d'}} aria-hidden="true" />
-          <span className="calendar-workspace-event-label"><strong>{event.title}</strong><small>{event.location}</small></span>
-          <span className="calendar-workspace-event-time">{calendarWorkspaceSegment(event,group.dateTs)==='allDay'?s.label_all_day_value:calendarWorkspaceSegment(event,group.dateTs)==='ends'?<>{s.workspace_ends}<br/>{time(event.endTs)}</>:calendarWorkspaceSegment(event,group.dateTs)==='starts'?<>{s.workspace_starts}<br/>{time(event.startTs)}</>:calendarWorkspaceSegment(event,group.dateTs)==='continues'?s.week_continues:<>{time(event.startTs)}<br/>{time(event.endTs)}</>}</span>
-        </button>)}
+        {group.events.map(event => {
+          const text = eventText(event.id, event, locale);
+          const segment = calendarWorkspaceSegment(event, group.dateTs);
+          const start = <span data-calendar-range-start>{time(event.startTs)}</span>;
+          const end = <span data-calendar-range-end>{time(event.endTs)}</span>;
+          return <button type="button" key={event.id} data-calendar-agenda-event={event.id} data-calendar-agenda-day={group.key} data-benchmark-source-id={event.id}
+            aria-current={event.id === eventId && group.key===selectedDay ? 'page' : undefined}
+            {...(home ? bindTap('home.agenda.event.open', { params: {eventId:event.id,agendaDate:group.key}, onTrigger:()=>run(()=>go('home.agenda.event.open',{eventId:event.id,agendaDate:group.key})) }) : bindTap('workspace.event.select', { params:{ eventId:event.id, agendaDate:group.key }, onTrigger:()=>{ if(event.id!==eventId||group.key!==selectedDay)run(()=>go('workspace.event.select',{eventId:event.id,agendaDate:group.key})); } }))}>
+            <span className="calendar-workspace-event-marker" style={{backgroundColor:event.color || '#ed6b4d'}} aria-hidden="true" />
+            <span className="calendar-workspace-event-label"><strong>{text.title}</strong><small data-calendar-location>{text.location}</small></span>
+            <span className="calendar-workspace-event-time">
+              {segment === 'allDay' ? s.label_all_day_value : segment === 'ends' ? <>{s.workspace_ends}<br/>{end}</>
+                : segment === 'starts' ? <>{s.workspace_starts}<br/>{start}</>
+                  : segment === 'continues' ? s.week_continues : <>{start}<br/>{end}</>}
+            </span>
+          </button>;
+        })}
       </section>) : <p className="p-4 text-gray-500">{s.empty_agenda}</p>}
     </div>
   </aside>;

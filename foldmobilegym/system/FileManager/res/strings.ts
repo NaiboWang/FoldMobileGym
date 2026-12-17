@@ -96,6 +96,8 @@ export const strings = {
   // Toolbar icon labels
   // ============================================================================
   toolbar_search: '搜索',
+  filter_all: '全部',
+  filter_folders: '文件夹',
   toolbar_filter: '筛选',
   toolbar_more: '更多',
   toolbar_new_folder: '新建文件夹',

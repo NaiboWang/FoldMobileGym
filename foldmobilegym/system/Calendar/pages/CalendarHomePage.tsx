@@ -1,3 +1,5 @@
+import { eventText } from '../utils/eventText';
+import { useLocale } from '@/os/locale';
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CalendarGrid } from '../components/CalendarGrid';
@@ -9,7 +11,7 @@ import { calendarMonthEventTime } from '../monthAgenda';
 import { CalendarYearView } from '../components/CalendarYearView';
 import { CalendarWeekView } from '../components/CalendarWeekView';
 import { CalendarDayView } from '../components/CalendarDayView';
-import { buildEventDateKeySet, generateMonthDays, getLunarFullInfo, getLunarInfo } from '../utils/calendarUtils';
+import { buildEventDateKeySet, generateMonthDays, getLunarFullInfo, getLunarInfo, weekdayLabels } from '../utils/calendarUtils';
 const calIcon = (name: string) => name ? `/@app-assets/Calendar/icons/${name}.svg` : '';
 import { MaskIcon } from '../components/MaskIcon';
 import { CalendarActionSheet } from '../components/CalendarActionSheet';
@@ -23,9 +25,6 @@ import { useCalendarMonthSwipe } from '../hooks/useCalendarMonthSwipe';
 import { shiftMonthTimestamp } from '../monthNavigation';
 import * as TimeService from '@/os/TimeService';
 import { getSystemSymbolUrl, IcSymbolImport, IcSymbolMonths, IcSymbolTheme, IcSymbolTune } from '../res/icons';
-
-const WEEK_LABELS_MON = ['一', '二', '三', '四', '五', '六', '日'];
-const WEEK_LABELS_SUN = ['日', '一', '二', '三', '四', '五', '六'];
 
 const formatHHmm = (ts: number) => {
     const d = TimeService.fromTimestamp(ts);
@@ -57,8 +56,9 @@ const CalendarHomePage: React.FC = () => {
     );
     const eventDateKeys = React.useMemo(() => buildEventDateKeySet(calendarEvents), [calendarEvents]);
 
-    const lunarFull = getLunarFullInfo(selectedDate);
-    const lunarCell = getLunarInfo(selectedDate);
+    const locale = useLocale();
+    const lunarFull = getLunarFullInfo(selectedDate, locale);
+    const lunarCell = getLunarInfo(selectedDate, locale);
 
     const dayEvents = React.useMemo(() => {
         const dayStart = TimeService.fromTimestamp(selectedDate.getTime()); dayStart.setHours(0, 0, 0, 0);
@@ -72,7 +72,7 @@ const CalendarHomePage: React.FC = () => {
     const shareCalendarDay = () => {
         const date = `${selectedDate.getFullYear()}-${String(selectedDate.getMonth() + 1).padStart(2, '0')}-${String(selectedDate.getDate()).padStart(2, '0')}`;
         const summary = dayEvents.length
-            ? dayEvents.map(event => `${formatHHmm(event.startTs)} ${event.title}`).join('\n')
+            ? dayEvents.map(event => `${formatHHmm(event.startTs)} ${eventText(event.id, event, locale).title}`).join('\n')
             : s.empty_agenda;
         window.__OS__?.startActivity({ action: 'ACTION_SEND', type: 'text/plain', data: { text: `${date}\n${summary}` } });
     };
@@ -105,7 +105,7 @@ const CalendarHomePage: React.FC = () => {
             const times = calendarMonthEventTime(e, selectedDate.getTime(), { allDay:s.label_all_day_value, starts:s.workspace_starts, ends:s.workspace_ends, continues:s.week_continues });
             items.push({
                 id: e.id,
-                title: e.title,
+                title: eventText(e.id, e, locale).title,
                 color: e.color,
                 ...times,
                 subtitle: e.allDay ? s.label_all_day_value : formatHHmm(e.startTs),
@@ -123,9 +123,9 @@ const CalendarHomePage: React.FC = () => {
         }
 
         return items;
-    }, [dayEvents, bindTap, go, runSurfaceAction, lunarCell.isFestival, lunarCell.isHoliday, lunarCell.isSolarTerm, lunarCell.isSpecial, lunarCell.label, lunarFull.title, s.empty_agenda, s.empty_agenda_hint, s.label_all_day_value, selectedDate, s.workspace_ends, s.workspace_starts, s.week_continues]);
+    }, [dayEvents, locale, bindTap, go, runSurfaceAction, lunarCell.isFestival, lunarCell.isHoliday, lunarCell.isSolarTerm, lunarCell.isSpecial, lunarCell.label, lunarFull.title, s.empty_agenda, s.empty_agenda_hint, s.label_all_day_value, selectedDate, s.workspace_ends, s.workspace_starts, s.week_continues]);
 
-    const weekLabels = weekStartDay === 'sunday' ? WEEK_LABELS_SUN : WEEK_LABELS_MON;
+    const weekLabels = weekdayLabels(s, weekStartDay);
 
     const monthSwipe = useCalendarMonthSwipe(
         delta => setSelectedDate(TimeService.fromTimestamp(shiftMonthTimestamp(selectedDate.getTime(), delta))),

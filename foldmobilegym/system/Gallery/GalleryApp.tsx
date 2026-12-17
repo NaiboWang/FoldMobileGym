@@ -1,3 +1,4 @@
+import { useOsT } from '@/os/i18n';
 /**
  * Gallery App
  *
@@ -816,6 +817,7 @@ const AlbumsPage: React.FC = () => {
   const { go, bindTap } = useGalleryGestures();
   const ownsPage = useGalleryPageOwner();
   const s = useAppStrings(strings, stringsEn);
+  const t = useOsT();
   const [albums, setAlbums] = useState<Album[]>([]);
   const [moreCounts, setMoreCounts] = useState({
     recentlyDeleted: 0,
@@ -887,7 +889,7 @@ const AlbumsPage: React.FC = () => {
                         path={album.coverPath || ''}
                         fallbackUri={album.coverUri}
                         className="w-full h-full object-cover"
-                        alt={album.name}
+                        alt={t(album.name)}
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
@@ -897,7 +899,7 @@ const AlbumsPage: React.FC = () => {
                   </div>
                   <div className="mt-2 px-0.5">
                     <div className="text-[15px] font-medium text-slate-900 truncate">
-                      {album.name}
+                      {t(album.name)}
                     </div>
                     <div className="text-[12px] text-slate-500">
                       {album.count}
@@ -923,7 +925,7 @@ const AlbumsPage: React.FC = () => {
                             path={album.coverPath || ''}
                             fallbackUri={album.coverUri}
                             className="w-full h-full object-cover"
-                            alt={album.name}
+                            alt={t(album.name)}
                           />
                         ) : (
                           <div className="w-full h-full bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center">
@@ -933,7 +935,7 @@ const AlbumsPage: React.FC = () => {
                       </div>
                       <div className="mt-2 px-0.5">
                         <div className="text-[15px] font-medium text-slate-900 truncate">
-                          {album.name}
+                          {t(album.name)}
                         </div>
                         <div className="text-[12px] text-slate-500">
                           {album.count}
@@ -1138,6 +1140,7 @@ const AlbumDetailPage: React.FC = () => {
   const [shareSources, setShareSources] = useState<GalleryShareSources>(() => new Map());
   const [shareMessage, setShareMessage] = useState('');
   const [loadedAlbumId, setLoadedAlbumId] = useState<string>();
+  const t = useOsT();
   const [albumName, setAlbumName] = useState('');
   const [searchParams] = useSearchParams();
   const selectMode = searchParams.get('selection') === 'on';
@@ -1210,7 +1213,7 @@ const AlbumDetailPage: React.FC = () => {
             <IcNavBack size={26} className="text-slate-900" />
           </button>
           <div>
-            <h1 className="text-lg font-semibold text-slate-900">{albumName || s.album_default_name}</h1>
+            <h1 className="text-lg font-semibold text-slate-900">{t(albumName) || s.album_default_name}</h1>
             <span data-gallery-selection-count={selectMode ? selected.size : undefined} className="text-xs text-slate-500">{selectMode ? `${s.select_prefix}${selected.size}${s.select_suffix}` : `${items.length}${s.photos_item_count_suffix}`}</span>
           </div>
         </div>

@@ -1,33 +1,53 @@
 /** Coordinates are physical CSS pixels relative to the displayed device, not its native panel. */
-export function classifyBottomGesture(dx: number, up: number, width: number, height: number, unfolded: boolean) {
+export function classifyBottomGesture(dx: number, up: number, width: number, height: number, unfolded: boolean, coverFloating = false) {
+  if (!unfolded) {
+    // Keep a committed diagonal until the user pulls back toward the start.
+    if (coverFloating && dx >= Math.min(30, width * 0.065) && up >= Math.min(40, height * 0.06)) return 'floating' as const;
+    return up >= Math.min(80, height * 0.12) && dx >= Math.min(60, width * 0.13) && dx >= up * 0.38
+      ? 'floating' as const : 'vertical' as const;
+  }
   const diagonal = up >= Math.min(110, height * 0.16)
     && Math.abs(dx) >= Math.min(90, width * 0.18)
     && Math.abs(dx) >= up * 0.38;
   if (diagonal && dx > 0) return 'floating' as const;
-  if (diagonal && dx < 0 && unfolded) return 'split' as const;
+  if (diagonal && dx < 0) return 'split' as const;
   return 'vertical' as const;
 }
 
-/** Start the visual response before the release threshold, without committing a window.
- * Only the inner-display left drag gains an early preview; Home, Recents and floating
- * release classification keep their existing thresholds. Ignore small pointer jitter.
- */
-export function previewBottomGesture(dx: number, up: number, width: number, height: number, unfolded: boolean) {
-  const committed = classifyBottomGesture(dx, up, width, height, unfolded);
+/** Start tracking either diagonal before release, ignoring small pointer jitter. */
+export function previewBottomGesture(dx: number, up: number, width: number, height: number, unfolded: boolean, coverFloating = false) {
+  const committed = classifyBottomGesture(dx, up, width, height, unfolded, coverFloating);
   if (committed !== 'vertical') return committed;
   const slop = Math.min(8, width * 0.02, height * 0.02);
-  return unfolded && dx < -slop && up > slop && -dx >= up * 0.38 ? 'split' as const : 'vertical' as const;
+  if (up <= slop || Math.abs(dx) <= slop || Math.abs(dx) < up * 0.38) return 'vertical' as const;
+  if (dx > 0) return 'floating' as const;
+  return unfolded ? 'split' as const : 'vertical' as const;
 }
 
 export type FloatingBounds = { x: number; y: number; width: number; height: number };
-export const DEFAULT_FLOATING_BOUNDS: FloatingBounds = { x: 0.53, y: 0.08, width: 0.44, height: 0.68 };
+export const DEFAULT_FLOATING_BOUNDS: FloatingBounds = { x: 0.61, y: 0.08, width: 0.36, height: 0.56 };
+export const COVER_FLOATING_BOUNDS: FloatingBounds = { x: 0.38, y: 0.09, width: 0.58, height: 0.45 };
 export function clampFloatingBounds(bounds: FloatingBounds): FloatingBounds {
   const finite = (n: number, fallback: number) => Number.isFinite(n) ? n : fallback;
-  const width = Math.max(0.32, Math.min(0.92, finite(bounds.width, 0.44)));
-  const height = Math.max(0.35, Math.min(0.88, finite(bounds.height, 0.68)));
+  const width = Math.max(0.32, Math.min(0.92, finite(bounds.width, DEFAULT_FLOATING_BOUNDS.width)));
+  const height = Math.max(0.35, Math.min(0.88, finite(bounds.height, DEFAULT_FLOATING_BOUNDS.height)));
   return { width, height,
-    x: Math.max(0, Math.min(1 - width, finite(bounds.x, 0.53))),
-    y: Math.max(0.04, Math.min(0.96 - height, finite(bounds.y, 0.08))),
+    x: Math.max(0, Math.min(1 - width, finite(bounds.x, DEFAULT_FLOATING_BOUNDS.x))),
+    y: Math.max(0.04, Math.min(0.96 - height, finite(bounds.y, DEFAULT_FLOATING_BOUNDS.y))),
+  };
+}
+
+/** Keep the app at its full layout size while the finger is down. */
+export function floatingCardPresentation(dxRatio: number, upRatio: number) {
+  const right = Math.max(0, dxRatio);
+  const up = Math.max(0, upRatio);
+  const progress = Math.min(1, (up + Math.min(right, up)) / 0.72);
+  const shrink = 0.3 * progress;
+  return {
+    x: Math.min(right, shrink),
+    y: Math.min(up * 0.18, shrink),
+    scale: 1 - shrink,
+    radius: 24 * progress,
   };
 }
 

@@ -15,6 +15,7 @@ export const stringsEn: Partial<Record<StringKey, string>> = {
   search_in_area: 'Search this area',
   search_results: 'Search results',
   search_view_similar: 'View similar places',
+  voice_unavailable: 'Voice input unavailable. Type to search.',
   search_voice: 'Voice search',
   search_loading_suggestions: 'Getting suggestions…',
   search_searching: 'Searching…',

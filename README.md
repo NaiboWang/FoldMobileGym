@@ -169,7 +169,7 @@ The extension controls the simulator on the web page. Folded and unfolded states
 
 ### 6. Use the Simulator with a Mouse
 
-Click inside the simulated screen to select an app or button. Hold the left mouse button and drag to simulate a swipe. Use the bottom gesture bar as described below:
+Click inside the simulated screen to select an app or button. Hold the left mouse button and drag to simulate a swipe.
 
 | Action                        | Mouse interaction                                                                                                                         |
 | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -177,6 +177,9 @@ Click inside the simulated screen to select an app or button. Hold the left mous
 | Return to the launcher        | Quickly drag upward from the bottom gesture bar and release.                                                                              |
 | Open recent apps              | Drag upward from the bottom gesture bar, keep holding, and pause briefly.                                                                 |
 | Switch apps                   | Open recent apps, then click the desired app card.                                                                                        |
+| Open the sidebar (Edge Panel) | While unfolded, open an app and click the thin vertical handle on the right edge of the simulated screen.                                 |
+| Split from the sidebar        | Drag another app’s icon to the highlighted split-screen area and release to create a two- or three-app split screen.                     |
+| Close the sidebar             | Click the handle on the left edge of the panel, or click an app icon to open that app and close the panel automatically.                  |
 | Create a two-app split screen | While unfolded, open an app, drag diagonally up and left from the bottom gesture bar, release, then choose another app from the launcher. |
 | Open a floating window        | While in an app, drag diagonally up and right from the bottom gesture bar and release.                                                    |
 
@@ -186,7 +189,7 @@ Click inside the simulated screen to select an app or button. Hold the left mous
 
 To exit split screen, drag the divider to the edge of the screen and release. The remaining app returns to full screen. You can also click **Single window (单窗口)** in the extension. In two-app split screen, dragging horizontally inward from the outer screen edge next to an app closes that app and returns the other app to full screen.
 
-**Three-pane split screen**: While unfolded, open three different apps. Open the extension, click **Refresh status / tasks (刷新状态 / 任务)**, select the **Main window (主窗口)**, **Second window (第二窗口)**, and **Third window (第三窗口)**, then click **Three-pane split screen (三分屏)**. Drag the dividers to resize the panes. Three-pane split screen is available only when unfolded; folding exits multi-window mode.
+**Three-pane split screen**: You can also use the browser extension to create a three-pane layout. For this method, open three different apps while unfolded. Open the extension, click **Refresh status / tasks (刷新状态 / 任务)**, select the **Main window (主窗口)**, **Second window (第二窗口)**, and **Third window (第三窗口)**, then click **Three-pane split screen (三分屏)**. Drag the dividers to resize the panes. Three-pane split screen is available only when unfolded; folding exits multi-window mode.
 
 **Floating windows**: Drag the top handle to move a window, or drag its bottom-right corner to resize it. Click “−” at the top to minimize, “□” to return to full screen, or “×” to close the floating window. After minimizing, click the app name on the screen to reopen the floating window.
 

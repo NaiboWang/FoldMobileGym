@@ -194,18 +194,20 @@ export const NewMessagePage: React.FC = () => {
 
             {/* Recipient input */}
             <div className="sms-compose-recipient-shell px-6 flex-shrink-0 border-b border-gray-100">
-                <div className="sms-compose-recipient-row py-3">
-                    <span className="text-[16px] text-gray-400 mr-2">{s.recipient_label}</span>
-                    <input
-                        type="text"
-                        data-benchmark-field="sms-recipient"
-                        aria-label={s.recipient_label}
-                        value={recipient}
-                        onChange={(e) => handleRecipientChange(e.target.value)}
-                        onFocus={() => { if (recipient.trim()) openSuggestions(); }}
-                        className="flex-1 text-[16px] text-app-text outline-none"
-                        placeholder=""
-                    />
+                <div className="sms-compose-recipient-row">
+                    <label className="flex flex-1 min-w-0 items-center cursor-text">
+                        <span className="text-[16px] text-gray-400 mr-2">{s.recipient_label}</span>
+                        <input
+                            type="text"
+                            data-benchmark-field="sms-recipient"
+                            aria-label={s.recipient_label}
+                            value={recipient}
+                            onChange={(e) => handleRecipientChange(e.target.value)}
+                            onFocus={() => { if (recipient.trim()) openSuggestions(); }}
+                            className="flex-1 py-5 text-[16px] text-app-text outline-none"
+                            placeholder=""
+                        />
+                    </label>
                     <button
                         type="button"
                         className="w-10 h-10 flex items-center justify-center text-app-text-muted"
@@ -237,7 +239,7 @@ export const NewMessagePage: React.FC = () => {
                                     <IcAdd size={23} />
                                 )}
                             </button>
-                            <div className="flex-1 bg-app-surface rounded-full flex items-center px-4 py-2.5">
+                            <label className="flex-1 min-w-0 bg-app-surface rounded-full flex items-center px-4 py-2.5 cursor-text">
                                 <textarea
                                     rows={smsComposeRows(message)}
                                     data-benchmark-field="sms-body"
@@ -251,7 +253,7 @@ export const NewMessagePage: React.FC = () => {
                                     placeholder={s.sms_placeholder}
                                 />
                                 <span className="ml-2 text-app-text-muted" aria-hidden="true"><IcSmile size={21} /></span>
-                            </div>
+                            </label>
                             <button
                                 className={`w-11 h-11 flex items-center justify-center rounded-full ${canSend ? 'bg-app-primary' : 'bg-gray-200'}`}
                                 onPointerDown={(e) => e.preventDefault()}

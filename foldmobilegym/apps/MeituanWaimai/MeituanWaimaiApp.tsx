@@ -68,7 +68,13 @@ function AppContent() {
   const categoryParam = homeParams.get('category');
   const category = categoryParam === 'food' || categoryParam === 'drinks' || categoryParam === 'market' ? categoryParam : 'all';
   const shopOverlays = useMeituanStore((state) => state.shops);
-  const shops = useMemo(() => resolveMeituanShops(shopOverlays), [shopOverlays]);
+  const { monthlySales, deliveryMinutes, food, drinks, market } = t;
+  const shops = useMemo(() => resolveMeituanShops(shopOverlays).map(shop => ({
+    ...shop,
+    category: shop.category === s[shop.categoryId] ? ({ food, drinks, market })[shop.categoryId] : shop.category,
+    sales: shop.sales?.replace(/^月售 (\d+\+?)$/, (_, count) => monthlySales.replace('{count}', count)),
+    time: shop.time?.replace(/^约 (\d+) 分钟$/, (_, count) => deliveryMinutes.replace('{count}', count)),
+  })), [shopOverlays, monthlySales, deliveryMinutes, food, drinks, market]);
   const retainedHomeFilter = useRef<{ query: string; category: typeof category }>({ query: '', category: 'all' });
   useEffect(() => {
     if (location.pathname === '/' && !searchOpen && !deliveryChannel) retainedHomeFilter.current = { query, category };

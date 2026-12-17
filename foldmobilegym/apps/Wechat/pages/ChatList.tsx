@@ -45,7 +45,7 @@ const ChatList: React.FC = () => {
     if (lastMsg.type === 'image') return t.chat_image_placeholder;
     if (lastMsg.type === 'file') return t.chat_file_placeholder;
 
-    return lastMsg.content;
+    return <span data-preview-message-id={lastMsg.id}>{lastMsg.content}</span>;
   };
 
   const getChatTime = (chat: ChatSession) => {

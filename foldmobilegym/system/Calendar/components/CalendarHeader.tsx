@@ -1,3 +1,7 @@
+import { useAppStrings } from '@/os/useAppStrings';
+import { strings } from '../res/strings';
+import { stringsEn } from '../res/strings.en';
+import { weekdayLabels } from '../utils/calendarUtils';
 import React from 'react';
 import { IcAdd, IcMoreVert } from '../res/icons';
 import { useCalendarGestures } from '../hooks/useCalendarGestures';
@@ -6,6 +10,7 @@ interface CalendarHeaderProps {
 }
 
 export const CalendarHeader: React.FC<CalendarHeaderProps> = ({ title }) => {
+    const s = useAppStrings(strings, stringsEn);
     const { bindTap } = useCalendarGestures();
 
     return (
@@ -39,7 +44,7 @@ export const CalendarHeader: React.FC<CalendarHeaderProps> = ({ title }) => {
                 Let's move it here to match typical calendar apps where week days stay visible.
             */}
              <div className="grid grid-cols-7 px-2 mt-4 mb-2">
-                {['一', '二', '三', '四', '五', '六', '日'].map(header => (
+                {weekdayLabels(s, 'monday').map(header => (
                     <div key={header} className="text-center text-sm font-medium text-gray-800 dark:text-gray-400 py-1">
                         {header}
                     </div>

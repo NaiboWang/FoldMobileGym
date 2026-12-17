@@ -1,3 +1,4 @@
+import { localizeCallLogText } from '../utils/localizedText';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Toast } from '@/os/components/Toast';
@@ -70,8 +71,8 @@ export const CallDetailPage: React.FC = () => {
     );
   }, [contacts, normalizedNumber]);
 
-  const title = contact?.displayName || entry?.displayName || entry?.number || s.call_detail_title;
-  const subtitle = entry?.locationText || '';
+  const title = contact?.displayName || localizeCallLogText(entry?.displayName || entry?.number || s.call_detail_title, locale);
+  const subtitle = localizeCallLogText(entry?.locationText || '', locale);
 
   if (!entry) {
     return (
@@ -138,7 +139,7 @@ export const CallDetailPage: React.FC = () => {
                   disabled={!normalizedNumber}
                   {...bindTap({ kind: 'action', id: 'contacts.call.sms.open' }, {
                     params: { callLogId: entry.id, number },
-                    onTrigger: () => window.__OS__?.startActivity({ action: 'ACTION_VIEW', scheme: 'sms', data: { address: normalizedNumber } }),
+                    onTrigger: () => window.__OS__?.startActivity({ action: 'ACTION_VIEW', scheme: 'sms', data: { address: normalizedNumber } }, { newTask: true }),
                   })}
                 >
                   <SymbolIcon name={IcSymbolMessages} size={18} className="text-gray-700" />
@@ -167,8 +168,8 @@ export const CallDetailPage: React.FC = () => {
                         {simLabel ? <span className="text-gray-400 font-medium">{` / ${simLabel}`}</span> : null}
                       </div>
                       <div className="mt-1 text-[13px] text-gray-400 truncate">
-                        {item.dateText}
-                        {item.locationText ? <span>{` / ${item.locationText}`}</span> : null}
+                        {localizeCallLogText(item.dateText, locale)}
+                        {item.locationText ? <span>{` / ${localizeCallLogText(item.locationText, locale)}`}</span> : null}
                       </div>
                     </div>
                     <button

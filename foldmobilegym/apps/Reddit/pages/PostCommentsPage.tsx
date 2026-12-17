@@ -1,3 +1,4 @@
+import { PostMoreMenu } from '../components/PostMoreMenu';
 import React from 'react';
 import '../reference.css';
 import { useAppStrings } from '@/os/useAppStrings';
@@ -176,7 +177,8 @@ export const PostCommentsPage: React.FC = () => {
   const selectedComment = allComments.find(c => c.id === overlayParams.get('selectedComment'));
   const moreMenu = sheet === 'comment' && selectedComment ? { comment: selectedComment } : null;
   const confirmDelete = sheet === 'delete' && selectedComment ? { comment: selectedComment } : null;
-  const overlayOpen = sortSheetOpen || !!moreMenu || !!confirmDelete;
+  const postMenuOpen = sheet === 'post' && !!post;
+  const overlayOpen = postMenuOpen || sortSheetOpen || !!moreMenu || !!confirmDelete;
 
   const displayPostUpvotes = React.useMemo(() => {
     const base = parseCompactCount(post?.upvotes);
@@ -499,7 +501,9 @@ export const PostCommentsPage: React.FC = () => {
           >
             <IcFilter className="w-6 h-6" strokeWidth={2} />
           </button>
-          <button type="button" aria-label="More" disabled className="w-10 h-10 rounded-full flex items-center justify-center opacity-40">
+          <button type="button" aria-label="More" disabled={!post}
+            {...bindTap('postComments.postMenu.open', { params: { postId: postId ?? '' } })}
+            className="w-10 h-10 rounded-full flex items-center justify-center disabled:opacity-40">
             <IcMoreVert className="w-6 h-6" strokeWidth={2} />
           </button>
 
@@ -803,6 +807,10 @@ export const PostCommentsPage: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {postMenuOpen && postId && (
+        <PostMoreMenu detail postId={postId} onClose={() => back()} />
       )}
 
       {sortSheetOpen && (

@@ -39,7 +39,7 @@ export const BootSplash: React.FC<Props> = ({ fadingOut = false }) => (
           letterSpacing: '-0.012em',
         }}
       >
-        MobileGym
+        FoldMobileGym
       </div>
     </div>
 

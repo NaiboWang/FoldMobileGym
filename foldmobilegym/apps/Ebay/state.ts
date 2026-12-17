@@ -1,5 +1,6 @@
 import { createAppStoreWithActions } from '../../os/createAppStore';
 import { EBAY_CONFIG } from './data';
+import type { ProductItem } from './types';
 
 // ---- Types ----
 
@@ -29,6 +30,7 @@ type EbaySearchCurrent = Omit<EbaySearchSnapshot, 'id'>;
 // ---- State & Actions interfaces ----
 
 interface EbayState {
+  seededProducts?: ProductItem[];
   cartItems: string[];
   savedItems: string[];
   recentSearches: typeof EBAY_CONFIG.recentSearches;
@@ -63,6 +65,7 @@ interface EbayActions {
 
 const initialState: EbayState = {
   ...EBAY_CONFIG,
+  seededProducts: undefined,
   cartItems: EBAY_CONFIG.cartItems ?? [],
   savedItems: EBAY_CONFIG.savedItems ?? [],
   recentSearches: EBAY_CONFIG.recentSearches,
@@ -145,4 +148,5 @@ export const useEbayStore = createAppStoreWithActions<EbayState, EbayActions>(
       });
     },
   }),
+  { partialize: ({ seededProducts: _seededProducts, ...state }) => state },
 );

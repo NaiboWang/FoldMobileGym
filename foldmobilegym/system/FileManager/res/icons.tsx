@@ -25,7 +25,7 @@ import {
   Settings,
   Star,
   Search,
-  SlidersHorizontal,
+  Funnel,
   MoreVertical,
   X,
 } from 'lucide-react';
@@ -42,7 +42,7 @@ export const IcSearch = Search;
 export const IcMore = MoreVertical;
 export const IcMoreVert = MoreVertical;
 export const IcCheck = Check;
-export const IcFilter = SlidersHorizontal;
+export const IcFilter = Funnel;
 export const IcList = ListChecks;
 
 // ── File / Folder ─────────────────────────────────────────

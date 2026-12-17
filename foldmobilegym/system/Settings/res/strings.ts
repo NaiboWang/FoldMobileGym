@@ -2021,6 +2021,7 @@ export const strings = {
   swipe_down_to: '向下滑动',
   messages_3: '消息',
   bubbles: '消息气泡',
+  ai_assistant: 'AI 助手',
   mi_ai: '小爱同学',
   app_flashcards: '小窗胶囊',
   minimize_window: '小窗投屏',

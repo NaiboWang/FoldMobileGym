@@ -79,7 +79,8 @@ const TabBar = () => {
                 return (
                     <div
                         key={tab.id}
-                        {...bindTap(tab.transition)}
+                        aria-current={isActive ? 'page' : undefined}
+                        {...(isActive ? {} : bindTap(tab.transition))}
                         className={`flex flex-col items-center justify-center flex-1 h-full active:scale-95 transition-transform ${isActive ? 'text-app-primary' : 'text-gray-400'}`}
                     >
                         <tab.icon size={24} fill={isActive && tab.id === 'me' ? 'currentColor' : 'none'} strokeWidth={isActive ? 2.5 : 2} />

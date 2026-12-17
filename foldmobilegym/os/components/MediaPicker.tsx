@@ -1,3 +1,4 @@
+import { useOsT } from '@/os/i18n';
 /**
  * System Media Picker
  * 
@@ -16,6 +17,7 @@ interface MediaPickerProps {
 }
 
 export const MediaPicker: React.FC<MediaPickerProps> = ({ visible, options }) => {
+  const t = useOsT();
   const [albums, setAlbums] = useState<Album[]>([]);
   const [currentAlbumId, setCurrentAlbumId] = useState<string>('all');
   const [items, setItems] = useState<MediaItem[]>([]);
@@ -120,7 +122,7 @@ export const MediaPicker: React.FC<MediaPickerProps> = ({ visible, options }) =>
           onClick={() => setShowAlbumList(!showAlbumList)}
           className="flex items-center gap-1 text-white text-[17px] font-medium"
         >
-          <span>{currentAlbum?.name || '全部'}</span>
+          <span>{t(currentAlbum?.name || '全部')}</span>
           {showAlbumList ? (
             <ChevronUp size={20} className="text-white/70" />
           ) : (
@@ -137,7 +139,7 @@ export const MediaPicker: React.FC<MediaPickerProps> = ({ visible, options }) =>
               : 'bg-white/20 text-white/50'
           }`}
         >
-          {selected.size > 0 ? `完成(${selected.size})` : '完成'}
+          {t('完成')}{selected.size > 0 && `(${selected.size})`}
         </button>
       </div>
       
@@ -171,8 +173,8 @@ export const MediaPicker: React.FC<MediaPickerProps> = ({ visible, options }) =>
               </div>
               
               <div className="flex-1 text-left">
-                <div className="text-white text-[16px]">{album.name}</div>
-                <div className="text-white/50 text-[13px]">{album.count} 项</div>
+                <div className="text-white text-[16px]">{t(album.name)}</div>
+                <div className="text-white/50 text-[13px]">{album.count === 1 ? t('1 项') : t('{{count}} 项').replace('{{count}}', String(album.count))}</div>
               </div>
               
               {album.id === currentAlbumId && (
@@ -191,7 +193,7 @@ export const MediaPicker: React.FC<MediaPickerProps> = ({ visible, options }) =>
         {items.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-white/50">
             <ImageIcon size={48} className="mb-3" />
-            <span>暂无内容</span>
+            <span>{t('暂无内容')}</span>
           </div>
         ) : (
           <div className="grid grid-cols-4 gap-[2px] p-[2px]">
@@ -255,14 +257,14 @@ export const MediaPicker: React.FC<MediaPickerProps> = ({ visible, options }) =>
       {selected.size > 0 && options.multiple && (
         <div className="bg-[#1a1a1a] px-4 py-3 flex items-center justify-between border-t border-white/10">
           <span className="text-white/70 text-[14px]">
-            已选择 {selected.size} 项
-            {maxSelect < 9 && ` (最多 ${maxSelect} 项)`}
+            {t('已选择 {{count}} 项').replace('{{count}}', String(selected.size))}
+            {maxSelect < 9 && ` (${t('最多 {{count}} 项').replace('{{count}}', String(maxSelect))})`}
           </span>
           <button
             onClick={() => setSelected(new Set())}
             className="text-[#07c160] text-[14px]"
           >
-            清除选择
+            {t('清除选择')}
           </button>
         </div>
       )}

@@ -47,8 +47,8 @@ export function validateSingleAppInitial(initial: Dict, c: SingleAppContract) {
   return target;
 }
 
-export function judgeSingleApp(initial: Dict, current: Dict, c: SingleAppContract) {
-  if (c.version === 3) return judgeStaticSingle(initial, current, c);
+export function judgeSingleApp(initial: Dict, current: Dict, c: SingleAppContract, requireForeground = true) {
+  if (c.version === 3) return judgeStaticSingle(initial, current, c, requireForeground);
   if (c.card === 'SA02') return judgeWechatDraft(initial, current, c);
   const old = validateSingleAppInitial(initial, c), before = initial.apps.notes;
   const after = current.apps.notes, records = after.notes;

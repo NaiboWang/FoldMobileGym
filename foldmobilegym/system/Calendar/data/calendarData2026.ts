@@ -334,6 +334,7 @@ export interface CalendarDateInfo {
     lunarMonth: number;
     lunarDay: number;
     monthName: string;
+    isLeapMonth: boolean;
     lunarYear: number;
 }
 
@@ -433,6 +434,7 @@ export function getCalendarDateInfo(date: Date): CalendarDateInfo {
         lunarMonth: lunar.lunarMonth,
         lunarDay: lunar.lunarDay,
         monthName: lunar.monthName,
+        isLeapMonth: lunar.isLeapMonth,
         lunarYear: lunar.lunarYear,
     };
 }

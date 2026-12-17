@@ -1,4 +1,5 @@
 export const strings = {
+  monthlySales: '月售 {count}', deliveryMinutes: '约 {count} 分钟',
   reviewAll: '全部', reviewLatest: '最新', reviewPositive: '好评', reviewNegative: '差评', reviewMedia: '有图',
   reviewFilters: '评价筛选', reviewSourceNotice: '仅统计当前店铺提供的离线评价，不代表线上总量',
   reviewEmpty: '当前筛选下暂无离线评价', reviewInvalid: '评价数据不完整，暂时无法显示', reviewFilterInvalid: '当前筛选条件不可用，请选择全部',

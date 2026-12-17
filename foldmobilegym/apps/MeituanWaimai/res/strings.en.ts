@@ -2,6 +2,7 @@ import type { strings } from './strings';
 
 // Complete UI dictionary; source menu data is deliberately not translated.
 export const stringsEn: Record<keyof typeof strings, string> = {
+  monthlySales: '{count} sold monthly', deliveryMinutes: 'About {count} min',
   reviewAll: 'All', reviewLatest: 'Latest', reviewPositive: 'Positive', reviewNegative: 'Negative', reviewMedia: 'With photos',
   reviewFilters: 'Review filters', reviewSourceNotice: 'Counts cover only this shop’s supplied offline reviews, not online totals.',
   reviewEmpty: 'No offline reviews match this filter', reviewInvalid: 'Review data is incomplete and cannot be displayed.', reviewFilterInvalid: 'Review filter unavailable. Choose All to reset.',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyBottomGesture, previewBottomGesture, splitCardPresentation, clampFloatingBounds, DEFAULT_FLOATING_BOUNDS } from '../os/windowGestures';
+import { classifyBottomGesture, previewBottomGesture, floatingCardPresentation, splitCardPresentation, clampFloatingBounds, DEFAULT_FLOATING_BOUNDS } from '../os/windowGestures';
 
 describe('bottom diagonal window gestures', () => {
   it('separates left split / right floating from straight home', () => {
@@ -15,6 +15,21 @@ describe('bottom diagonal window gestures', () => {
   it('uses the actual scaled device rather than native resolution', () => {
     expect(classifyBottomGesture(-74, 90, 350, 450, true)).toBe('split');
     expect(classifyBottomGesture(74, 90, 350, 450, true)).toBe('floating');
+  });
+  it('accepts shorter cover drags without changing inner gestures or straight swipes', () => {
+    expect(classifyBottomGesture(56, 85, 402, 900, false)).toBe('floating');
+    expect(classifyBottomGesture(56, 85, 832, 900, true)).toBe('vertical');
+    expect(classifyBottomGesture(56, 200, 402, 900, false)).toBe('vertical');
+    expect(classifyBottomGesture(120, 30, 402, 900, false)).toBe('vertical');
+  });
+  it('retains a committed cover gesture on a long upward drag and allows reversal', () => {
+    const active = classifyBottomGesture(78, 110, 402, 900, false) === 'floating';
+    expect(classifyBottomGesture(80, 410, 402, 900, false, active)).toBe('floating');
+    expect(previewBottomGesture(80, 410, 402, 900, false, active)).toBe('floating');
+    expect(classifyBottomGesture(80, 410, 402, 900, false)).toBe('vertical');
+    expect(classifyBottomGesture(80, 410, 832, 900, true, active)).toBe('vertical');
+    expect(classifyBottomGesture(12, 410, 402, 900, false, active)).toBe('vertical');
+    expect(classifyBottomGesture(80, 15, 402, 900, false, active)).toBe('vertical');
   });
   it('never starts left-right split on the cover display', () => {
     expect(classifyBottomGesture(-120, 200, 401, 900, false)).toBe('vertical');
@@ -86,13 +101,34 @@ describe('split visual intent is separate from committing a window', () => {
     expect(previewBottomGesture(-40, 60, 401, 900, false)).toBe('vertical');
     expect(previewBottomGesture(-210, 240, 401, 900, false)).toBe('vertical');
   });
-  it('leaves right floating intent and committed diagonals unchanged', () => {
-    expect(previewBottomGesture(40, 60, 830, 900, true)).toBe('vertical');
+  it('previews rightward drags on both displays without committing early', () => {
+    for (const width of [401, 830]) {
+      const unfolded = width === 830;
+      expect(previewBottomGesture(40, 60, width, 900, unfolded)).toBe('floating');
+      expect(classifyBottomGesture(40, 60, width, 900, unfolded)).toBe('vertical');
+      for (const [dx, up] of [[7, 10], [40, 0], [40, -50], [40, 200]]) {
+        expect(previewBottomGesture(dx, up, width, 900, unfolded)).toBe('vertical');
+      }
+    }
     expect(previewBottomGesture(210, 240, 830, 900, true)).toBe('floating');
     expect(previewBottomGesture(-210, 240, 830, 900, true)).toBe('split');
   });
   it('uses displayed coordinates on a smaller browser host', () => {
     expect(previewBottomGesture(-35, 55, 570, 620, true)).toBe('split');
     expect(classifyBottomGesture(-35, 55, 570, 620, true)).toBe('vertical');
+  });
+});
+
+describe('floating card presentation', () => {
+  it('shrinks continuously through the release threshold and stays within the screen', () => {
+    expect(floatingCardPresentation(0, 0)).toEqual({ x: 0, y: 0, scale: 1, radius: 0 });
+    const before = floatingCardPresentation(89 / 830, 150 / 900);
+    const after = floatingCardPresentation(91 / 830, 150 / 900);
+    expect(after.x).toBeGreaterThan(before.x);
+    expect(after.scale).toBeLessThan(before.scale);
+    expect(before.scale - after.scale).toBeLessThan(0.002);
+    const far = floatingCardPresentation(2, 3);
+    expect(far.x + far.scale).toBeLessThanOrEqual(1);
+    expect(far.y + far.scale).toBeLessThanOrEqual(1);
   });
 });

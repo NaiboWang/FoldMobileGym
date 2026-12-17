@@ -1,3 +1,5 @@
+import { useLocale } from '@/os/locale';
+import { eventText, accountName } from '../utils/eventText';
 import { useCalendarEventId } from '../hooks/useCalendarEventId';
 import React, { useContext, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { UNSAFE_NavigationContext, useLocation, useSearchParams } from 'react-router-dom';
@@ -97,6 +99,8 @@ const CalendarEventEditor: React.FC = () => {
     const [title, setTitle] = useState(() => restored?.title ?? existing?.title ?? '');
     const [notes, setNotes] = useState(() => restored?.notes ?? existing?.description ?? '');
     const [location, setLocation] = useState(() => restored?.location ?? existing?.location ?? '');
+    const locale = useLocale();
+    const displayed = eventText(eventId ?? '', { title, location, description: notes }, locale);
     const [isAllDay, setIsAllDay] = useState(() => restored?.allDay ?? existing?.allDay ?? false);
     const [isAlarm, setIsAlarm] = useState(() => restored?.alarmEnabled ?? existing?.alarmEnabled ?? false);
     const [reminderMinutesBefore, setReminderMinutesBefore] = useState<number | null>(() =>
@@ -362,7 +366,7 @@ const CalendarEventEditor: React.FC = () => {
                         <textarea
                             rows={editing ? 3 : 4}
                             data-benchmark-field="calendar-title"
-                            value={title}
+                            value={displayed.title}
                             onChange={(e) => { setTitle(e.target.value); updateDraft({ title: e.target.value }); }}
                             placeholder={s.label_title}
                         />
@@ -451,7 +455,7 @@ const CalendarEventEditor: React.FC = () => {
                         <section className="calendar-editor-card calendar-editor-account-card">
                             <Row label={s.label_calendar_account}>
                                 <span data-calendar-editor-account className="calendar-editor-row-value">
-                                    {existing?.calendarAccount ?? s.default_account}<IcNavForward size={17} />
+                                    {accountName(existing?.calendarAccount, s.default_account)}<IcNavForward size={17} />
                                 </span>
                             </Row>
                         </section>
@@ -459,7 +463,7 @@ const CalendarEventEditor: React.FC = () => {
                             <input
                                 type="text"
                                 data-benchmark-field="calendar-location"
-                                value={location}
+                                value={displayed.location}
                                 onChange={(e) => { setLocation(e.target.value); updateDraft({ location: e.target.value }); }}
                                 placeholder={s.label_location}
                             />
@@ -468,7 +472,7 @@ const CalendarEventEditor: React.FC = () => {
                             <textarea
                                 rows={3}
                                 data-benchmark-field="calendar-notes"
-                                value={notes}
+                                value={displayed.description}
                                 onChange={(e) => { setNotes(e.target.value); updateDraft({ notes: e.target.value }); }}
                                 placeholder={s.label_notes}
                             />

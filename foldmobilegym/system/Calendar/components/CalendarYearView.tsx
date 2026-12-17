@@ -1,6 +1,6 @@
 import { useCalendarMainScrollName } from './CalendarSurfaceContext';
 import React from 'react';
-import { generateMonthDays, isSameDay } from '../utils/calendarUtils';
+import { weekdayLabels, generateMonthDays, isSameDay } from '../utils/calendarUtils';
 import { useAppStrings } from '../../../os/useAppStrings';
 import { strings } from '../res/strings';
 import { stringsEn } from '../res/strings.en';
@@ -25,9 +25,7 @@ export const CalendarYearView: React.FC<CalendarYearViewProps> = ({ year, select
     ];
 
     // Build weekday labels in Mon-start and Sun-start orders from string keys
-    const WEEK_LABELS_MON = [s.weekday_mon, s.weekday_tue, s.weekday_wed, s.weekday_thu, s.weekday_fri, s.weekday_sat, s.weekday_sun];
-    const WEEK_LABELS_SUN = [s.weekday_sun, s.weekday_mon, s.weekday_tue, s.weekday_wed, s.weekday_thu, s.weekday_fri, s.weekday_sat];
-    const labels = weekStartDay === 'sunday' ? WEEK_LABELS_SUN : WEEK_LABELS_MON;
+    const labels = weekdayLabels(s, weekStartDay);
 
     return (
         <div className="h-full min-h-0 overflow-y-auto px-3 pt-2 pb-6" data-scroll-container={mainScrollName} data-scroll-direction="vertical">

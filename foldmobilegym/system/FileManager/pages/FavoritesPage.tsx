@@ -1,3 +1,4 @@
+import { useFileFilter } from '../components/useFileFilter';
 import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { useFileManagerGestures } from '../hooks/useFileManagerGestures';
 import { FileManagerReferenceHeader, FileManagerReferenceShell } from '../components/FileManagerReferenceLayout';
@@ -32,9 +33,11 @@ export const FavoritesPage: React.FC = () => {
     () => { const counts = FileSystem.getDestructiveOperationCounts(); return `${counts.deleted}:${counts.moved}`; },
   );
   const removeFavorite = useFileManagerStore(state => state.removeFavorite);
+  const filter = useFileFilter();
   const items = favoritePaths
     .map(path => ({ path, node: favoriteIds?.[path] ? FileSystem.getNodeById(favoriteIds[path]) : FileSystem.getNode(path) }))
-    .filter((entry): entry is { path: string; node: FSNode } => Boolean(entry.node));
+    .filter((entry): entry is { path: string; node: FSNode } => Boolean(entry.node))
+    .filter(entry => filter.matches(entry.node));
 
   const openItem = (item: FSNode) => {
     if (!ownsList() || FileSystem.getNode(item.path)?.id !== item.id) return;
@@ -49,7 +52,7 @@ export const FavoritesPage: React.FC = () => {
   return (
     <FileManagerReferenceShell section="favorites" settingsBindings={bindTap('settings.open')}>
       <div className="h-full bg-app-surface flex flex-col">
-        <FileManagerReferenceHeader title={s.directory_favorites} searchBindings={bindTap('search.open')} count={items.length} />
+        <FileManagerReferenceHeader title={s.directory_favorites} searchBindings={bindTap('search.open')} onFilter={filter.toggle} count={items.length} />
         <div className="fm-compact-toolbar">
           <CollapsingToolbar
             title={s.directory_favorites}
@@ -69,10 +72,11 @@ export const FavoritesPage: React.FC = () => {
         </div>
         <div className="flex-1 min-h-0 flex flex-col overflow-y-auto" data-scroll-container="main" data-scroll-direction="vertical">
           <div className="fm-compact-only" style={{ height: TOOLBAR_SPACER_HEIGHT }} />
+        {filter.panel}
           {items.length === 0 ? (
             <div className="flex-1 min-h-0 flex flex-col items-center justify-center text-gray-400 gap-3">
               <IcStar size={48} />
-              <span>{s.favorites_empty}</span>
+              <span>{filter.active ? s.search_no_results : s.favorites_empty}</span>
             </div>
           ) : (
             <div className="divide-y divide-gray-100">

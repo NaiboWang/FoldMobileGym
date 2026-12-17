@@ -50,7 +50,7 @@ export function ContactSmsNumberPicker({ returnFocus }: { returnFocus?: HTMLElem
     submitted.current = true;
     closeSmsPicker();
     // Borrow, rather than replace, a warm SMS task and its general draft.
-    window.__OS__?.startActivity({ action: 'ACTION_VIEW', scheme: 'sms', data: { address } });
+    window.__OS__?.startActivity({ action: 'ACTION_VIEW', scheme: 'sms', data: { address } }, { newTask: true });
   };
   const backBinding = bindBack<HTMLButtonElement>();
   return <div className="contacts-delete-backdrop contacts-sms-picker-backdrop">

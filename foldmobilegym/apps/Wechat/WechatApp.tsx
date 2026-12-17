@@ -7,6 +7,7 @@ import { IcMessageSquare, IcUserAdd, IcScan, IcQrCode, IcSearch, IcAddCircle } f
 import { useChatEntryOwner } from './hooks/useChatEntryOwner';
 import { headerRouteIdentity } from './utils/headerRouteIdentity';
 import { KeyboardService } from '@/os/keyboard';
+import { SIMULATOR_CONFIG } from '@/os/data';
 import './styles/index.css';
 import TopBar from './components/TopBar';
 import TabBar from './components/TabBar';
@@ -344,7 +345,9 @@ const Layout = () => {
   }
 
   return (
-    <div className="wechat-layout relative w-full h-full bg-app-bg flex flex-col overflow-hidden">
+    <div className="wechat-layout relative w-full h-full bg-app-bg flex flex-col overflow-hidden"
+      style={{ '--wechat-composer-inset': foldableDevice?.multi_window.mode === 'fullscreen' && !isChatKeyboardActive
+        ? `${SIMULATOR_CONFIG.framework.bottomGestureHeight}px` : '0px' } as React.CSSProperties}>
       <div ref={underlayRef} className="contents" inert={showPlusMenu}>
       {!isSpecialFullScreen && !isMePage && (
         <div className={`wechat-topbar-host absolute left-0 right-0 z-50 top-0 ${useParallelChatView && (isMainTab || isAdaptiveMoments) ? 'wechat-fold6-topbar-master' : ''} ${isCompactReplicaTab ? 'wechat-fold6-compact-master-width' : ''} ${useParallelChatView && isAdaptiveChatDetail ? 'wechat-fold6-topbar-detail' : ''}`}>

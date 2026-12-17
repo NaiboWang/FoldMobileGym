@@ -1,3 +1,7 @@
+import { useLocale } from '@/os/locale';
+import { useAppStrings } from '@/os/useAppStrings';
+import { strings } from '../res/strings';
+import { stringsEn } from '../res/strings.en';
 import React from 'react';
 import { CalendarDay, formatCalendarDateKey, getLunarInfo, getWeekNumber, isSameDay } from '../utils/calendarUtils';
 import * as TimeService from '../../../os/TimeService';
@@ -19,6 +23,8 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
     showWeekNumber = false,
     eventDateKeys,
 }) => {
+    const locale = useLocale();
+    const s = useAppStrings(strings, stringsEn);
     const rows = days.length / 7;
 
     return (
@@ -40,7 +46,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                             </div>
                         )}
                         {rowDays.map((day, i) => {
-                            const lunar = getLunarInfo(day.date);
+                            const lunar = getLunarInfo(day.date, locale, true);
                             const selected = selectedDate && isSameDay(day.date, selectedDate);
                             const today = day.isToday;
                             const isOtherMonth = !day.isCurrentMonth;
@@ -62,10 +68,10 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
                                 >
                                     {/* 班 / 休 badge — top-right corner */}
                                     {lunar.isWorkDay && !selected && (
-                                        <span className="absolute top-0.5 right-0.5 text-[8px] font-bold text-orange-400 leading-none">班</span>
+                                        <span className="absolute top-0.5 right-0.5 text-[8px] font-bold text-orange-400 leading-none">{s.badge_work}</span>
                                     )}
                                     {lunar.isRestDay && !selected && (
-                                        <span className="absolute top-0.5 right-0.5 text-[8px] font-bold text-blue-400 leading-none">休</span>
+                                        <span className="absolute top-0.5 right-0.5 text-[8px] font-bold text-blue-400 leading-none">{s.badge_rest}</span>
                                     )}
 
                                     {/* Circle + content */}
@@ -91,7 +97,7 @@ export const CalendarGrid: React.FC<CalendarGridProps> = ({
 
                                         {/* Lunar label */}
                                         <span
-                                            className={`text-[9px] leading-none mt-px
+                                            className={`text-[9px] leading-none mt-px max-w-full truncate
                                                 ${selected
                                                     ? 'text-white/80'
                                                     : lunar.isFestival

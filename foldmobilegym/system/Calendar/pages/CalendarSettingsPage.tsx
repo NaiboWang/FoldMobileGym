@@ -59,7 +59,7 @@ const CalendarSettingsPage: React.FC = () => {
     const { bindBack, bindTap, back } = useCalendarGestures();
     const { settings, updateSettings } = useCalendarStore(useShallow(s => ({ settings: s.settings, updateSettings: s.updateSettings })));
     const s = useAppStrings(strings, stringsEn);
-    const [toast, setToast] = useState<{ visible: boolean; message: string }>({ visible: false, message: '' });
+    const [unavailable, setUnavailable] = useState<keyof typeof strings | null>(null);
     const sheetReturnFocus = React.useRef<HTMLElement | null>(null);
     const [searchParams] = useSearchParams();
     const sheet = searchParams.get('sheet');
@@ -73,9 +73,9 @@ const CalendarSettingsPage: React.FC = () => {
         back();
     };
 
-    const showToast = (message: string) => {
-        setToast({ visible: true, message });
-        window.setTimeout(() => setToast({ visible: false, message: '' }), 1200);
+    const showUnavailable = (feature: keyof typeof strings) => {
+        setUnavailable(feature);
+        window.setTimeout(() => setUnavailable(null), 1200);
     };
 
     const weekStartLabel = settings.weekStartDay === 'sunday' ? s.week_start_sunday : s.week_start_monday;
@@ -114,7 +114,7 @@ const CalendarSettingsPage: React.FC = () => {
 
     return (
         <div data-calendar-sheet-host className="calendar-settings-page relative flex flex-col h-full bg-app-bg dark:bg-[#111] text-black dark:text-white pt-10">
-            <Toast message={toast.message} visible={toast.visible} />
+            <Toast message={unavailable ? s.settings_unavailable.replace('{{feature}}', s[unavailable]) : ''} visible={!!unavailable} />
             <div inert={sheetOpen || undefined} style={{ display: 'contents' }}>
             {/* Header */}
             <div className="flex items-center px-4 py-3 bg-app-surface dark:bg-[#1c1c1e] border-b border-app-border dark:border-white/10 shrink-0">
@@ -131,8 +131,8 @@ const CalendarSettingsPage: React.FC = () => {
 
             <div className="flex-1 min-h-0 overflow-y-auto pb-8" data-scroll-container="main" data-scroll-direction="vertical">
                 <Section>
-                    <Item title={s.settings_import} onClick={() => showToast('暂未实现：日程导入')} />
-                    <Item title={s.settings_account_manage} onClick={() => showToast('暂未实现：日程账号管理')} showDivider={false} />
+                    <Item title={s.settings_import} onClick={() => showUnavailable('settings_import')} />
+                    <Item title={s.settings_account_manage} onClick={() => showUnavailable('settings_account_manage')} showDivider={false} />
                 </Section>
 
                 <Section title={s.settings_section_calendar}>
@@ -159,14 +159,14 @@ const CalendarSettingsPage: React.FC = () => {
                 </Section>
 
                 <Section title={s.settings_section_features}>
-                    <Item title={s.settings_horoscope} onClick={() => showToast('暂未实现：星座运势')} />
+                    <Item title={s.settings_horoscope} onClick={() => showUnavailable('settings_horoscope')} />
                     <SwitchItem
                         title={s.settings_almanac}
                         checked={settings.showAlmanacYiJi}
                         onChange={(v) => updateSettings({ showAlmanacYiJi: v })}
                     />
-                    <Item title={s.settings_global_holidays} onClick={() => showToast('暂未实现：全球节日')} />
-                    <Item title={s.settings_other_calendars} onClick={() => showToast('暂未实现：其他历法')} />
+                    <Item title={s.settings_global_holidays} onClick={() => showUnavailable('settings_global_holidays')} />
+                    <Item title={s.settings_other_calendars} onClick={() => showUnavailable('settings_other_calendars')} />
                     <SwitchItem
                         title={s.settings_smart_extract}
                         checked={settings.autoInsertAiEvent}
@@ -176,7 +176,7 @@ const CalendarSettingsPage: React.FC = () => {
                 </Section>
 
                 <Section title={s.settings_section_reminder}>
-                    <Item title={s.settings_reminder} onClick={() => showToast('暂未实现：日程提醒设置')} />
+                    <Item title={s.settings_reminder} onClick={() => showUnavailable('settings_reminder')} />
                     <Item title={s.settings_default_reminder} value={defaultReminderLabel} tapProps={bindTap('settings.reminder.open', { beforeTrigger: event => { sheetReturnFocus.current = event.currentTarget; } })} />
                     <Item title={s.settings_default_allday_reminder} value={defaultAllDayReminderLabel} tapProps={bindTap('settings.allday.open', { beforeTrigger: event => { sheetReturnFocus.current = event.currentTarget; } })} />
                     <Item title={s.settings_default_later_reminder} value={defaultLaterReminderLabel} tapProps={bindTap('settings.later.open', { beforeTrigger: event => { sheetReturnFocus.current = event.currentTarget; } })} />
@@ -199,11 +199,11 @@ const CalendarSettingsPage: React.FC = () => {
                         checked={settings.autoImportBirthday}
                         onChange={(v) => updateSettings({ autoImportBirthday: v })}
                     />
-                    <Item title={s.settings_holiday_data} onClick={() => showToast('暂未实现：节假日数据更新')} />
-                    <Item title={s.settings_timezone} onClick={() => showToast('暂未实现：日程时区设置')} />
-                    <Item title={s.settings_ux_plan} onClick={() => showToast('暂未实现：用户体验计划')} />
-                    <Item title={s.settings_privacy} onClick={() => showToast('暂未实现：隐私与权限')} />
-                    <Item title={s.settings_about} onClick={() => showToast('暂未实现：关于日历')} showDivider={false} />
+                    <Item title={s.settings_holiday_data} onClick={() => showUnavailable('settings_holiday_data')} />
+                    <Item title={s.settings_timezone} onClick={() => showUnavailable('settings_timezone')} />
+                    <Item title={s.settings_ux_plan} onClick={() => showUnavailable('settings_ux_plan')} />
+                    <Item title={s.settings_privacy} onClick={() => showUnavailable('settings_privacy')} />
+                    <Item title={s.settings_about} onClick={() => showUnavailable('settings_about')} showDivider={false} />
                 </Section>
             </div>
             </div>

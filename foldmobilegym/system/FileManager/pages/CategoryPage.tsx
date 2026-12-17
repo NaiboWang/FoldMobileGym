@@ -1,3 +1,4 @@
+import { useFileFilter } from '../components/useFileFilter';
 /**
  * Category Page
  * 
@@ -21,7 +22,9 @@ import { FileManagerReferenceHeader, FileManagerReferenceShell } from '../compon
 export const CategoryPage: React.FC = () => {
   const { category } = useParams<{ category: string }>();
   const { bindBack, bindTap } = useFileManagerGestures();
-  const [items, setItems] = useState<FSNode[]>([]);
+  const [contents, setItems] = useState<FSNode[]>([]);
+  const filter = useFileFilter(category);
+  const items = contents.filter(filter.matches);
   const ownsList = useFileManagerListOwner();
   const s = useAppStrings(strings, stringsEn);
 
@@ -57,7 +60,7 @@ export const CategoryPage: React.FC = () => {
   return (
     <FileManagerReferenceShell section="category" category={category} settingsBindings={bindTap('settings.open')}>
     <div className="h-full bg-app-surface flex flex-col">
-      <FileManagerReferenceHeader title={categoryInfo.name} searchBindings={bindTap('search.open')} count={items.length} />
+      <FileManagerReferenceHeader title={categoryInfo.name} searchBindings={bindTap('search.open')} onFilter={filter.toggle} count={items.length} />
       {/* Header */}
       <div className="fm-compact-only pt-10 px-4 pb-3 flex items-center gap-3 border-b border-gray-100">
         <button 
@@ -78,10 +81,11 @@ export const CategoryPage: React.FC = () => {
         data-scroll-container="main"
         data-scroll-direction="vertical"
       >
+        {filter.panel}
         {items.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-gray-400">
             <IcFile size={48} className="mb-3" />
-            <span>{s.category_empty_prefix}{categoryInfo.name}</span>
+            <span>{filter.active ? s.search_no_results : s.category_empty_prefix + categoryInfo.name}</span>
           </div>
         ) : category === 'images' || category === 'videos' ? (
           // Grid view for media

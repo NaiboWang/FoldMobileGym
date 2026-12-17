@@ -1,6 +1,19 @@
 import type { Locale } from '@/os/locale';
 import type { PhoneSettingsPage } from '../settings/types';
 
+const callLogLabels: Record<string, string> = {
+  '四川乐山 电信': 'Leshan, Sichuan · China Telecom',
+  '四川成都 中国联通': 'Chengdu, Sichuan · China Unicom',
+  '反电信网络诈骗专用…': 'Fraud prevention hotline',
+};
+
+export function localizeCallLogText(value: string, locale: Locale): string {
+  if (locale !== 'en') return value;
+  const date = /^(\d{1,2})月(\d{1,2})日$/.exec(value);
+  if (date) return `${Number(date[1])}/${Number(date[2])}`;
+  return callLogLabels[value] ?? value;
+}
+
 const PHONE_SETTINGS_PAGE_TITLES_ZH: Record<string, string> = {
   miui_call_feature_setting: '电话',
   miui_network_setting: '移动网络',

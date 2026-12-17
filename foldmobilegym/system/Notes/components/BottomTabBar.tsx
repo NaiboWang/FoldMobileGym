@@ -23,7 +23,7 @@ export const BottomTabBar: React.FC<{ active: NotesTab }> = ({ active }) => {
     const labelColor = isActive ? '#000' : colors.text_secondary;
     return (
       <button
-        onClick={onClick}
+        onClick={isActive ? undefined : onClick}
         className="flex flex-col items-center justify-center gap-1 flex-1 h-full active:opacity-70"
         aria-current={isActive ? 'page' : undefined}
       >

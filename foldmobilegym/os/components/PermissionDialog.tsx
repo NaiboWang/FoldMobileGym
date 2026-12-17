@@ -1,3 +1,5 @@
+import { useLocale } from '../locale';
+import { useOsT } from '@/os/i18n';
 import React, { useEffect, useMemo, useState } from 'react';
 import { BackDispatcher } from '../BackDispatcher';
 import { AppIcon } from './AppIcon';
@@ -25,6 +27,8 @@ interface PermissionRequestDetail {
 }
 
 export const PermissionDialogHost: React.FC = () => {
+  const t = useOsT();
+  const locale = useLocale();
   const [request, setRequest] = useState<PermissionRequestDetail | null>(null);
   const [dontAskAgain, setDontAskAgain] = useState(false);
 
@@ -156,8 +160,12 @@ export const PermissionDialogHost: React.FC = () => {
         </div>
 
         <div className="mt-6 text-[17px] leading-7 text-gray-900">
-          <div>允许 {appName} 访问</div>
-          <div>您的 {requestGroupNames.join('、')}？</div>
+          {locale === 'en' ? (
+            <div>Allow {appName} to access your {requestGroupNames.map(t).join(', ')}?</div>
+          ) : <>
+            <div>允许 {appName} 访问</div>
+            <div>您的 {requestGroupNames.join('、')}？</div>
+          </>}
         </div>
 
         <div className="mt-3 text-[13px] leading-6 text-gray-500">• {requestGroupNames.join(' • ')}</div>
@@ -171,7 +179,7 @@ export const PermissionDialogHost: React.FC = () => {
               onChange={(e) => setDontAskAgain(e.target.checked)}
               className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
             />
-            <span>不再询问</span>
+            <span>{t('不再询问')}</span>
           </label>
         ) : null}
 
@@ -180,13 +188,13 @@ export const PermissionDialogHost: React.FC = () => {
             className="h-11 rounded-xl bg-gray-100 text-[15px] font-medium text-gray-700 active:bg-gray-200"
             onClick={() => submitResult(dontAskAgain ? 'denied_forever' : 'denied')}
           >
-            拒绝
+            {t('拒绝')}
           </button>
           <button
             className="h-11 rounded-xl bg-blue-600 text-[15px] font-medium text-white active:bg-blue-700"
             onClick={() => submitResult('granted')}
           >
-            允许
+            {t('允许')}
           </button>
         </div>
       </div>

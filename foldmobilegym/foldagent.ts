@@ -4,7 +4,7 @@
  * The browser exposes explicit fold/unfold controls. Benchmark-owned events and
  * opt-in agent posture actions are recorded separately by the controller.
  */
-import { clampFloatingBounds, DEFAULT_FLOATING_BOUNDS, type FloatingBounds } from './os/windowGestures';
+import { clampFloatingBounds, COVER_FLOATING_BOUNDS, DEFAULT_FLOATING_BOUNDS, type FloatingBounds } from './os/windowGestures';
 import { splitOrientationForPosture, type SplitOrientation } from './foldagent_window_policy';
 export type { SplitOrientation } from './foldagent_window_policy';
 
@@ -283,7 +283,7 @@ export function setMultiWindow(
 }
 
 /** Volatile freeform window; existing task/activity instances remain the content owners. */
-export function setFloatingWindow(taskId: string, bounds = DEFAULT_FLOATING_BOUNDS, minimized = false): FoldableDeviceState {
+export function setFloatingWindow(taskId: string, bounds = state.active_display === 'cover' ? COVER_FLOATING_BOUNDS : DEFAULT_FLOATING_BOUNDS, minimized = false): FoldableDeviceState {
   if (!taskId) throw new Error('Floating window requires a task.');
   state = { ...state, multi_window: {
     mode: 'floating', primary_task_id: taskId, secondary_task_id: null,

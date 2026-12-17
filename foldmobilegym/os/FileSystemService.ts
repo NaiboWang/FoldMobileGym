@@ -154,12 +154,14 @@ async function scanSdcard(): Promise<ScanResult | null> {
  * concurrently; we must ensure only one initialization runs.
  */
 let initPromise: Promise<void> | null = null;
+let clearPromise: Promise<void> | null = null;
 
 /**
  * Initialize the file system
  * Call this on app startup
  */
 export async function initFileSystem(): Promise<void> {
+  while (clearPromise) await clearPromise;
   if (state.initialized) return;
   if (initPromise) return initPromise;
   initPromise = initFileSystemInternal();
@@ -1266,7 +1268,14 @@ function clearRuntimeState(): void {
  * transactions (e.g. seed import) are still in-flight.
  * After clearing, the next initFileSystem() will re-seed from scratch.
  */
-export async function clearFileSystemDB(): Promise<void> {
+export function clearFileSystemDB(): Promise<void> {
+  clearPromise ??= clearFileSystemData().finally(() => { clearPromise = null; });
+  return clearPromise;
+}
+
+async function clearFileSystemData(): Promise<void> {
+  // An earlier startup import can still replace the in-memory file maps.
+  await initPromise;
   clearRuntimeState();
 
   const conn = await ensureDb();

@@ -6,6 +6,9 @@
 
 import { getCalendarDateInfo, resolveLunarDate, ganZhiYear, zodiacAnimal, type CalendarDateInfo } from '../data/calendarData2026';
 import * as TimeService from '@/os/TimeService';
+import type { Locale } from '@/os/locale';
+import { lunarNamesEn, lunarYearEn } from '../res/lunar.en';
+import { strings } from '../res/strings';
 import type { CalendarEvent } from '../types';
 
 // ============================================================
@@ -71,13 +74,16 @@ export const generateMonthDays = (
 // ============================================================
 //  Week days generation (Monday start)
 // ============================================================
-const DEFAULT_WEEKDAY_LABELS_MON = ['一', '二', '三', '四', '五', '六', '日'];
-const DEFAULT_WEEKDAY_LABELS_SUN = ['日', '一', '二', '三', '四', '五', '六'];
+export function weekdayLabels(s: typeof strings, start: 'monday' | 'sunday') {
+    const weekdays = [s.weekday_mon, s.weekday_tue, s.weekday_wed, s.weekday_thu, s.weekday_fri, s.weekday_sat];
+    return start === 'sunday' ? [s.weekday_sun, ...weekdays] : [...weekdays, s.weekday_sun];
+}
 
 export const generateWeekDays = (
     currentDate: Date,
     weekStartDay: 'monday' | 'sunday' = 'monday',
-    weekLabels?: string[],
+    labels = weekdayLabels(strings, weekStartDay),
+    locale: Locale = 'zh-Hans',
 ): WeekDay[] => {
     const dayOfWeek =
         weekStartDay === 'sunday'
@@ -86,14 +92,12 @@ export const generateWeekDays = (
     const weekStart = TimeService.fromTimestamp(currentDate.getTime());
     weekStart.setDate(currentDate.getDate() - dayOfWeek);
 
-    const defaultLabels = weekStartDay === 'sunday' ? DEFAULT_WEEKDAY_LABELS_SUN : DEFAULT_WEEKDAY_LABELS_MON;
-    const labels = weekLabels ?? defaultLabels;
     const days: WeekDay[] = [];
 
     for (let i = 0; i < 7; i++) {
         const date = TimeService.fromTimestamp(weekStart.getTime());
         date.setDate(weekStart.getDate() + i);
-        const info = getCalendarDateInfo(date);
+        const info = getLunarInfo(date, locale);
         days.push({
             date,
             weekDay: labels[i],
@@ -167,15 +171,29 @@ export const buildEventDateKeySet = (events: CalendarEventTimeRange[]): Set<stri
  * Returns display info for a single calendar cell.
  * This is the main function used by CalendarGrid, WeekView etc.
  */
-export const getLunarInfo = (date: Date): CalendarDateInfo => {
-    return getCalendarDateInfo(date);
+export const getLunarInfo = (date: Date, locale: Locale = 'zh-Hans', compact = false): CalendarDateInfo => {
+    const info = getCalendarDateInfo(date);
+    if (locale !== 'en') return info;
+    const monthName = `${info.isLeapMonth ? 'Leap ' : ''}Month ${info.lunarMonth}`;
+    const names = lunarNamesEn[info.label];
+    const ordinary = info.lunarDay === 1
+        ? compact ? `${info.isLeapMonth ? 'Leap ' : ''}M${info.lunarMonth}` : monthName
+        : `Day ${info.lunarDay}`;
+    const label = names ? (compact ? names[1] ?? names[0] : names[0]) : ordinary;
+    return { ...info, label, monthName };
 };
 
 /**
  * Lunar full info for the Agenda panel (selected date).
  */
-export const getLunarFullInfo = (date: Date) => {
+export const getLunarFullInfo = (date: Date, locale: Locale = 'zh-Hans') => {
     const lunar = resolveLunarDate(date);
+    if (locale === 'en') {
+        return {
+            title: `${lunar.isLeapMonth ? 'Leap ' : ''}Month ${lunar.lunarMonth}, Day ${lunar.lunarDay}`,
+            subtitle: lunarYearEn(lunar.lunarYear),
+        };
+    }
 
     const title = `${lunar.monthName}${lunar.dayLabel}`;
     const gz = ganZhiYear(lunar.lunarYear);
@@ -184,5 +202,3 @@ export const getLunarFullInfo = (date: Date) => {
 
     return { title, subtitle };
 };
-
-export const formatChineseDate = (date: Date): string => `${date.getMonth() + 1}月`;

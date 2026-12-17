@@ -59,6 +59,11 @@ html {
   font-size: 16px;
 }
 
+/* Simulator swipes must stay inside the phone, never navigate browser history. */
+html, body {
+  overscroll-behavior: none;
+}
+
 body {
   background:
     radial-gradient(circle at 50% 18%, #293445 0%, #151a23 42%, #0c0e13 100%);
@@ -625,7 +630,30 @@ html[data-foldagent-window-mode="triple"] [data-foldagent-pane] { padding-bottom
   box-shadow: -1px 1px 5px rgba(0,0,0,.22);
   cursor: pointer;
 }
-.foldagent-edge-handle.is-open { right: 174px; background: rgba(255,255,255,.92); }
+.foldagent-edge-handle.is-open {
+  /* Keep the grip in the panel gutter, with a wider hit area outside. */
+  top: 50%;
+  transform: translateY(-50%);
+  right: 162px;
+  width: 24px;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 12px;
+}
+.foldagent-edge-handle.is-open::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 40px;
+  border-radius: 4px;
+  background: rgba(65,76,96,.34);
+}
+.foldagent-edge-handle.is-open:is(:hover, :focus-visible)::after {
+  background: rgba(65,76,96,.6);
+}
 .foldagent-edge-panel {
   position: absolute;
   z-index: 10018;

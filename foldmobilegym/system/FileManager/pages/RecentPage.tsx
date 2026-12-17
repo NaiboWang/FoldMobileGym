@@ -1,3 +1,4 @@
+import { useFileFilter } from '../components/useFileFilter';
 /**
  * Recent Files Page
  * 
@@ -94,7 +95,9 @@ export const RecentPage: React.FC = () => {
 
   const closeModal = () => back();
 
-  const [items, setItems] = useState<FSNode[]>([]);
+  const [contents, setItems] = useState<FSNode[]>([]);
+  const filter = useFileFilter();
+  const items = contents.filter(filter.matches);
   const [shareSources, setShareSources] = useState<FileManagerShareSources>(() => new Map());
   const [scrollTop, setScrollTop] = useState(0);
   const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
@@ -292,7 +295,7 @@ export const RecentPage: React.FC = () => {
     <FileManagerReferenceShell section="recent" selecting={isSelecting} settingsBindings={bindTap('settings.open')}>
     <div className="h-full bg-app-surface flex flex-col relative overflow-hidden">
       <div inert={!!modal} style={{ display: 'contents' }}>
-      {!isSelecting ? <FileManagerReferenceHeader title={s.tab_recent} searchBindings={bindTap('search.open')} count={items.length} /> : null}
+      {!isSelecting ? <FileManagerReferenceHeader title={s.tab_recent} searchBindings={bindTap('search.open')} onFilter={filter.toggle} count={items.length} /> : null}
       <div className="fm-compact-toolbar">
       <CollapsingToolbar
         title={isSelecting ? (selectedIds.size > 0 ? `${s.selected_prefix}${selectedIds.size}${s.item_count_suffix}` : s.select_items_prompt) : s.tab_recent}
@@ -320,6 +323,7 @@ export const RecentPage: React.FC = () => {
         data-scroll-direction="vertical"
       >
         <div className="fm-compact-only" style={{ height: TOOLBAR_SPACER_HEIGHT }} />
+        {!isSelecting && filter.panel}
         <div className="fm-compact-only">
         <CollapsingLargeTitle
           title={isSelecting ? (selectedIds.size > 0 ? `${s.selected_prefix}${selectedIds.size}${s.item_count_suffix}` : s.select_items_prompt) : s.tab_recent}
@@ -327,6 +331,7 @@ export const RecentPage: React.FC = () => {
         />
         </div>
         
+        {filter.active && !items.length && <p className="py-6 text-center text-gray-500">{s.search_no_results}</p>}
         {groupedItems.map(([date, groupItems], index) => {
           const isCollapsed = collapsedGroups.has(date);
           return (

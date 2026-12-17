@@ -1,4 +1,5 @@
 import React from 'react';
+import { Toast } from '@/os/components/Toast';
 import googleMapsBrandIcon from '../../assets/google_maps_icon_2020.svg';
 import googleMicBrandIcon from '../../assets/google_mic.svg';
 import { EXPLORE_CATEGORIES } from '../../constants';
@@ -17,6 +18,12 @@ export const ExploreSearchBar: React.FC<{
   searchNearby: (type: string) => void;
 }> = ({ mapInstance, go, profileTriggerProps, searchNearby }) => {
   const s = useMapStrings();
+  const [voiceHint, setVoiceHint] = React.useState(0);
+  React.useEffect(() => {
+    if (!voiceHint) return;
+    const timer = window.setTimeout(() => setVoiceHint(0), 4500);
+    return () => window.clearTimeout(timer);
+  }, [voiceHint]);
 
   return (
     <div className="pt-12 px-4 pb-2 bg-gradient-to-b from-white/90 via-white/50 to-transparent">
@@ -46,8 +53,11 @@ export const ExploreSearchBar: React.FC<{
         {s.search_placeholder}
       </div>
       <div className="flex items-center gap-3 pl-3 ml-2 shrink-0">
-        <img src={googleMicBrandIcon} className="w-6 h-6 shrink-0" width={24} height={24} alt={s.search_voice} />
-                <button
+        <button type="button" aria-label={s.search_voice} className="p-2 -m-2 active:opacity-60"
+          onClick={() => setVoiceHint(n => n + 1)}>
+          <img src={googleMicBrandIcon} width={24} height={24} alt="" />
+        </button>
+        <button
           type="button"
           className="w-8 h-8 rounded-full bg-purple-600 flex items-center justify-center text-white font-bold text-xs border border-app-border ml-1"
           {...(profileTriggerProps as object)}
@@ -56,6 +66,12 @@ export const ExploreSearchBar: React.FC<{
         </button>
       </div>
     </div>
+
+    {voiceHint > 0 && (
+      <div role="status" className="mx-auto mt-2 w-fit rounded-xl bg-gray-900 px-4 py-2 text-center text-sm text-white shadow-md">
+        {s.voice_unavailable}
+      </div>
+    )}
 
     <div className="pointer-events-auto flex gap-2 overflow-x-auto no-scrollbar py-3 pl-1">
       {EXPLORE_CATEGORIES.map((cat) => (

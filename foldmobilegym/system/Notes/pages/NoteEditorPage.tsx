@@ -274,7 +274,7 @@ export const NoteEditorPage: React.FC = () => {
   const prevKeyboardVisible = useRef(keyboardVisible);
   useEffect(() => {
     if (prevKeyboardVisible.current && !keyboardVisible) {
-      (document.activeElement as HTMLElement | null)?.blur?.();
+      if (editorScrollRef.current?.contains(document.activeElement)) (document.activeElement as HTMLElement)?.blur?.();
     }
     prevKeyboardVisible.current = keyboardVisible;
   }, [keyboardVisible]);
@@ -587,7 +587,17 @@ export const NoteEditorPage: React.FC = () => {
       </div>
 
       {/* Content */}
-      <div ref={editorScrollRef} className="flex-1 overflow-y-auto no-scrollbar" data-scroll-container="main" data-scroll-direction="vertical" data-notes-editor-scroll style={{ minHeight: 0, paddingBottom: 18 }}>
+      <div ref={editorScrollRef}
+        onBlur={event => {
+          // Only dismiss a stranded keyboard, never interrupt a field or toolbar handoff.
+          if (event.relatedTarget || !event.target.matches('input,textarea')) return;
+          requestAnimationFrame(() => {
+            if (editorScrollRef.current?.isConnected && document.activeElement === document.body && KeyboardService.isVisible()) {
+              KeyboardService.hide();
+            }
+          });
+        }}
+        className="flex-1 overflow-y-auto no-scrollbar" data-scroll-container="main" data-scroll-direction="vertical" data-notes-editor-scroll style={{ minHeight: 0, paddingBottom: 18 }}>
         <div className="pt-2" style={{ width: '100%', maxWidth: 760, marginInline: 'auto', boxSizing: 'border-box', paddingLeft: editorPad, paddingRight: editorPad }}>
           {existing && isTrashed ? (
             <div className="mb-3 rounded-[14px] px-4 py-3" style={{ backgroundColor: '#fff4d6' }}>
@@ -663,6 +673,7 @@ export const NoteEditorPage: React.FC = () => {
                 <span className="text-[#d7d7d7] text-[16px] leading-[26px]">{s.editor_start_writing}</span>
                 <button
                   type="button"
+                  onPointerDown={event => event.preventDefault()}
                   onClick={() => showToast(s.toast_mind_note_dev)}
                   className="pointer-events-auto inline-flex items-center gap-2 h-9 px-4 rounded-full bg-[#fff2d7] text-[#f6c444] text-[14px] font-medium active:opacity-80"
                 >

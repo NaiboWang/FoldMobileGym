@@ -16,6 +16,7 @@ export const strings = {
   search_in_area: '在此区域搜索',
   search_results: '搜索结果',
   search_view_similar: '查看相似地点',
+  voice_unavailable: '暂不支持语音输入，请打字搜索',
   search_voice: '语音搜索',
   search_loading_suggestions: '正在获取建议…',
   search_searching: '正在搜索…',

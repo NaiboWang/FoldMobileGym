@@ -1,3 +1,4 @@
+import { eventText } from '../utils/eventText';
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useCalendarStore } from '../state';
@@ -34,9 +35,12 @@ export const CalendarSearchPage: React.FC = () => {
     if (!query) return [];
     const lower = query.toLowerCase();
     return events
-      .filter((e) => e.title.toLowerCase().includes(lower) || (e.description ?? '').toLowerCase().includes(lower))
+      .filter(e => {
+        const text = eventText(e.id, e, locale);
+        return [text.title, text.description, e.title, e.description].some(value => value?.toLowerCase().includes(lower));
+      })
       .sort((a, b) => b.startTs - a.startTs);
-  }, [events, query]);
+  }, [events, query, locale]);
 
   return (
     <div className="flex flex-col h-full bg-app-surface dark:bg-black text-black dark:text-white pt-10">
@@ -87,7 +91,7 @@ export const CalendarSearchPage: React.FC = () => {
                 {...bindTap('event.open', { params: { eventId: e.id } })}
                 className="w-full text-left bg-app-surface dark:bg-[#1c1c1e] rounded-2xl px-4 py-3 border border-gray-100 dark:border-white/10 active:bg-black/5 dark:active:bg-white/5"
               >
-                <div className="text-[16px] text-app-text dark:text-gray-100 truncate">{e.title}</div>
+                <div className="text-[16px] text-app-text dark:text-gray-100 truncate">{eventText(e.id, e, locale).title}</div>
                 <div className="text-[12px] text-gray-400 mt-1 whitespace-normal break-words">{formatCalendarRange(e.startTs, e.endTs, e.allDay, locale)?.start ?? s.detail_time_unavailable}{e.allDay ? ` ${s.label_all_day_value}` : ''}</div>
               </button>
             ))}

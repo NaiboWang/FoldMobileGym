@@ -95,6 +95,8 @@ export const stringsEn: Partial<Record<StringKey, string>> = {
   // Toolbar icon labels
   // ============================================================================
   toolbar_search: 'Search',
+  filter_all: 'All',
+  filter_folders: 'Folders',
   toolbar_filter: 'Filter',
   toolbar_more: 'More',
   toolbar_new_folder: 'New folder',

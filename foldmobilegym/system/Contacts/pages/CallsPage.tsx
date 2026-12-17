@@ -1,3 +1,4 @@
+import { localizeCallLogText } from '../utils/localizedText';
 import React, { useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Delete as DeleteIcon, Info, UserRound, Plus, Video, MessageCircle } from 'lucide-react';
@@ -48,6 +49,8 @@ const CallLogItem: React.FC<{
   showDivider: boolean;
   tapProps?: React.HTMLAttributes<HTMLButtonElement>;
 }> = ({ entry, showDivider, tapProps }) => {
+  const locale = useLocale();
+  const displayName = localizeCallLogText(entry.displayName, locale);
   const s = useAppStrings(strings, stringsEn);
 
   return (
@@ -61,13 +64,13 @@ const CallLogItem: React.FC<{
         ].join(' ')}
       >
         <span className="contacts-call-avatar" aria-hidden="true">
-          {entry.displayName.trim()[0] && !/^\d/.test(entry.displayName.trim())
-            ? entry.displayName.trim()[0]
+          {displayName.trim()[0] && !/^\d/.test(displayName.trim())
+            ? displayName.trim()[0]
             : <UserRound size={25} strokeWidth={1.7} />}
         </span>
         <div className="flex-1 min-w-0 contacts-call-copy">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="contacts-call-name text-[20px] font-semibold text-app-text truncate">{entry.displayName}</div>
+            <div className="contacts-call-name text-[20px] font-semibold text-app-text truncate">{displayName}</div>
             {entry.isOfficial ? (
               <span className="px-2 py-[2px] rounded-full bg-[#3B82F6] text-white text-[12px] font-semibold flex-shrink-0">
                 {s.call_official_badge}
@@ -77,9 +80,9 @@ const CallLogItem: React.FC<{
           <div className="contacts-call-meta mt-1 text-[14px] text-gray-400 flex items-center gap-2 flex-wrap">
             <span className="flex items-center gap-1">
               <span className="w-3 h-3 rounded-sm bg-black/5 inline-block" aria-hidden="true" />
-              {entry.dateText}
+              {localizeCallLogText(entry.dateText, locale)}
             </span>
-            {entry.locationText ? <span>{entry.locationText}</span> : null}
+            {entry.locationText ? <span>{localizeCallLogText(entry.locationText, locale)}</span> : null}
           </div>
         </div>
         <Info className="contacts-call-info w-5 h-5 text-gray-500 ml-3 flex-shrink-0" strokeWidth={1.8} />
@@ -188,7 +191,7 @@ export const DialpadOverlay: React.FC<{
             </button>
           </div>
           <div className="contacts-dialpad-subtitle min-h-5 mt-1 text-center text-[13px] text-gray-400">
-            {numberMeta || (isUnfolded && digits ? s.dialpad_pinyin_search : '')}
+            {localizeCallLogText(numberMeta, locale) || (isUnfolded && digits ? s.dialpad_pinyin_search : '')}
           </div>
         </div>
 
@@ -441,7 +444,7 @@ export const CallsPage: React.FC<{
           } })}><UserRound size={23} /><span>{s.dialpad_add_existing}</span></button>
           <button type="button" disabled title={s.dialpad_action_unavailable}><Video size={23} /><span>{s.dialpad_video_call}</span></button>
           <button type="button" {...bindTap({ kind: 'action', id: 'contacts.dialpad.sms.open' }, { params: { number: dialpadDigits }, onTrigger: () => {
-            if (ownsDialpad()) window.__OS__?.startActivity({ action: 'ACTION_VIEW', scheme: 'sms', data: { address: dialpadDigits } });
+            if (ownsDialpad()) window.__OS__?.startActivity({ action: 'ACTION_VIEW', scheme: 'sms', data: { address: dialpadDigits } }, { newTask: true });
           } })}><MessageCircle size={23} /><span>{s.dialpad_send_message}</span></button>
         </div>
       ) : null}

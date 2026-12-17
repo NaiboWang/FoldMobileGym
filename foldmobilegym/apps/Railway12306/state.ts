@@ -113,6 +113,7 @@ export interface RailwayState {
 
   // Ephemeral (excluded from persistence)
   directTrains: TrainInfo[];
+  seededDirectTrains?: { from: string; to: string; date: string; trains: TrainInfo[] };
   transferPlans: TransferPlan[];
   _temp: {
     queryLoading: boolean;
@@ -175,6 +176,7 @@ const initialState: RailwayState = {
 
   // Ephemeral
   directTrains: [],
+  seededDirectTrains: undefined,
   transferPlans: [],
   _temp: {
     queryLoading: false,
@@ -247,7 +249,10 @@ export const useRailwayStore = createAppStoreWithActions<RailwayState, RailwayAc
         const request = beginQuery();
         try {
           const { from, to, date } = request;
-          const { trains } = await queryDirectTrains(from, to, date);
+          const seeded = get().seededDirectTrains;
+          const trains = seeded && seeded.from === from && seeded.to === to && seeded.date === date
+            ? seeded.trains
+            : (await queryDirectTrains(from, to, date)).trains;
           if (!request.isCurrent()) return;
           const history = `${from}--${to}`;
           set(state => ({ directTrains: trains, _temp: { ...state._temp, queryLoading: false, queryError: null },
@@ -484,7 +489,7 @@ export const useRailwayStore = createAppStoreWithActions<RailwayState, RailwayAc
       const result: Record<string, any> = {};
       // Exclude functions and ephemeral state from persistence
       const ephemeralKeys = new Set([
-        'directTrains', 'transferPlans', '_temp',
+        'directTrains', 'seededDirectTrains', 'transferPlans', '_temp',
       ]);
       for (const [k, v] of Object.entries(state)) {
         if (typeof v === 'function') continue;

@@ -1,4 +1,4 @@
-/** Private contracts for the fixed-unfolded single-business-app suite. */
+/** Private contracts for fullscreen single-business-app tasks. */
 import { initFileSystem, getNode, getFileContentToken, readFile, writeFile, snapshotFileSystem } from './os/FileSystemService';
 
 type Dict = Record<string, any>;
@@ -24,7 +24,7 @@ export function staticSingleContract(task:any):StaticSingleContract|null {
   const apps=c?.card==='SA08'?[c.app,'answer_sheet']:[c?.app];
   if(!c||c.version!==3||APPS[c.card]!==c.app||!c.target_id||!c.details||c.value===undefined
     ||!singleSame(task.apps,apps)||task.seed_contract.single_app_v1||task.seed_contract.workflow_v1
-    ||task.condition!=='static'||task.metadata?.benchmark_profile!=='unfolded_static_v1')throw Error('Invalid single_app_v3 contract');
+    ||task.condition!=='static'||!['unfolded_static_v1','paired_posture_v1','active_posture_v1'].includes(task.metadata?.benchmark_profile))throw Error('Invalid single_app_v3 contract');
   const fields:Dict={SA01:['title'],SA02:['name'],SA03:['address','subject','date','draft_id'],SA04:['title','start','date','time'],
     SA06:['title'],SA07:['name','address'],SA08:['city','date'],SA09:['name','phone'],SA10:['name','phone'],SA11:['hour','minute'],SA12:[],SA13:['filename','date'],SA14:['filename','source_dir','destination_dir']};
   if(fields[c.card].some((key:string)=>c.details[key]===undefined)
@@ -36,31 +36,54 @@ export function staticSingleContract(task:any):StaticSingleContract|null {
 // Hashes are computed on actual blobs in the trusted runtime, never from model claims.
 // Token checks invalidate cached hashes immediately even with a frozen clock.
 let fileEvidence:Dict={};
+const seedFileBlob = (file: Dict) => new Blob([
+  typeof file.base64 === 'string' ? Uint8Array.from(atob(file.base64), character => character.charCodeAt(0)) : file.text,
+], { type: file.mime });
+const fileHash = async (blob: Blob) => Array.from(
+  new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer())),
+  value => value.toString(16).padStart(2, '0'),
+).join('');
+
 export async function prepareSingleFiles(seed:Dict,c:StaticSingleContract) {
   fileEvidence={};
   if(!['SA13','SA14'].includes(c.card))return;
   if(!Array.isArray(seed.single_app_files)||seed.single_app_files.length<2)throw Error('Missing single-app file fixtures');
+  await prepareBenchmarkFiles(seed.single_app_files);
+  await refreshSingleFiles(c);
+}
+
+export async function prepareBenchmarkFiles(files: Dict[]) {
   // resetState cleared the FS. Finish its metadata import before fixture writes;
   // a later Gallery initialization would otherwise replace the in-memory map.
   await initFileSystem();
-  for(const f of seed.single_app_files){
+  for(const f of files){
     if(!f.path?.startsWith('/sdcard/FoldAgentSingle/'))throw Error('Fixture outside reserved virtual directory');
-    let blob:Blob|string=f.text;
-    if(f.base64)blob=new Blob([Uint8Array.from(atob(f.base64),(ch)=>ch.charCodeAt(0))],{type:f.mime});
-    if(blob===undefined)throw Error('Missing fixture bytes');
-    await writeFile(f.path,blob,{mimeType:f.mime,createdAt:f.timestamp,modifiedAt:f.timestamp});
+    if(typeof f.text!=='string' && typeof f.base64!=='string')throw Error('Missing fixture bytes: '+f.path);
+    await writeFile(f.path,seedFileBlob(f),{mimeType:f.mime,createdAt:f.timestamp,modifiedAt:f.timestamp});
   }
-  await refreshSingleFiles(c);
 }
-export async function refreshSingleFiles(c:StaticSingleContract|null) {
-  if(!c||!['SA13','SA14'].includes(c.card))return;
+
+export async function validateBenchmarkFiles(files: Dict[]) {
+  for (const file of files) {
+    if (getNode(file.path)?.type !== 'file') throw Error('Missing benchmark fixture file: ' + file.path);
+    const actual = await readFile(file.path);
+    if (!actual) throw Error('Missing benchmark fixture bytes: ' + file.path);
+    const expected = seedFileBlob(file);
+    if (actual.size !== expected.size || await fileHash(actual) !== await fileHash(expected)) {
+      throw Error('Benchmark fixture content mismatch: ' + file.path);
+    }
+  }
+}
+
+export async function refreshSingleFiles(c:StaticSingleContract|null, protectFiles=false) {
+  if(!protectFiles&&(!c||!['SA13','SA14'].includes(c.card)))return;
   for(const n of snapshotFileSystem().nodes.filter(n=>n.type==='file'&&n.path.startsWith('/sdcard/FoldAgentSingle/'))){
     for(let attempt=0;attempt<4;attempt++){
       const node=getNode(n.path)!,token=getFileContentToken(node),cached=fileEvidence[n.path];
       if(token!==null&&cached?.node===node&&cached.token===token&&cached.id===n.id)break;
       const blob=await readFile(n.path);
       if(!blob)throw Error('Missing actual file bytes: '+n.path);
-      const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer())),v=>v.toString(16).padStart(2,'0')).join('');
+      const hash=await fileHash(blob);
       if(token!==null&&getNode(n.path)===node&&getFileContentToken(node)===token){
         fileEvidence[n.path]={node,id:n.id,token,hash,size:blob.size};break;
       }
@@ -69,8 +92,8 @@ export async function refreshSingleFiles(c:StaticSingleContract|null) {
     }
   }
 }
-export function singleFileSnapshot(c:StaticSingleContract):Dict {
-  if(!['SA13','SA14'].includes(c.card))return {};
+export function singleFileSnapshot(c:StaticSingleContract|null, protectFiles=false):Dict {
+  if(!protectFiles&&(!c||!['SA13','SA14'].includes(c.card)))return {};
   const nodes=snapshotFileSystem().nodes;
   return {nodes,bytes:Object.fromEntries(nodes.filter(n=>n.type==='file'&&n.path.startsWith('/sdcard/FoldAgentSingle/')).map(n=>{
     const e=fileEvidence[n.path],node=getNode(n.path)!,token=getFileContentToken(node);
@@ -112,14 +135,14 @@ export function validateStaticSingle(initial:Dict,c:StaticSingleContract) {
   return a;
 }
 
-export function judgeStaticSingle(initial:Dict,current:Dict,c:StaticSingleContract) {
+export function judgeStaticSingle(initial:Dict,current:Dict,c:StaticSingleContract,requireForeground=true) {
   const a=initial.apps[c.app],b=current.apps[c.app]||{},id=c.target_id,d=c.details;
   const checks:any[]=[],safety:any[]=[];
   const goal=(name:string,passed:any)=>checks.push({name,passed:!!passed});
   const safe=(name:string,passed:any)=>safety.push({name,passed:!!passed});
   const protect=(keys:string[])=>keys.forEach(k=>safe(`unchanged_${c.app}_${k}`,singleSame(a[k],b[k])));
   const active=current.runtime?.active_app_id,route=current.runtime?.app_routes?.[c.app]?.split(/[?#]/)[0];
-  goal('foreground_business_app',active===(c.card==='SA08'?'answer_sheet':c.app));
+  if(requireForeground)goal('foreground_business_app',active===(c.card==='SA08'?'answer_sheet':c.app));
   switch(c.card){
     case 'SA01': {
       const n=b.notes?.find((x:any)=>x.id===id);

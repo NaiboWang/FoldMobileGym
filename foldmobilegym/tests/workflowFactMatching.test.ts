@@ -8,6 +8,17 @@ describe('opt-in result formatting tolerance',()=>{
     for(const text of ['售价 899 元','价格：８９９．００元。','899.00 CNY'])
       expect(includesWorkflowFacts(text,[['899','899.00']],true)).toBe(true);
   });
+  it('distinguishes meeting number groups from a following duration', () => {
+    const facts = [['场地协调会'], ['517 643 928', '517643928', '517-643-928'], ['90', '1.5小时']];
+    for (const text of ['场地协调会 517643928 90分钟', '场地协调会 517 643 928 90分钟',
+      '场地协调会 ５１７－６４３－９２８　９０分钟', '场地协调会 517643928\n90分钟']) {
+      expect(includesWorkflowFacts(text, facts, true)).toBe(true);
+    }
+    for (const text of ['场地协调会 51764392890分钟', '场地协调会 1517643928 90分钟',
+      '场地协调会 517643928 190分钟', '场地协调会 517643928 90.5分钟']) {
+      expect(includesWorkflowFacts(text, facts, true)).toBe(false);
+    }
+  });
   it('retains the legacy substring behavior when the contract does not opt in',()=>{
     expect(includesWorkflowFacts('1899元',[['899']])).toBe(true);
   });

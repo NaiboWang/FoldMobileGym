@@ -165,6 +165,10 @@ export const strings = {
   // Common
   cancel: '取消',
   close: '关闭',
+  day_scenery: '山湖夕照',
+  day_unit_one: '天',
+  settings_unavailable: '暂未实现：{{feature}}',
+  calculate_date_result: '{{date}}（{{month}}月{{day}}日）',
   day_unit: '天',
 
   // Grid badges

@@ -1,3 +1,4 @@
+import { useOsT } from '@/os/i18n';
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import * as MediaService from '../../../os/MediaService';
@@ -16,6 +17,7 @@ export const ReferenceGalleryLayout: React.FC<{
   const location = useLocation();
   const { bindTap, go } = useGalleryGestures();
   const s = useAppStrings(strings, stringsEn);
+  const t = useOsT();
   const [albums, setAlbums] = useState<Album[]>([]);
   const path = location.pathname;
   const tab = new URLSearchParams(location.search).get('tab') === 'albums' ? 'albums' : 'photos';
@@ -43,7 +45,7 @@ export const ReferenceGalleryLayout: React.FC<{
           if (path !== '/album/' + encodeURIComponent(album.id)) go('album.open', { albumId: album.id });
         } })}>
         <span className="gallery-directory-cover">{renderCover(album)}</span>
-        <span className="gallery-directory-label">{album.name}</span>
+        <span className="gallery-directory-label">{t(album.name)}</span>
         <span className="gallery-directory-count">{album.count}</span>
       </button>)}
       <button type="button" aria-current={path === '/favorites' ? 'page' : undefined}
