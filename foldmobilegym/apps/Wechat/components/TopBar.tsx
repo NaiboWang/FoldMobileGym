@@ -1,5 +1,7 @@
 
 import React from 'react';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useWechatStrings } from '../hooks/useWechatStrings';
 import { IcNavBack, IcMore, IcCamera, IcSearch, IcAddCircle, IcMessage, IcUserAdd, IcScan, IcQrCode, IcEar, IcBellOff } from '../res/icons';
 import { dimens } from '../res/dimens';
@@ -15,6 +17,7 @@ const POST_MOMENT_TRY_EXIT_EVENT = 'wechat:postMoment:tryExit';
 const POST_TEXT_MOMENT_TRY_EXIT_EVENT = 'wechat:postTextMoment:tryExit';
 
 const TopBar: React.FC<{ parallelMasterTitle?: React.ReactNode }> = ({ parallelMasterTitle }) => {
+  const display = useSampleText(samplesEn);
   const t = useWechatStrings();
     const locale = useLocale();
     const isEnglish = locale === 'en';
@@ -319,7 +322,7 @@ const TopBar: React.FC<{ parallelMasterTitle?: React.ReactNode }> = ({ parallelM
         const chatId = headerChatId;
         const chat = chats.find(c => c.id === chatId);
         const peer = chat?.user ?? resolveChatPeerByWxid(chatId, contacts);
-        const name = peer?.name ?? t.chat_title;
+        const name = display(peer?.name ?? t.chat_title);
         const count = chat ? groupCount(chat) : null;
         title = (
             <div data-wechat-chat-title className="flex min-w-0 max-w-full items-center justify-center gap-1">

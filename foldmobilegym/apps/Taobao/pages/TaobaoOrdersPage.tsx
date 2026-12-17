@@ -56,10 +56,10 @@ export function TaobaoOrdersPage() {
         const product = products.find(item => item.id === order.productId);
         if (!product) return [];
         return <article className="tb-order-card" key={order.id} data-benchmark-order-id={order.id}>
-          <header><div><span className="tb-order-market">{s.orders_channel_shopping}</span><strong>{product.shop}</strong><IcChevron size={14}/></div><b>{statusLabel(order.status)}</b></header>
+          <header><div><span className="tb-order-market">{s.orders_channel_shopping}</span><strong>{s.catalog(product.shop)}</strong><IcChevron size={14}/></div><b>{statusLabel(order.status)}</b></header>
           <button className="tb-order-product" {...bindTap<HTMLButtonElement>('taobao.product.open', { params: { id: product.id } })}>
-            <TaobaoProductImage className="tb-order-thumbnail" priority={index < 3 ? 'high' : 'auto'} src={`${PRODUCT_CDN}/${product.image}`} alt={product.title}/>
-            <span className="tb-order-copy"><strong>{product.title}</strong><small>{product.tag} · {s.detail_service}</small></span>
+            <TaobaoProductImage className="tb-order-thumbnail" priority={index < 3 ? 'high' : 'auto'} src={`${PRODUCT_CDN}/${product.image}`} alt={s.catalog(product.title)}/>
+            <span className="tb-order-copy"><strong>{s.catalog(product.title)}</strong><small>{s.catalog(product.tag)} · {s.detail_service}</small></span>
             <span className="tb-order-price"><strong>¥{order.paidPrice}</strong><small>×{order.quantity}</small></span>
           </button>
           <footer><p>{s.order_paid} <strong>¥{order.paidPrice * order.quantity}</strong></p><div><span>{s.order_action_logistics}</span><span className="primary">{s.order_action_detail}</span></div></footer>

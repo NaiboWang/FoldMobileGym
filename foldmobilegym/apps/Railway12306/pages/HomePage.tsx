@@ -11,6 +11,7 @@ import { stringsEn } from '../res/strings.en';
 import { useAppStrings } from '../../../os/useAppStrings';
 import { useActivityId } from '@/os/ActivityContext';
 import { useLocation } from 'react-router-dom';
+import { useRailwayLabel } from '../hooks/useRailwayLabel';
 import { useLocale } from '../../../os/locale';
 export const HomePage: React.FC = () => {
   const { from, to, date, isStudent, searchHistory } = useRailwayStore(useShallow(s => ({ from: s.from, to: s.to, date: s.date, isStudent: s.isStudent, searchHistory: s.searchHistory })));
@@ -22,6 +23,7 @@ export const HomePage: React.FC = () => {
   const s = useAppStrings(strings, stringsEn);
   const locale = useLocale();
   const isEnglish = locale === 'en';
+  const stationLabel = useRailwayLabel();
   const queryRequest = useRef(0), openingQuery = useRef<string | null>(null), activityId = useActivityId();
   const location = useLocation(), inWorkspace = location.pathname === '/query-result';
   useEffect(() => { if (openingQuery.current !== location.key) openingQuery.current = null; }, [location.key]);
@@ -159,7 +161,7 @@ export const HomePage: React.FC = () => {
               beforeTrigger: () => setStationSelectTarget('from'),
             })}
           >
-            <span className="text-[23px] font-bold text-app-text">{from}</span>
+            <span className="text-[23px] font-bold text-app-text">{stationLabel(from)}</span>
           </div>
           <button
             className="mx-1 w-6 h-6 flex items-center justify-center"
@@ -173,7 +175,7 @@ export const HomePage: React.FC = () => {
               beforeTrigger: () => setStationSelectTarget('to'),
             })}
           >
-            <span className="text-[23px] font-bold text-app-text">{to}</span>
+            <span className="text-[23px] font-bold text-app-text">{stationLabel(to)}</span>
           </div>
         </div>
 
@@ -232,7 +234,7 @@ export const HomePage: React.FC = () => {
             <div className="flex-1 min-w-0 overflow-x-auto no-scrollbar">
               <div className="flex items-center gap-[25px]">
                 {searchHistory.map((h, i) => (
-                  <span key={i} className="text-[12px] text-app-text-muted whitespace-nowrap">{h}</span>
+                  <span key={i} className="text-[12px] text-app-text-muted whitespace-nowrap">{isEnglish ? h.split('--').map(stationLabel).join(' – ') : h}</span>
                 ))}
               </div>
             </div>

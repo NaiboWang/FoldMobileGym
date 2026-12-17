@@ -1,5 +1,6 @@
 import { useAlipayStrings } from '../hooks/useAlipayStrings';
 import React from 'react';
+import { useLocale } from '../locale';
 import { IcNavBack, IcNavForward } from '../res/icons';
 import { useAlipayStore } from '../state';
 import { useAlipayGestures } from '../hooks/useAlipayGestures';
@@ -9,7 +10,8 @@ type Row =
 
 export const GeneralSettingsPage: React.FC = () => {
   const { bindTap, bindBack } = useAlipayGestures();
-  const language = useAlipayStore(s => s.language);
+  const locale = useLocale();
+  const language = useAlipayStore(s => s.language) ?? (locale === 'en' ? 'en' : 'zh-CN');
   const settings = useAlipayStore(s => s.settings);
   const setSettings = useAlipayStore(s => s.setSettings);
   const s = useAlipayStrings();

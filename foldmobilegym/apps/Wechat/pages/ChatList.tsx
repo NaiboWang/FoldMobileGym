@@ -8,10 +8,13 @@ import { ChatSession } from '../types';
 import {GroupAvatar} from '../components/GroupAvatar';
 import * as TimeService from '../../../os/TimeService';
 import { useWechatGestures } from '../hooks/useWechatGestures';
+import { useSampleText } from '@/os/useSampleText';
+import { sampleMessage, samplesEn } from '../res/samples.en';
 import { useWechatStrings } from '../hooks/useWechatStrings';
 
 const ChatList: React.FC = () => {
   const { bindTap } = useWechatGestures();
+  const display = useSampleText(samplesEn);
   const t = useWechatStrings();
   const { chats, contacts } = useWechatStore(useShallow(s => ({
     chats: s.chats,
@@ -45,7 +48,7 @@ const ChatList: React.FC = () => {
     if (lastMsg.type === 'image') return t.chat_image_placeholder;
     if (lastMsg.type === 'file') return t.chat_file_placeholder;
 
-    return <span data-preview-message-id={lastMsg.id}>{lastMsg.content}</span>;
+    return <span data-preview-message-id={lastMsg.id}>{sampleMessage(lastMsg, display)}</span>;
   };
 
   const getChatTime = (chat: ChatSession) => {
@@ -102,14 +105,14 @@ const ChatList: React.FC = () => {
           <div className="relative">
             {chat.kind === 'group' ? <GroupAvatar members={chat.group?.members ?? []} className="w-(--app-chat-list-item-avatar-size) h-(--app-chat-list-item-avatar-size)"/> : <img
               src={chat.user.avatar}
-              alt={chat.user.name}
+              alt={display(chat.user.name)}
               className="w-(--app-chat-list-item-avatar-size) h-(--app-chat-list-item-avatar-size) rounded-[6px] object-cover bg-(--app-c-tw-bg-gray-50)"
               loading="eager"
             />}
           </div>
           <div className="flex-1 ml-3 min-w-0">
             <div className="flex justify-between items-center mb-0.5">
-              <h3 className="min-w-0 text-(--app-settings-item-text-size) font-normal truncate" style={{ color: 'var(--app-c-chat-list-item-name)' }}>{chat.user.name}</h3>
+              <h3 className="min-w-0 text-(--app-settings-item-text-size) font-normal truncate" style={{ color: 'var(--app-c-chat-list-item-name)' }}>{display(chat.user.name)}</h3>
               <span className="shrink-0 ml-2 text-(--app-chat-list-item-time-size) text-(--app-c-tw-text-gray-400)">{getChatTime(chat)}</span>
             </div>
             <div className="flex justify-between items-center">

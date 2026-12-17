@@ -1,3 +1,5 @@
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useTencentMeetingStrings } from '../hooks/useTencentMeetingStrings';
 import React, { useState, useMemo } from 'react';
 import { IcNavBack, IcMore, IcClock, IcExpand, IcNavForward, IcCopy, IcDownload } from '../res/icons';
@@ -70,7 +72,8 @@ export const HistoryMeetingDetailPage: React.FC = () => {
     const ongoingMeetings = useMeetingStore(s => s.ongoingMeetings);
     const { meetingId } = useParams<{ meetingId: string }>();
     const [showParticipations, setShowParticipations] = useState(false);
-    const s = useTencentMeetingStrings();
+    const display = useSampleText(samplesEn);
+  const s = useTencentMeetingStrings();
 
     // 查找对应的会议记录
     const meeting = useMemo(() => {
@@ -134,7 +137,7 @@ export const HistoryMeetingDetailPage: React.FC = () => {
 
             <div className="flex-1 overflow-y-auto no-scrollbar px-4" data-scroll-container="history-detail" data-scroll-direction="vertical">
                 {/* 会议标题 */}
-                <h1 className="text-xl font-medium text-gray-900 mt-4 mb-2">{meeting.title}</h1>
+                <h1 className="text-xl font-medium text-gray-900 mt-4 mb-2">{display(meeting.title)}</h1>
 
                 {/* 会议时间 */}
                 <p className="text-[14px] text-gray-600 mb-2">

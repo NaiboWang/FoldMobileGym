@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocale } from '../locale';
 import { useTheme } from '../ThemeContext';
 import type { AppManifest } from '../types/manifest';
 
@@ -8,6 +9,8 @@ export const AppIcon: React.FC<{
   radius?: number;
   showShadow?: boolean;
 }> = ({ manifest, size, radius = 12, showShadow = true }) => {
+  const locale = useLocale();
+  const label = locale === 'en' ? manifest.displayNameEn || manifest.displayName : manifest.displayName;
   const { themeService, version } = useTheme();
   const themedIcon = themeService.getAppIcon(manifest.packageName);
   const iconSource = manifest.icon;
@@ -26,7 +29,7 @@ export const AppIcon: React.FC<{
         height={size}
         className="object-cover"
         style={{ borderRadius: radius, flexShrink: 0 }}
-        alt={manifest.displayName}
+        alt={label}
         decoding="async"
         draggable={false}
         onError={() => setBroken(true)}
@@ -45,7 +48,7 @@ export const AppIcon: React.FC<{
         height={size}
         className="object-cover"
         style={{ borderRadius: radius, flexShrink: 0 }}
-        alt={manifest.displayName}
+        alt={label}
         draggable={false}
       />
     );

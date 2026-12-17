@@ -1,4 +1,7 @@
+import { useLocale } from '@/os/locale';
+import { profileText } from '../../../res/profileText';
 import React, { useState, useEffect, useRef } from 'react';
+import { useWechatStrings } from '../../../hooks/useWechatStrings';
 import { useWechatStore } from '../../../state';
 import { useShallow } from 'zustand/react/shallow';
 import { useWechatGestures } from '../../../hooks/useWechatGestures';
@@ -10,22 +13,25 @@ export const ChangeNamePage = () => {
         setRightAction: s.setRightAction,
     })));
     const { back } = useWechatGestures();
-    const [name, setName] = useState(user.name);
+    const t = useWechatStrings();
+    const profile = profileText(user, useLocale());
+    const [draft, setDraft] = useState<string | null>(null);
+    const name = draft ?? profile.name;
     
     // Critical Fix: Use ref to hold current value.
-    const nameRef = useRef(name);
+    const nameRef = useRef(draft);
 
     useEffect(() => {
-        nameRef.current = name;
-    }, [name]);
+        nameRef.current = draft;
+    }, [draft]);
 
     useEffect(() => {
         // Register the Save action only once
         setRightAction({
             id: 'profile.name.submit',
             onTrigger: () => {
-            updateUser({ name: nameRef.current });
-            back();
+                if (nameRef.current !== null) updateUser({ name: nameRef.current });
+                back();
             },
         });
         // Cleanup on unmount
@@ -37,11 +43,11 @@ export const ChangeNamePage = () => {
             <input 
                 type="text" 
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => setDraft(e.target.value)}
                 className="w-full bg-transparent border-b border-app-primary py-2 text-lg focus:outline-none" 
                 autoFocus
             />
-            <p className="text-(--app-c-common-text-hint) text-sm mt-2">好名字可以让你的朋友更容易记住你。</p>
+            <p className="text-(--app-c-common-text-hint) text-sm mt-2">{t.profile_name_hint}</p>
         </div>
     );
 };

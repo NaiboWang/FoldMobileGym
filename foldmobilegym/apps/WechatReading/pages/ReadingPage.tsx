@@ -4,6 +4,8 @@ import { WECHAT_READING_CONFIG } from '../data';
 import { IcNavForward, IcCheck } from '../res/icons';
 import { getWechatReadingBookById, useWechatReadingStore } from '../state';
 import { useWechatReadingGestures } from '../hooks/useWechatReadingGestures';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useWechatReadingStrings } from '../hooks/useWechatReadingStrings';
 import { dimens } from '../res/dimens';
 import { useLocale } from '../../../os/locale';
@@ -13,6 +15,7 @@ const ReadingPage: React.FC = () => {
   const shelf = useWechatReadingStore(s => s.shelf);
   const readingRecords = useWechatReadingStore(s => s.readingRecords);
   const { bindTap } = useWechatReadingGestures();
+  const display = useSampleText(samplesEn);
   const s = useWechatReadingStrings();
   const locale = useLocale();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -184,9 +187,9 @@ const ReadingPage: React.FC = () => {
           >
             <div className={`absolute inset-0 ${book.coverColor} p-3 flex flex-col items-center justify-center`}>
               <span className="text-(--app-title-text-size-14) font-bold leading-tight opacity-90 text-(--app-c-tw-text-slate-900) text-center">
-                {book.title}
+                {display(book.title)}
               </span>
-              <span className="text-(--app-title-text-size-9) text-(--app-c-tw-text-slate-500) mt-1">{book.author}</span>
+              <span className="text-(--app-title-text-size-9) text-(--app-c-tw-text-slate-500) mt-1">{display(book.author)}</span>
             </div>
           </div>
         ))}
@@ -208,8 +211,8 @@ const ReadingPage: React.FC = () => {
               <div className={`aspect-[2/3] ${book.coverColor} shadow-sm relative overflow-hidden group-active:scale-95`} style={{ transition: 'transform var(--app-duration-short) var(--app-easing-standard)' }}>
                 <div className="absolute inset-0 p-3 flex flex-col justify-between z-10">
                   <div className="flex flex-col items-center justify-center h-full text-center">
-                    <span className="text-(--app-title-text-size-14) font-bold leading-tight opacity-90 text-(--app-c-tw-text-slate-900)">{book.title}</span>
-                    <span className="text-(--app-title-text-size-9) text-(--app-c-tw-text-slate-500) mt-1">{book.author}</span>
+                    <span className="text-(--app-title-text-size-14) font-bold leading-tight opacity-90 text-(--app-c-tw-text-slate-900)">{display(book.title)}</span>
+                    <span className="text-(--app-title-text-size-9) text-(--app-c-tw-text-slate-500) mt-1">{display(book.author)}</span>
                   </div>
                 </div>
               </div>

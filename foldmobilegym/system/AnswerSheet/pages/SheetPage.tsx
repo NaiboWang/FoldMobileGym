@@ -3,6 +3,8 @@ import { useAnswerSheetStore } from '../state';
 import type { Field } from '../types';
 import { strings } from '../res/strings';
 import { stringsEn } from '../res/strings.en';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useAppStrings } from '../../../os/useAppStrings';
 import { useTriggerGestures } from '../../../os/hooks/useTriggerGestures';
 
@@ -14,9 +16,10 @@ const ChoiceField: React.FC<{
   disabled: boolean;
   onSelect: (fieldIndex: number, value: string) => void;
 }> = ({ field, index, value, disabled, onSelect }) => {
+  const display = useSampleText(samplesEn);
   const { bindTap } = useTriggerGestures();
   return (
-  <div role="radiogroup" aria-label={field.label} className="space-y-2 min-w-0">
+  <div role="radiogroup" aria-label={display(field.label)} className="space-y-2 min-w-0">
     {field.options?.map((option) => (
       <button
         key={option}
@@ -29,7 +32,7 @@ const ChoiceField: React.FC<{
             : 'bg-white text-slate-700 border border-slate-200 active:bg-slate-50'
           }`}
       >
-        {option}
+        {display(option)}
       </button>
     ))}
   </div>
@@ -44,6 +47,7 @@ const InputField: React.FC<{
   disabled: boolean;
   onChange: (fieldIndex: number, value: string) => void;
 }> = ({ field, index, value, disabled, onChange }) => {
+  const display = useSampleText(samplesEn);
   const S=useAppStrings(strings,stringsEn);
   return (
   <input
@@ -52,10 +56,10 @@ const InputField: React.FC<{
     value={value ?? ''}
     disabled={disabled}
     onChange={(e) => onChange(index, e.target.value)}
-    aria-label={field.label}
+    aria-label={display(field.label)}
     data-action="answerSheet.field.item.input" data-action-type="input"
     data-action-params={JSON.stringify({ fieldIndex:index, value:value ?? '' })}
-    placeholder={field.hint || (field.type === 'number' ? S.placeholder_number : S.placeholder_text)}
+    placeholder={display(field.hint ?? '') || (field.type === 'number' ? S.placeholder_number : S.placeholder_text)}
     className="w-full min-w-0 py-3 px-4 rounded-xl border border-slate-200 bg-white
       text-base text-slate-900 placeholder:text-slate-400
       focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
@@ -73,6 +77,7 @@ const RepeatableField: React.FC<{
   onRemove: (fieldIndex: number, itemIndex: number) => void;
   onUpdate: (fieldIndex: number, itemIndex: number, value: string) => void;
 }> = ({ field, index, values, disabled, onAdd, onRemove, onUpdate }) => {
+  const display = useSampleText(samplesEn);
   const S=useAppStrings(strings,stringsEn), { bindTap }=useTriggerGestures();
   const addBtnRef = useRef<HTMLButtonElement>(null);
   const prevLenRef = useRef(values.length);
@@ -104,7 +109,7 @@ const RepeatableField: React.FC<{
           >
             <option value="">{S.placeholder_select}</option>
             {field.options.map((opt) => (
-              <option key={opt} value={opt}>{opt}</option>
+              <option key={opt} value={opt}>{display(opt)}</option>
             ))}
           </select>
         ) : (
@@ -117,7 +122,7 @@ const RepeatableField: React.FC<{
             aria-label={S.repeatable_item_label.replace('{field}',field.label).replace('{index}',String(itemIdx+1))}
             data-action="answerSheet.repeatable.item.input" data-action-type="input"
             data-action-params={JSON.stringify({ fieldIndex:index,itemIndex:itemIdx,value:val })}
-            placeholder={field.hint || S.placeholder_text}
+            placeholder={display(field.hint ?? '') || S.placeholder_text}
             className="flex-1 min-w-0 w-0 py-3 px-4 rounded-xl border border-slate-200 bg-white
               text-base text-slate-900 placeholder:text-slate-400
               focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -151,6 +156,7 @@ const RepeatableField: React.FC<{
 
 // ── 主页面 ──
 const SheetPage: React.FC = () => {
+  const display = useSampleText(samplesEn);
   const S=useAppStrings(strings,stringsEn), { bindTap }=useTriggerGestures();
   const { question, hint, fields, answers, submitted } = useAnswerSheetStore();
   const { setAnswer, addRepeatableItem, removeRepeatableItem,
@@ -188,9 +194,9 @@ const SheetPage: React.FC = () => {
     <div data-answer-sheet data-status-bar-foreground="dark" className="h-full w-full min-w-0 min-h-0 bg-app-bg pt-10 flex flex-col overflow-hidden">
       <div data-scroll-container="question" data-scroll-direction="vertical" className="px-5 pt-4 pb-3 flex-shrink-0 min-w-0 max-h-[30%] overflow-y-auto [overflow-wrap:anywhere]">
         <h1 className="text-lg font-semibold text-slate-900 leading-snug">
-          {question || S.default_question}
+          {display(question ?? '') || S.default_question}
         </h1>
-        {hint && <p className="text-sm text-slate-400 mt-1">{hint}</p>}
+        {hint && <p className="text-sm text-slate-400 mt-1">{display(hint)}</p>}
       </div>
 
       <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overscroll-contain px-5 pb-4"
@@ -201,7 +207,7 @@ const SheetPage: React.FC = () => {
             return (
               <div key={idx} className="space-y-2 min-w-0 [overflow-wrap:anywhere]" data-answer-field={idx}>
                 <div className="block text-sm font-medium text-slate-600">
-                  {field.label}
+                  {display(field.label)}
                 </div>
                 {field.repeatable ? (
                   <RepeatableField field={field} index={idx}

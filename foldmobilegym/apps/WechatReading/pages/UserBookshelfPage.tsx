@@ -4,6 +4,8 @@ import { IcNavBack } from '../res/icons';
 import { dimens } from '../res/dimens';
 import { getWechatReadingBookById, getWechatReadingUserById, useWechatReadingStore } from '../state';
 import { useWechatReadingGestures } from '../hooks/useWechatReadingGestures';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useWechatReadingStrings } from '../hooks/useWechatReadingStrings';
 
 export const UserBookshelfPage: React.FC = () => {
@@ -11,7 +13,8 @@ export const UserBookshelfPage: React.FC = () => {
     const { bindBack, bindTap } = useWechatReadingGestures();
     const user = useWechatReadingStore(s => s.user);
     const shelf = useWechatReadingStore(s => s.shelf);
-    const s = useWechatReadingStrings();
+    const display = useSampleText(samplesEn);
+  const s = useWechatReadingStrings();
 
     const targetUser = getWechatReadingUserById(user, userId || '');
 
@@ -47,14 +50,14 @@ export const UserBookshelfPage: React.FC = () => {
                         >
                             <div className={`aspect-[3/4] ${book.coverColor || 'bg-(--app-c-tw-bg-slate-100)'} rounded shadow-sm flex items-center justify-center text-center p-2 relative overflow-hidden border border-(--app-c-tw-border-gray-50)`}>
                                 <span className={`${book.coverColor === 'bg-app-surface' ? 'text-(--app-c-tw-text-slate-800)' : 'text-white'} text-(--app-tab-bar-label-size) font-bold leading-tight drop-shadow-sm`}>
-                                    {book.title}
+                                    {display(book.title)}
                                 </span>
                                 {book.coverColor === 'bg-app-surface' && (
                                     <div className="absolute inset-0 border-[0.5px] border-black/5 rounded"></div>
                                 )}
                             </div>
                             <h3 className="text-sm font-bold text-(--app-c-tw-text-slate-800) line-clamp-2 h-10 leading-tight">
-                                {book.title}
+                                {display(book.title)}
                             </h3>
                         </div>
                     ))}

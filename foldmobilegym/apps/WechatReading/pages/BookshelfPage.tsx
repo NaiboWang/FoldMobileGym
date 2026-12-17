@@ -16,6 +16,8 @@ import {
   IcGhost,
 } from '../res/icons';
 import { useWechatReadingGestures } from '../hooks/useWechatReadingGestures';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useWechatReadingStrings } from '../hooks/useWechatReadingStrings';
 import { SHELF_SORT_OPTIONS } from '../constants';
 import { sortShelfItems, type ShelfSort } from '../utils/shelfSort';
@@ -38,6 +40,7 @@ const BookshelfPage: React.FC = () => {
   const togglePrivate = useWechatReadingStore(s => s.togglePrivate);
   const setShelfPinState = useWechatReadingStore(s => s.setShelfPinState);
   const { bindTap, bindLongPress, bindBack, go, finishShelfSelection } = useWechatReadingGestures();
+  const display = useSampleText(samplesEn);
   const s = useWechatReadingStrings();
   const location = useLocation();
 
@@ -242,10 +245,10 @@ const BookshelfPage: React.FC = () => {
                 <div className={`aspect-[3/4] ${item.book?.coverColor || 'bg-(--app-c-tw-bg-gray-100)'} rounded-sm shadow-sm mb-3 relative overflow-hidden ${isSelected ? 'scale-[0.92] brightness-90 shadow-inner' : 'active:scale-95'}`} style={{ transition: 'all var(--app-duration-short) var(--app-easing-standard)' }}>
                   <div className="absolute inset-0 p-4 flex flex-col items-center justify-center text-center">
                     <span className="text-(--app-settings-item-value-size) font-bold leading-snug text-(--app-c-tw-text-slate-800) opacity-90 line-clamp-3">
-                      {item.book?.title}
+                      {display(item.book?.title ?? '')}
                     </span>
                     <span className="text-(--app-title-text-size-9) text-(--app-c-tw-text-slate-500) mt-1.5 opacity-80 font-medium">
-                      {item.book?.author}
+                      {display(item.book?.author ?? '')}
                     </span>
                   </div>
 
@@ -268,7 +271,7 @@ const BookshelfPage: React.FC = () => {
                 </div>
 
                 <h3 className={`text-(--app-settings-item-value-size) font-medium leading-tight truncate px-0.5 ${isSelected ? 'text-blue-600' : 'text-(--app-c-tw-text-slate-800)'}`} style={{ transition: 'color var(--app-duration-short) var(--app-easing-standard), background-color var(--app-duration-short) var(--app-easing-standard), border-color var(--app-duration-short) var(--app-easing-standard)' }}>
-                  {item.book?.title}
+                  {display(item.book?.title ?? '')}
                 </h3>
               </div>
             );

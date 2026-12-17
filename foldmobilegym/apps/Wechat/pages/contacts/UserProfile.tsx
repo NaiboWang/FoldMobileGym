@@ -1,4 +1,5 @@
 
+import { profileText } from '../../res/profileText';
 import React from 'react';
 import { dimens } from '../../res/dimens';
 import { useWechatStrings } from '../../hooks/useWechatStrings';
@@ -72,6 +73,7 @@ export const UserProfile: React.FC = () => {
                     nearbyPerson ||
                     { wxid: 'unknown', name: text.unknownUser, avatar: '', category: '', region: '', gender: '' };
 
+    const profile = profileText(contact, locale);
     const lastMoment = moments.find(m => m.wxid === (contact as any).wxid);
     const isBlacklisted = (contact as any).isBlacklisted;
     const isChatOnly = (contact as any).permissionMode === 'chatOnly';
@@ -91,20 +93,20 @@ export const UserProfile: React.FC = () => {
                     </div>
                     <div className="flex-1 flex flex-col justify-center min-w-0">
                         <div className="flex items-center text-(--app-item-text-size-22) font-bold text-app-text mb-1.5 leading-none">
-                            <span className="truncate">{(contact as any).name}</span>
-                            {(contact as any).gender === t.common_female && (
+                            <span className="truncate">{profile.name}</span>
+                            {contact.gender === '女' && (
                                 <div className="ml-1.5 text-(--app-c-common-link-pink)">
                                     <IcUser size={dimens.icSizeChevronSm} fill="currentColor" strokeWidth={0} />
                                 </div>
                             )}
-                            {(contact as any).gender === t.common_male && (
+                            {contact.gender === '男' && (
                                 <div className="ml-1.5 text-(--app-c-common-link-blue)">
                                     <IcUser size={dimens.icSizeChevronSm} fill="currentColor" strokeWidth={0} />
                                 </div>
                             )}
                         </div>
-                        <div className="text-(--app-c-tw-text-gray-500) text-(--app-settings-group-title-size) mb-0.5 font-normal">{text.distance}: {(contact as any).distance || text.unknown}</div>
-                        <div className="text-(--app-c-tw-text-gray-500) text-(--app-settings-group-title-size) font-normal">{text.region}: {(contact as any).region || text.unknown}</div>
+                        <div className="text-(--app-c-tw-text-gray-500) text-(--app-settings-group-title-size) mb-0.5 font-normal">{text.distance}: {profile.distance || text.unknown}</div>
+                        <div className="text-(--app-c-tw-text-gray-500) text-(--app-settings-group-title-size) font-normal">{text.region}: {profile.region || text.unknown}</div>
                     </div>
                 </div>
 
@@ -114,10 +116,10 @@ export const UserProfile: React.FC = () => {
                         <span className="text-(--app-settings-item-text-size) text-app-text font-medium">{t.contacts_friend_info}</span>
                         <IcNavForward size={dimens.icSizeChevron} className="text-(--app-c-me-chevron-color)" strokeWidth={dimens.icStrokeWidth} />
                     </div>
-                    {(contact as any).signature && (
+                    {profile.signature && (
                         <div className="flex mb-2">
                             <span className="text-(--app-settings-group-title-size) text-(--app-c-tw-text-gray-400) w-(--app-contacts-user-profile-width-50) flex-shrink-0">{text.signature}</span>
-                            <span className="text-(--app-settings-group-title-size) text-app-text flex-1">{(contact as any).signature}</span>
+                            <span className="text-(--app-settings-group-title-size) text-app-text flex-1">{profile.signature}</span>
                         </div>
                     )}
                     <div className="flex">
@@ -157,20 +159,20 @@ export const UserProfile: React.FC = () => {
                 </div>
                 <div className="flex-1 flex flex-col justify-center min-w-0">
                     <div className="flex items-center text-(--app-item-text-size-22) font-bold text-app-text mb-1 leading-none">
-                        <span className="truncate">{(contact as any).name}</span>
-                        {(contact as any).gender === t.common_female && (
+                        <span className="truncate">{profile.name}</span>
+                        {contact.gender === '女' && (
                             <div className="ml-1.5 text-(--app-c-common-link-pink)">
                                 <IcUser size={dimens.icSizeChevronSm} fill="currentColor" strokeWidth={0} />
                             </div>
                         )}
-                        {(contact as any).gender === t.common_male && (
+                        {contact.gender === '男' && (
                             <div className="ml-1.5 text-(--app-c-common-link-blue)">
                                 <IcUser size={dimens.icSizeChevronSm} fill="currentColor" strokeWidth={0} />
                             </div>
                         )}
                     </div>
                     <div className="text-(--app-c-tw-text-gray-400) text-(--app-settings-group-title-size) mb-1 font-normal truncate">{text.wechatId}: {(contact as any).wxid || text.notSet}</div>
-                    <div className="text-(--app-c-tw-text-gray-400) text-(--app-settings-group-title-size) font-normal truncate">{text.region}: {(contact as any).region || text.unknown}</div>
+                    <div className="text-(--app-c-tw-text-gray-400) text-(--app-settings-group-title-size) font-normal truncate">{text.region}: {profile.region || text.unknown}</div>
                 </div>
             </div>
 

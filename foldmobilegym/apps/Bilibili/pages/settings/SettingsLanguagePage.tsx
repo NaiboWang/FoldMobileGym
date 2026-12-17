@@ -1,5 +1,6 @@
 import React from 'react';
 import { SettingLayout, SettingSection, SettingRadioGroup } from './index';
+import { useLocale } from '../../locale';
 import { useBilibiliStore } from '../../state';
 
 const OPTIONS = [
@@ -10,12 +11,13 @@ const OPTIONS = [
 ];
 
 export const SettingsLanguagePage: React.FC = () => {
-  const value = useBilibiliStore((s) => s.settings.language) ?? 'zh';
+  const locale = useLocale();
+  const value = useBilibiliStore((s) => s.settings.language) ?? (locale === 'en' ? 'en' : 'zh');
   const setSetting = useBilibiliStore((s) => s.setSetting);
 
   return (
-    <SettingLayout title="语言">
-      <SettingSection title="App 语言" />
+    <SettingLayout title={locale === 'en' ? 'Language' : '语言'}>
+      <SettingSection title={locale === 'en' ? 'App language' : 'App 语言'} />
       <SettingRadioGroup
         options={OPTIONS}
         value={value}

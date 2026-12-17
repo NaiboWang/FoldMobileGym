@@ -82,7 +82,7 @@ interface BilibiliActions {
 const initialState: BilibiliState = {
   ...BILIBILI_CONFIG,
   activeVideoId: null,
-  settings: BILIBILI_CONFIG.settings,
+  settings: { ...BILIBILI_CONFIG.settings, language: null },
   commentReactions: {},
 };
 

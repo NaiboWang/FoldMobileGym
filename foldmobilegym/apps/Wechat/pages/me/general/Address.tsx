@@ -14,13 +14,14 @@ function nextAddressId(): string {
     return `address_${TimeService.now()}_${localSeq}`;
 }
 export const AddressListPage = () => {
+    const t = useWechatStrings();
     const addresses = useWechatStore(s => s.user.addresses);
 
     if (addresses.length === 0) {
         return (
             <div className="min-h-full bg-app-surface flex flex-col items-center justify-center -mt-20">
-                <div className="text-(--app-c-tw-text-gray-400) text-(--app-chat-bubble-text-size) mb-2">暂时没有地址信息</div>
-                <div className="text-(--app-c-address-link-text) text-(--app-chat-bubble-text-size)">添加地址</div>
+                <div className="text-(--app-c-tw-text-gray-400) text-(--app-chat-bubble-text-size) mb-2">{t.address_empty}</div>
+                <div className="text-(--app-c-address-link-text) text-(--app-chat-bubble-text-size)">{t.topbar_add_address}</div>
             </div>
         );
     }
@@ -75,33 +76,33 @@ export const AddAddressPage = () => {
         return () => setRightAction(null);
     }, [addAddress, setRightAction, back]);
 
-    const Field = ({ label, placeholder, field }: { label: string, placeholder: string, field: keyof Address }) => (
+    const renderField = (field: keyof Address, label: string, placeholder: string) => (
         <div className="flex items-center py-4 border-b border-(--app-c-tw-border-gray-100)">
-            <span className="w-24 text-(--app-chat-bubble-text-size) text-app-text">{label}</span>
+            <span className="w-24 shrink-0 text-(--app-chat-bubble-text-size) text-app-text">{label}</span>
             <input
                 type="text"
                 placeholder={placeholder}
                 value={form[field]}
                 onChange={(e) => handleChange(field, e.target.value)}
-                className="flex-1 outline-none text-(--app-chat-bubble-text-size)"
+                className="min-w-0 flex-1 outline-none text-(--app-chat-bubble-text-size)"
             />
-            {label === '地区' && <IcNavForward size={dimens.icSizeChevronSm} className="text-(--app-c-tw-text-gray-300)" />}
-            {label === t.contacts_phone && <span className="text-(--app-chat-bubble-text-size) text-app-text mr-2">+86</span>}
-            {label === t.contacts_phone && <IcNavForward size={dimens.icSizeChevronSm} className="text-(--app-c-tw-text-gray-300)" />}
+            {field === 'region' && <IcNavForward size={dimens.icSizeChevronSm} className="text-(--app-c-tw-text-gray-300)" />}
+            {field === 'phone' && <span className="text-(--app-chat-bubble-text-size) text-app-text mr-2">+86</span>}
+            {field === 'phone' && <IcNavForward size={dimens.icSizeChevronSm} className="text-(--app-c-tw-text-gray-300)" />}
         </div>
     );
 
     return (
         <div className="min-h-full bg-app-surface px-4">
             <div className="flex text-sm text-(--app-c-address-link-text) py-4 mb-2">
-                <span className="flex items-center mr-6"><IcLocation size={dimens.icSizeTiny} className="mr-1" /> 从地图选择</span>
-                <span className="flex items-center"><IcScan size={dimens.icSizeTiny} className="mr-1" /> 从剪贴板识别</span>
+                <span className="flex items-center mr-6"><IcLocation size={dimens.icSizeTiny} className="mr-1" /> {t.address_map}</span>
+                <span className="flex items-center"><IcScan size={dimens.icSizeTiny} className="mr-1" /> {t.address_clipboard}</span>
             </div>
 
-            <Field label="地区" placeholder="选择省、市、区和街道" field="region" />
-            <Field label="详细地址" placeholder="填写详细地点名称和门牌号" field="detail" />
-            <Field label="姓名" placeholder="填写姓名" field="name" />
-            <Field label={t.contacts_phone} placeholder="填写手机号码" field="phone" />
+            {renderField('region', t.profile_region, t.address_region_hint)}
+            {renderField('detail', t.address_detail, t.address_detail_hint)}
+            {renderField('name', t.address_name, t.address_name_hint)}
+            {renderField('phone', t.contacts_phone, t.address_phone_hint)}
         </div>
     );
 };

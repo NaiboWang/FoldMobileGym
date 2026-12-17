@@ -12,6 +12,8 @@ import { useWechatReadingGestures } from '../hooks/useWechatReadingGestures';
 import { WECHAT_READING_CONFIG } from '../data';
 import { BOOK_BADGE_COLOR_MAP } from '../constants';
 import { useLocale } from '../../../os/locale';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useWechatReadingStrings } from '../hooks/useWechatReadingStrings';
 import { formatWechatReadingCount,quoteWechatReadingTitle } from '../utils/localization';
 import { splitSearchHighlight } from '../utils/searchHighlight';
@@ -44,7 +46,8 @@ const SearchPage: React.FC = () => {
     const [draftQuery,setDraftQuery]=useState(searchText),draftRef=useRef(searchText);
     const activeTab = searchParams.get('tab') || 'all';
     const locale = useLocale();
-    const s = useWechatReadingStrings();
+    const display = useSampleText(samplesEn);
+  const s = useWechatReadingStrings();
     const user = useWechatReadingStore(state => state.user);
     const likedListBooks = useWechatReadingStore(state => state.likedListBooks);
     const ownedListTitle = s.book_lists_liked_title.replace('{0}', user.name);
@@ -92,19 +95,19 @@ const SearchPage: React.FC = () => {
 
         const authors = Array.from(new Set(
             WECHAT_READING_CONFIG.store
-                .filter(b => b.author.toLowerCase().includes(lowerText))
+                .filter(b => (b.author.toLowerCase().includes(lowerText) || display(b.author).toLowerCase().includes(lowerText)))
                 .map(b => b.author)
         )).map(name => ({
-            name,
+            name: display(name),
             avatar: 'bg-(--app-c-tw-bg-gray-200)',
             desc: locale === 'en'
-                ? `Author | ${quoteWechatReadingTitle(WECHAT_READING_CONFIG.store.find(b => b.author === name)?.title || '', locale)}`
-                : `${s.search_author_section} | ${quoteWechatReadingTitle(WECHAT_READING_CONFIG.store.find(b => b.author === name)?.title || '', locale)}`
+                ? `Author | ${quoteWechatReadingTitle(display(WECHAT_READING_CONFIG.store.find(b => b.author === name)?.title || ''), locale)}`
+                : `${s.search_author_section} | ${quoteWechatReadingTitle(display(WECHAT_READING_CONFIG.store.find(b => b.author === name)?.title || ''), locale)}`
         }));
 
         const books = WECHAT_READING_CONFIG.store.filter(b =>
-            b.title.toLowerCase().includes(lowerText) ||
-            b.author.toLowerCase().includes(lowerText)
+            (b.title.toLowerCase().includes(lowerText) || display(b.title).toLowerCase().includes(lowerText)) ||
+            (b.author.toLowerCase().includes(lowerText) || display(b.author).toLowerCase().includes(lowerText))
         );
 
         const audiobooks = (WECHAT_READING_CONFIG.audiobooks || []).filter((a: any) =>
@@ -113,7 +116,7 @@ const SearchPage: React.FC = () => {
         );
 
         return { authors, books, audiobooks };
-    }, [locale, s.search_author_section, searchText]);
+    }, [display, locale, s.search_author_section, searchText]);
 
     const showAuthors = activeTab === 'all' || activeTab === 'author';
     const showBooks = activeTab === 'all' || activeTab === 'ebook';
@@ -181,17 +184,17 @@ const SearchPage: React.FC = () => {
 	                                    </div>
                                     <div className={`w-12 h-16 ${item.coverColor} rounded shadow-sm shrink-0`} />
                                     <div className="flex flex-col justify-center flex-1 min-w-0 gap-1">
-                                        <h3 className="text-base font-bold text-(--app-c-tw-text-slate-800) line-clamp-1">{item.title}</h3>
+                                        <h3 className="text-base font-bold text-(--app-c-tw-text-slate-800) line-clamp-1">{display(item.title)}</h3>
                                         {item.subtitle ? (
-                                            <div className="text-sm text-(--app-c-tw-text-gray-400) line-clamp-1">{item.subtitle}</div>
+                                            <div className="text-sm text-(--app-c-tw-text-gray-400) line-clamp-1">{display(item.subtitle)}</div>
                                         ) : (
-                                            <div className="text-sm text-(--app-c-tw-text-gray-400)">{item.people}</div>
+                                            <div className="text-sm text-(--app-c-tw-text-gray-400)">{display(item.people ?? '')}</div>
                                         )}
                                         <div className="flex items-center gap-2 mt-0.5">
-                                            <span className="text-xs text-(--app-c-tw-text-gray-400)">{item.metric}</span>
+                                            <span className="text-xs text-(--app-c-tw-text-gray-400)">{item.metric.replace('推荐值', display('推荐值'))}</span>
                                             {item.badge && (
                                                 <span className={`text-(--app-title-text-size-9) px-1 py-0.5 border rounded ${BOOK_BADGE_COLOR_MAP[item.badge] || 'text-(--app-c-tw-text-gray-400) border-app-border'}`}>
-                                                    {item.badge}
+                                                    {display(item.badge)}
                                                 </span>
                                             )}
                                         </div>
@@ -260,14 +263,14 @@ const SearchPage: React.FC = () => {
                                             {...bindTap('book.detail.open', { params: { bookId: book.id } })}
                                         >
                                             <div className={`w-12 h-16 ${book.coverColor} rounded shadow-sm shrink-0 flex items-center justify-center text-(--app-item-text-size-8) p-1 text-center`}>
-                                                {book.title}
+                                                {display(book.title)}
                                             </div>
                                             <div className="flex flex-col justify-center flex-1 min-w-0 gap-1">
                                                 <h4 className="text-base font-bold text-(--app-c-tw-text-slate-800) line-clamp-1">
-                                                    <HighlightText text={book.title} highlight={searchText} />
+                                                    <HighlightText text={display(book.title)} highlight={searchText} />
                                                 </h4>
                                                 <div className="text-sm text-(--app-c-tw-text-gray-400)">
-                                                    <HighlightText text={book.author} highlight={searchText} />
+                                                    <HighlightText text={display(book.author)} highlight={searchText} />
                                                 </div>
                                                 <div className="text-xs text-(--app-c-tw-text-gray-400)">{typeof book.recommendedValue==='number'&&Number.isFinite(book.recommendedValue)&&book.recommendedValue>=0&&book.recommendedValue<=100?`${s.reading_recommendation_value} ${book.recommendedValue}%`:s.book_detail_unknown}</div>
                                             </div>
@@ -316,7 +319,7 @@ const SearchPage: React.FC = () => {
                                     {textResults.failures > 0 && <p role="status" className="py-3 text-sm">{s.search_local_text_failed}</p>}
                                     {textResults.hits.map(({ book, excerpt }) => (
                                         <button type="button" key={book.id} className="block w-full py-4 text-left border-b border-(--app-c-tw-border-gray-100)" {...bindTap('book.detail.open', { params: { bookId: book.id } })}>
-                                            <h3 className="font-bold">{book.title}</h3>
+                                            <h3 className="font-bold">{display(book.title)}</h3>
                                             <p className="mt-2 text-sm text-(--app-c-tw-text-gray-500)"><HighlightText text={excerpt} highlight={searchText.trim()} /></p>
                                         </button>
                                     ))}

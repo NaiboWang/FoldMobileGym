@@ -79,8 +79,8 @@ export function TaobaoCartSkuSheet({ productId, manage, returnFocus }: {
         }
       }}>
       <span className="tb-sku-handle" aria-hidden="true" />
-      <header>{source ? <><TaobaoProductImage className="tb-sku-picture" priority="high" src={`${cdn('taobao/images')}/${source.product.image}`} alt={source.product.title} />
-        <div><div className="tb-sku-price"><i>¥</i><strong>{price}</strong></div><p>{summary}</p><small>{s.detail_stock_unavailable}</small></div></>
+      <header>{source ? <><TaobaoProductImage className="tb-sku-picture" priority="high" src={`${cdn('taobao/images')}/${source.product.image}`} alt={s.catalog(source.product.title)} />
+        <div><div className="tb-sku-price"><i>¥</i><strong>{price}</strong></div><p>{s.catalog(summary)}</p><small>{s.detail_stock_unavailable}</small></div></>
         : <div className="tb-cart-sku-missing-title">{s.cart_edit_sku}</div>}
         <button className="tb-sku-close" aria-label={s.detail_close_sku} {...closeButton}>×</button>
       </header>
@@ -90,7 +90,7 @@ export function TaobaoCartSkuSheet({ productId, manage, returnFocus }: {
           disabled={!current} className={variantId === variant.id ? 'selected' : ''} aria-pressed={variantId === variant.id}
           {...(manage ? bindTap({ kind: 'action', id: 'taobao.cart.manage.sku.select' }, { params: { productId, variantId: variant.id }, onTrigger: () => choose(variant.id) })
             : bindTap({ kind: 'action', id: 'taobao.cart.sku.select' }, { params: { productId, variantId: variant.id }, onTrigger: () => choose(variant.id) }))}>
-          <b>{variant.size}</b><span>{variant.resolution} · {variant.weight}</span></button>) : <button disabled className="selected" aria-pressed="true">{summary}</button>}</div>
+          <b>{s.catalog(variant.size)}</b><span>{variant.resolution} · {variant.weight}</span></button>) : <button disabled className="selected" aria-pressed="true">{s.catalog(summary)}</button>}</div>
           {!variants.length && <p>{s.cart_sku_current_only}</p>}</section>
           <section className="tb-sku-quantity"><h3>{s.detail_quantity}</h3><div>
             <button disabled={!current || !Number.isSafeInteger(quantity) || quantity <= 1}

@@ -18,6 +18,8 @@ import {detailShelfEntry,detailPrivacyCommand} from '../utils/bookDetailPrivacy'
 import {resolveDetailBook,recordedBookMinutes,detailReviewWidths} from '../utils/bookDetailModel';
 import {useBookDetailInteractionOwner} from '../hooks/useBookDetailInteractionOwner';
 import { useLocale } from '../../../os/locale';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useWechatReadingStrings } from '../hooks/useWechatReadingStrings';
 import {
     formatWechatReadingCount,
@@ -36,7 +38,8 @@ export const BookDetailPage: React.FC = () => {
     const records = useWechatReadingStore(st => st.readingRecords);
     const { bindBack: rawBindBack, bindTap, back, go } = useWechatReadingGestures();
     const locale = useLocale();
-    const s = useWechatReadingStrings();
+    const display = useSampleText(samplesEn);
+  const s = useWechatReadingStrings();
 
     const searchParams = new URLSearchParams(location.search);
     const showShelfModal = searchParams.get('modal') === 'shelf';
@@ -80,18 +83,18 @@ export const BookDetailPage: React.FC = () => {
                     <div className="flex gap-5 mb-8">
                         <div className={`w-28 aspect-[2/3] shrink-0 rounded shadow-md relative overflow-hidden ${book.coverColor || 'bg-(--app-c-tw-bg-gray-200)'}`}>
                             {book.cover ? (
-                                <img src={book.cover} alt={book.title} className="w-full h-full object-cover" />
+                                <img src={book.cover} alt={display(book.title)} className="w-full h-full object-cover" />
                             ) : (
                                 <div className="absolute inset-0 p-3 flex flex-col items-center justify-center text-center">
-                                    <span className="text-sm font-bold opacity-90 text-(--app-c-tw-text-slate-900)">{book.title}</span>
-                                    <span className="text-(--app-tab-bar-label-size) text-(--app-c-tw-text-slate-500) mt-1">{book.author}</span>
+                                    <span className="text-sm font-bold opacity-90 text-(--app-c-tw-text-slate-900)">{display(book.title)}</span>
+                                    <span className="text-(--app-tab-bar-label-size) text-(--app-c-tw-text-slate-500) mt-1">{display(book.author)}</span>
                                 </div>
                             )}
                         </div>
 
                         <div className="flex-1 min-w-0 flex flex-col pt-1">
-                            <h1 className="text-2xl font-bold text-(--app-c-tw-text-gray-900) font-serif mb-1">{book.title}</h1>
-                            <div className="text-(--app-c-tw-text-blue-500) text-sm mb-3 font-medium">{book.author} &gt;</div>
+                            <h1 className="text-2xl font-bold text-(--app-c-tw-text-gray-900) font-serif mb-1">{display(book.title)}</h1>
+                            <div className="text-(--app-c-tw-text-blue-500) text-sm mb-3 font-medium">{display(book.author)} &gt;</div>
 
                             <p className="text-xs text-(--app-c-tw-text-gray-500) leading-relaxed line-clamp-3">
                                 {introText || s.book_detail_unknown}

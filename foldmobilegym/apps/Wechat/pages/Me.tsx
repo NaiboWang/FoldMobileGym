@@ -1,4 +1,6 @@
 
+import { useLocale } from '@/os/locale';
+import { profileText } from '../res/profileText';
 import React from 'react';
 import { useWechatStrings } from '../hooks/useWechatStrings';
 import { IcNavForward, IcQrCode, IcAdd, IcRotateCw, IcMessageCode, IcBox, IcImage, IcSmile, IcSettings } from '../res/icons';
@@ -10,6 +12,7 @@ const Me: React.FC = () => {
   const t = useWechatStrings();
   const { bindTap } = useWechatGestures();
   const user = useWechatStore(s => s.user);
+  const profile = profileText(user, useLocale());
 
   const MenuItem: React.FC<{ 
     icon: React.ReactNode; 
@@ -45,7 +48,7 @@ const Me: React.FC = () => {
         
         {/* User Info Content */}
         <div className="flex-1 ml-5 flex flex-col justify-start">
-            <h2 className="text-(--app-me-username-size) font-semibold text-app-text leading-tight mb-1">{user.name}</h2>
+            <h2 className="text-(--app-me-username-size) font-semibold text-app-text leading-tight mb-1">{profile.name}</h2>
             
             {/* WxID and Chevron Alignment Row - Chevron is aligned with WxID text */}
             <div className="flex items-center justify-between w-full mb-6">

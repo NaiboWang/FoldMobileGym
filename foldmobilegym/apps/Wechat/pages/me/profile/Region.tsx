@@ -1,11 +1,17 @@
 
+import { useLocale } from '@/os/locale';
+import { regionText } from '../../../res/profileText';
 import React, { useState } from 'react';
 import { dimens } from '../../../res/dimens';
 import { IcLocation, IcNavForward, IcCheck } from '../../../res/icons';
 import { useWechatStore } from '../../../state';
 import { useShallow } from 'zustand/react/shallow';
 import { useWechatGestures } from '../../../hooks/useWechatGestures';
+import { useWechatStrings } from '../../../hooks/useWechatStrings';
+
 export const RegionPage = () => {
+    const t = useWechatStrings();
+    const locale = useLocale();
     const { user, updateUser } = useWechatStore(useShallow(s => ({
         user: s.user,
         updateUser: s.updateUser,
@@ -69,7 +75,7 @@ export const RegionPage = () => {
     return (
         <div className="min-h-full bg-app-bg">
             {/* Current Position (System GPS Location) */}
-            <div className="px-4 py-2 text-(--app-c-tw-text-gray-500) text-xs mt-2">当前位置</div>
+            <div className="px-4 py-2 text-(--app-c-tw-text-gray-500) text-xs mt-2">{t.profile_region_current_location}</div>
             <div 
                 className="bg-app-surface px-4 py-3 flex items-center mb-2 active:bg-(--app-c-tw-bg-gray-50) cursor-pointer"
                 {...bindTap<HTMLDivElement>(
@@ -78,11 +84,11 @@ export const RegionPage = () => {
                 )}
             >
                 <IcLocation size={dimens.icSizeAction} className="text-app-primary mr-2" />
-                <span className="text-app-text text-(--app-chat-bubble-text-size) font-medium">{deviceLocation}</span>
+                <span className="text-app-text text-(--app-chat-bubble-text-size) font-medium">{regionText(deviceLocation, locale)}</span>
             </div>
             
             {/* All Regions List */}
-            <div className="px-4 py-2 text-(--app-c-tw-text-gray-500) text-xs">全部地区</div>
+            <div className="px-4 py-2 text-(--app-c-tw-text-gray-500) text-xs">{t.profile_region_all_regions}</div>
             <div className="bg-app-surface">
                 <div 
                     className="flex justify-between items-center px-4 py-3 border-b border-(--app-c-tw-border-gray-100) active:bg-(--app-c-tw-bg-gray-50) cursor-pointer" 
@@ -91,9 +97,9 @@ export const RegionPage = () => {
                         { onTrigger: () => handleSelect('中国大陆') },
                     )}
                 >
-                    <span className="text-(--app-chat-bubble-text-size)">中国大陆</span>
+                    <span className="text-(--app-chat-bubble-text-size)">{t.profile_region_mainland_china}</span>
                     <div className="flex items-center text-(--app-c-tw-text-gray-400) text-sm">
-                        {selected.includes('中国大陆') && <span className="mr-2 text-app-primary">已选</span>}
+                        {selected.includes('中国大陆') && <span className="mr-2 text-app-primary">{t.profile_region_selected}</span>}
                         <IcNavForward size={dimens.icSizeChevronSm} />
                     </div>
                 </div>
@@ -103,7 +109,7 @@ export const RegionPage = () => {
                         {...regionActionPropsOf(item.actionId, item.label)}
                         className="flex justify-between items-center px-4 py-3 border-b border-(--app-c-tw-border-gray-100) active:bg-(--app-c-tw-bg-gray-50) cursor-pointer"
                     >
-                        <span className="text-(--app-chat-bubble-text-size)">{item.label}</span>
+                        <span className="text-(--app-chat-bubble-text-size)">{regionText(item.label, locale)}</span>
                         {selected === item.label && <IcCheck size={dimens.icSizeChevronSm} className="text-app-primary" />}
                     </div>
                 ))}

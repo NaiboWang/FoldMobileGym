@@ -25,6 +25,16 @@ beforeEach(()=>{
   vi.stubGlobal('window',{__OS__:{getState:()=>f.os,finishActivity:f.finish}});api=undefined;
 });
 afterEach(()=>vi.unstubAllGlobals());
+describe('X home navigation', () => {
+  it('opens the first recommended post and switches tabs from a bare home route', () => {
+    f.location = { pathname: '/', search: '', key: 'home' };
+    mount();
+    api!.go('post.open', { id: 'p5' });
+    expect(f.navigate.mock.calls[0][0]).toBe('/status/p5');
+    api!.go('home.feed.tab.toFollowing');
+    expect(f.navigate.mock.calls[1][0]).toBe('/?tab=following');
+  });
+});
 describe('actual X navigation hook foreign-root Back wiring (mocked platform, not browser acceptance)',()=>{
  it('finishes the real caller Activity rather than issuing a no-op history pop',()=>{mount();api!.back();expect(f.finish).toHaveBeenCalledTimes(1);expect(f.navigate).not.toHaveBeenCalled();});
  it('preserves a normal existing history pop',()=>{f.navigator.index=1;mount();api!.back();expect(f.finish).not.toHaveBeenCalled();expect(f.navigate).toHaveBeenCalledExactlyOnceWith(-1);});

@@ -14,6 +14,8 @@ import type { LauncherWallpaper } from '../../os/launcher/types';
 import { dimensToCssVars, themeToCssVars } from '../../os/utils/themeToCssVars';
 import { applySkinToThemeColors } from '../../os/SkinService';
 import { useDarkMode } from '../../os/hooks/useDarkMode';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from './res/samples.en';
 import { useAppStrings } from '../../os/useAppStrings';
 import { manifest } from './manifest';
 import { colors, colorsDark } from './res/colors';
@@ -96,6 +98,7 @@ function ThemeStoreBottomNav({ active }: { active: 'home' | 'ranking' }) {
 
 function ThemeStoreHomePage() {
   const s = useAppStrings(strings, stringsEn);
+  const display = useSampleText(samplesEn);
   const { themeService, version } = useTheme();
   const { bindTap } = useThemeStoreGestures();
   const [tab, setTab] = useState<StoreTab>('themes');
@@ -151,11 +154,11 @@ function ThemeStoreHomePage() {
         {...openItem(themeMeta)}
       >
         <span className="theme-store-catalog-preview">
-          {previewUrl ? <img src={previewUrl} alt={themeMeta.title} /> : null}
+          {previewUrl ? <img src={previewUrl} alt={display(themeMeta.title)} /> : null}
           {active ? <span className="theme-store-enabled-badge">{s.enabled}</span> : null}
         </span>
-        <span className="theme-store-catalog-title">{themeMeta.title}</span>
-        <span className="theme-store-catalog-author">{themeMeta.author || s.unknown_author}</span>
+        <span className="theme-store-catalog-title">{display(themeMeta.title)}</span>
+        <span className="theme-store-catalog-author">{display(themeMeta.author ?? '') || s.unknown_author}</span>
       </button>
     );
   };
@@ -215,11 +218,11 @@ function ThemeStoreHomePage() {
                 const previewUrl = themeService.getThemePreviewUrls(themeMeta.id)[0] || '';
                 return (
                   <button key={themeMeta.id} className="theme-store-hero-card" {...openItem(themeMeta)}>
-                    {previewUrl ? <img src={previewUrl} alt={themeMeta.title} /> : null}
+                    {previewUrl ? <img src={previewUrl} alt={display(themeMeta.title)} /> : null}
                     <span className="theme-store-hero-shade" />
                     <span className="theme-store-hero-copy">
-                      <strong>{themeMeta.title}</strong>
-                      <small>{themeMeta.author || s.official}</small>
+                      <strong>{display(themeMeta.title)}</strong>
+                      <small>{display(themeMeta.author ?? '') || s.official}</small>
                     </span>
                   </button>
                 );
@@ -255,6 +258,7 @@ function ThemeStoreHomePage() {
 
 function ThemeStoreRankingPage() {
   const s = useAppStrings(strings, stringsEn);
+  const display = useSampleText(samplesEn);
   const { themeService, version } = useTheme();
   const { bindTap } = useThemeStoreGestures();
   const [items, setItems] = useState<ThemeMeta[]>([]);
@@ -324,12 +328,12 @@ function ThemeStoreRankingPage() {
                     {...bindTap('item.open', { params: { kind: 'theme', id: themeMeta.id } })}
                   >
                     <span className="theme-store-ranking-preview">
-                      {previewUrl ? <img src={previewUrl} alt={themeMeta.title} /> : null}
+                      {previewUrl ? <img src={previewUrl} alt={display(themeMeta.title)} /> : null}
                       <b>{index + 1}</b>
                       <em>{s.free}</em>
                     </span>
-                    <strong>{themeMeta.title}</strong>
-                    <small>{themeMeta.author || s.unknown_author}</small>
+                    <strong>{display(themeMeta.title)}</strong>
+                    <small>{display(themeMeta.author ?? '') || s.unknown_author}</small>
                   </button>
                 );
               })}
@@ -344,6 +348,7 @@ function ThemeStoreRankingPage() {
 
 function StoreItemDetailPage() {
   const s = useAppStrings(strings, stringsEn);
+  const display = useSampleText(samplesEn);
   const { themeService, version } = useTheme();
   const { bindBack, bindTap } = useThemeStoreGestures();
   const location = useLocation();
@@ -454,8 +459,8 @@ function StoreItemDetailPage() {
             <IcNavBack className="w-5 h-5 text-black" />
           </button>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-semibold text-black truncate">{themeMeta?.title || s.theme_detail}</div>
-            <div className="text-xs text-app-text-muted truncate">{themeMeta?.author || ''}</div>
+            <div className="text-sm font-semibold text-black truncate">{display(themeMeta?.title ?? '') || s.theme_detail}</div>
+            <div className="text-xs text-app-text-muted truncate">{display(themeMeta?.author ?? '')}</div>
           </div>
           {active ? pill(s.enabled, 'green') : null}
         </div>
@@ -475,7 +480,7 @@ function StoreItemDetailPage() {
               <div className="grid grid-cols-2 gap-2 p-2">
                 {previewPaths.slice(0, 4).map((previewPath) => (
                   <div key={previewPath} className="h-(--app-detail-preview-image-h) rounded-xl overflow-hidden bg-black/5">
-                    <img src={previewPath} alt={themeMeta.title} className="h-full w-full object-cover" />
+                    <img src={previewPath} alt={display(themeMeta.title)} className="h-full w-full object-cover" />
                   </div>
                 ))}
               </div>

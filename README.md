@@ -193,6 +193,17 @@ To exit split screen, drag the divider to the edge of the screen and release. Th
 
 **Floating windows**: Drag the top handle to move a window, or drag its bottom-right corner to resize it. Click “−” at the top to minimize, “□” to return to full screen, or “×” to close the floating window. After minimizing, click the app name on the screen to reopen the floating window.
 
+### 8. Switch Between Simplified Chinese and English
+
+Open the Settings app on the simulated phone and follow the menu labels in the current language. Scroll down to find **更多设置** or **More settings**.
+
+| Switch to | Menu path |
+| --- | --- |
+| English | 设置 → 更多设置 → 语言与输入法 → 语言 → **English** |
+| Simplified Chinese | Settings → More settings → Languages & input → Language → **Simplified Chinese** |
+
+The change takes effect immediately. A check mark shows the selected language, and the simulator remembers your choice when you refresh the page.
+
 ## Screenshot-Based Agent
 
 The project includes a GUI agent that operates from screenshots. It reads the simulator's current screen, uses a vision model to choose the next action, and executes clicks, typing, swipes, and back navigation in a separate browser window. Depending on the task configuration, it can also fold, unfold, and use split screen. Each action is recorded and independently checked by the simulator, allowing you to observe how the agent performs calculations, fills in content, switches apps, or handles foldable layouts.

@@ -1,3 +1,5 @@
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useAlipayStrings } from '../hooks/useAlipayStrings';
 import React from 'react';
 import { useAlipayStore } from '../state';
@@ -16,7 +18,9 @@ export const HomePage: React.FC = () => {
   const notifications = useAlipayStore(s => s.notifications);
   const { bindTap, bindBack, go } = useAlipayGestures();
   const s = useAlipayStrings();
-  const isEnglish = useLocale() === 'en';
+  const locale = useLocale();
+  const display = useSampleText(samplesEn, locale);
+  const isEnglish = locale === 'en';
   const [serviceSearch] = useSearchParams();
   const searchOpen = serviceSearch.get('servicePanel') === 'search';
   const recordSearch = useAlipayStore(state => state.recordServiceSearch);
@@ -120,9 +124,9 @@ export const HomePage: React.FC = () => {
                     <IconRenderer name={notif.icon} size={18} className="text-app-primary mt-0.5" />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-gray-900 truncate">{notif.title}</span>
+                        <span className="text-sm font-medium text-gray-900 truncate">{display(notif.title)}</span>
                       </div>
-                      <div className="text-xs text-gray-500 truncate">{notif.content}</div>
+                      <div className="text-xs text-gray-500 truncate">{display(notif.content)}</div>
                     </div>
                   </div>
                   <IcNavForward size={16} className="text-gray-300 mt-1" />

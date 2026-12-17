@@ -28,6 +28,8 @@ export function useAppNavigate() {
       options?: { mode?: 'push' | 'replace'; popTo?: string; popToInclusive?: boolean; consumeSheet?: boolean },
     ) => {
       const searchParams = new URLSearchParams(location.search);
+      // A launcher entry at "/" displays For You even without an explicit tab.
+      if (location.pathname === '/' && !searchParams.has('tab')) searchParams.set('tab', 'foryou');
       const t = NAVIGATION_DECLARATION.transitions.find(
         transition => transition.id === id,
       ) as TransitionDeclaration | undefined;

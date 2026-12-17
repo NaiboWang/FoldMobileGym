@@ -1,5 +1,6 @@
 import { useAlipayStrings } from '../hooks/useAlipayStrings';
 import React from 'react';
+import { useLocale } from '../locale';
 import { IcNavBack, IcCheck } from '../res/icons';
 import { useAlipayStore } from '../state';
 import { useAlipayGestures } from '../hooks/useAlipayGestures';
@@ -13,11 +14,12 @@ const LANG_OPTIONS: { id: Lang; label: string }[] = [
 ];
 
 export const LanguageSettingsPage: React.FC = () => {
-  const language = useAlipayStore(s => s.language);
+  const locale = useLocale();
+  const language = useAlipayStore(s => s.language) ?? (locale === 'en' ? 'en' : 'zh-CN');
   const setLanguage = useAlipayStore(s => s.setLanguage);
   const { bindTap, bindBack, back } = useAlipayGestures();
   const s = useAlipayStrings();
-  const [draft, setDraft] = React.useState<Lang>((language as Lang) || 'zh-CN');
+  const [draft, setDraft] = React.useState<Lang>(language as Lang);
 
   return (
     <div className="bg-app-surface h-full w-full flex flex-col pt-10">

@@ -11,6 +11,8 @@
  *   2. 订阅 store runtime slice (useShallow 保证引用稳定)
  *   3. useMemo 合并 (依赖只在 base / runtime slice 任一变更时重算)
  */
+import { useLocale } from '../../../os/locale';
+import { orderXForYou } from '../utils/postOrdering';
 import { useMemo, useSyncExternalStore } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -147,13 +149,14 @@ export function useXHydratedFollowingPosts(): any[] {
  * 避免重复 mergeLocalPosts / buildPostIndex。
  */
 export function useXHomeTimelines(): { forYou: any[]; following: any[] } {
+  const locale = useLocale();
   const localPosts = useXLocalPosts();
   const allUsers = useXAllUsers();
-  const postIndex = useXPostIndex();
+  const { posts: postIndex, parents } = useXEntityIndex();
+  const withReplies = useMemo(() => new Set(parents.values()), [parents]);
   const followedUserIds = useXStore((s) => s.user.followedUserIds);
   return useMemo(() => {
-    const forYou = localPosts
-      .slice(0, HYDRATED_FOR_YOU_LIMIT)
+    const forYou = orderXForYou(localPosts.slice(0, HYDRATED_FOR_YOU_LIMIT), locale, currentUser.id, withReplies)
       .map((p) => hydratePost(p, allUsers, postIndex));
     const followSet = new Set(followedUserIds);
     followSet.add(currentUser.id);
@@ -162,7 +165,7 @@ export function useXHomeTimelines(): { forYou: any[]; following: any[] } {
       .slice(0, HYDRATED_FOLLOWING_LIMIT)
       .map((p) => hydratePost(p, allUsers, postIndex));
     return { forYou, following };
-  }, [localPosts, allUsers, postIndex, followedUserIds]);
+  }, [localPosts, allUsers, postIndex, followedUserIds, locale, withReplies]);
 }
 
 // ---- Single-post resolvers ----

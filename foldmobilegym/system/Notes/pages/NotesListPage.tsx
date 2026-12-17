@@ -22,6 +22,8 @@ import { colors } from '../res/colors';
 import { dimens } from '../res/dimens';
 import { strings } from '../res/strings';
 import { stringsEn } from '../res/strings.en';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useAppStrings } from '../../../os/useAppStrings';
 import type { Note } from '../types';
 import { useNoteInteractionOwner } from '../hooks/useNoteInteractionOwner';
@@ -65,8 +67,9 @@ const NoteCard: React.FC<{
   onLongPress: () => void;
 }> = ({ note, selectionMode, selected, compactDate, onOpen, onToggleSelected, onLongPress }) => {
   const s = useAppStrings(strings, stringsEn);
-  const title = note.title.trim() || s.untitled;
-  const content = snippet(note.content);
+  const display = useSampleText(samplesEn);
+  const title = display(note.title.trim()) || s.untitled;
+  const content = display(snippet(note.content));
   const isCall = note.folderId === 'call';
 
   const longPressTimerRef = useRef<number | null>(null);

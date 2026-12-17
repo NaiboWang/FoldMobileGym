@@ -175,11 +175,11 @@ export async function loadReplies(): Promise<Record<string, XPost[]>> {
 }
 
 // ============ Preload ============
-// 只预加载 users + posts; replies.json 体量大, 仅在 PostDetailsPage / UserProfilePage
-// 进入时通过 store.ensureRepliesLoaded() 懒加载。
-//
-// 用 batchLoadNotify 包住并行加载, 让单次 notify 在两份数据都就绪后才触发, 避免组件
-// 先看到 "posts 已有但 users 为空" 的中间态闪 Unknown author。
-export async function preload(): Promise<void> {
-  await batchLoadNotify(() => Promise.all([loadUsers(), loadPosts()]));
+// 首页按实际回复排序，首次展示前一起加载，避免进入详情时列表突然重排。
+export async function preload({ includeReplies = false } = {}): Promise<void> {
+  await batchLoadNotify(() => Promise.all([
+    loadUsers(),
+    loadPosts(),
+    includeReplies ? loadReplies() : undefined,
+  ]));
 }

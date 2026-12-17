@@ -1,4 +1,7 @@
+import { useLocale } from '@/os/locale';
+import { profileText } from '../../../res/profileText';
 import React, { useState, useEffect, useRef } from 'react';
+import { useWechatStrings } from '../../../hooks/useWechatStrings';
 import { useWechatStore } from '../../../state';
 import { useShallow } from 'zustand/react/shallow';
 import { useWechatGestures } from '../../../hooks/useWechatGestures';
@@ -10,19 +13,22 @@ export const SignaturePage = () => {
         setRightAction: s.setRightAction,
     })));
     const { back } = useWechatGestures();
-    const [signature, setSignature] = useState(user.signature);
-    const signatureRef = useRef(signature);
+    const t = useWechatStrings();
+    const profile = profileText(user, useLocale());
+    const [draft, setDraft] = useState<string | null>(null);
+    const signature = draft ?? profile.signature;
+    const signatureRef = useRef(draft);
 
     useEffect(() => {
-        signatureRef.current = signature;
-    }, [signature]);
+        signatureRef.current = draft;
+    }, [draft]);
 
     useEffect(() => {
         setRightAction({
             id: 'profile.signature.submit',
             onTrigger: () => {
-            updateUser({ signature: signatureRef.current });
-            back();
+                if (signatureRef.current !== null) updateUser({ signature: signatureRef.current });
+                back();
             },
         });
         return () => setRightAction(null);
@@ -33,8 +39,8 @@ export const SignaturePage = () => {
             <input 
                 type="text" 
                 value={signature}
-                onChange={(e) => setSignature(e.target.value)}
-                placeholder="填写个性签名"
+                onChange={(e) => setDraft(e.target.value)}
+                placeholder={t.profile_signature_placeholder}
                 className="w-full bg-transparent border-b border-app-primary py-2 text-lg focus:outline-none" 
                 autoFocus
             />

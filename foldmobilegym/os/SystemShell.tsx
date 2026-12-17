@@ -370,7 +370,7 @@ const RecentsChrome = ({ handoff }: { handoff: RecentsHandoff }) => {
       }}
     >
       <div className="foldagent-recents-header pointer-events-auto">
-        <span>{tasksMRU.length} 个最近使用的应用</span><span aria-hidden="true">⌕</span>
+        <span>{tasksMRU.length === 1 ? t('1 个最近使用的应用') : t('{{count}} 个最近使用的应用').replace('{{count}}', String(tasksMRU.length))}</span><span aria-hidden="true">⌕</span>
       </div>
       <div
         ref={scrollRef}
@@ -436,9 +436,9 @@ const RecentsChrome = ({ handoff }: { handoff: RecentsHandoff }) => {
         </button>
       )}
       {isFoldInner && state.tasks.length > 0 && (
-        <div className="foldagent-recents-suggestions pointer-events-auto" aria-label="建议应用">
+        <div className="foldagent-recents-suggestions pointer-events-auto" aria-label={t('建议应用')}>
           {edgePanelApps.map((manifest) => (
-            <button key={manifest.id} type="button" aria-label={`打开 ${getLocalizedAppName(manifest.id)}`} onClick={() => launchApp(manifest.id)}>
+            <button key={manifest.id} type="button" aria-label={`${t('打开')} ${getLocalizedAppName(manifest.id)}`} onClick={() => launchApp(manifest.id)}>
               <AppIcon manifest={manifest} size={42} />
             </button>
           ))}
@@ -1230,16 +1230,17 @@ const GestureBar = ({ onWindowGesture, onPreview, handoff, cover }: {
 // Samsung three-button navigation. The reference photo uses the optional
 // Back–Home–Recents order, positioned at the lower right of the main screen.
 const SamsungNavigationButtons = () => {
+  const t = useOsT();
   const { goHome, showRecents } = useOS();
   return (
-    <nav className="foldagent-samsung-nav-buttons" aria-label="系统导航">
-      <button type="button" aria-label="返回" onClick={() => window.__OS__?.handleBack()}>
+    <nav className="foldagent-samsung-nav-buttons" aria-label={t('系统导航')}>
+      <button type="button" aria-label={t('返回')} onClick={() => window.__OS__?.handleBack()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5 8 12l7.5 7.5" /></svg>
       </button>
-      <button type="button" aria-label="主页" onClick={goHome}>
+      <button type="button" aria-label={t('主页')} onClick={goHome}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.25" /></svg>
       </button>
-      <button type="button" aria-label="最近任务" onClick={showRecents}>
+      <button type="button" aria-label={t('最近任务')} onClick={showRecents}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M12 5v14M18 5v14" /></svg>
       </button>
     </nav>
@@ -1661,12 +1662,12 @@ export const SystemShell: React.FC = () => {
         fallback={
           <div className="w-full h-full flex items-center justify-center bg-black text-white">
             <div className="text-center">
-              <div className="text-lg mb-2">系统出现问题</div>
+              <div className="text-lg mb-2">{t('系统出现问题')}</div>
               <button
                 onClick={() => window.location.reload()}
                 className="px-4 py-2 bg-white/20 rounded-lg"
               >
-                刷新
+                {t('刷新')}
               </button>
             </div>
           </div>
@@ -1813,8 +1814,8 @@ export const SystemShell: React.FC = () => {
 
         {/* Galaxy Z Fold6 / One UI taskbar and multi-window controls (inner display only). */}
         {showInAppTaskbar && isUnfolded && !state.isLauncherVisible && !state.isRecentsVisible ? (
-          <div className="foldagent-taskbar" role="toolbar" aria-label="应用任务栏">
-            <button type="button" className="foldagent-taskbar-drawer" aria-label="应用列表" title="应用列表" onClick={() => window.__OS__?.goHome()}>
+          <div className="foldagent-taskbar" role="toolbar" aria-label={t('应用任务栏')}>
+            <button type="button" className="foldagent-taskbar-drawer" aria-label={t('应用列表')} title={t('应用列表')} onClick={() => window.__OS__?.goHome()}>
               <span aria-hidden="true" />
             </button>
             <div className="foldagent-taskbar-apps">
@@ -1827,7 +1828,7 @@ export const SystemShell: React.FC = () => {
                       data-taskbar-kind={kind}
                       {...splitDragProps(manifest.id)}
                     >
-                      <button type="button" className="foldagent-taskbar-open" aria-label={`打开 ${getLocalizedAppName(manifest.id)}`} onClick={() => launchApp(manifest.id)}>
+                      <button type="button" className="foldagent-taskbar-open" aria-label={`${t('打开')} ${getLocalizedAppName(manifest.id)}`} onClick={() => launchApp(manifest.id)}>
                         <AppIcon manifest={manifest} size={29} />
                       </button>
                     </div>
@@ -1839,7 +1840,7 @@ export const SystemShell: React.FC = () => {
         ) : null}
 
         {splitDropAppId && isUnfolded ? (
-          <div className="foldagent-split-drop-overlay" aria-label="选择分屏位置">
+          <div className="foldagent-split-drop-overlay" aria-label={t('选择分屏位置')}>
             {(['primary', 'secondary'] as const).map(side => (
               <div
                 key={side}
@@ -1853,7 +1854,7 @@ export const SystemShell: React.FC = () => {
                   dropSplitApp(splitDropAppId, side);
                 }}
               >
-                <span className="pointer-events-none">{splitTasks ? '添加为第三窗口' : side === 'primary' ? '放到左侧' : '放到右侧'}</span>
+                <span className="pointer-events-none">{splitTasks ? t('添加为第三窗口') : side === 'primary' ? t('放到左侧') : t('放到右侧')}</span>
               </div>
             ))}
           </div>
@@ -1865,7 +1866,7 @@ export const SystemShell: React.FC = () => {
             style={isStackedSplit ? { left: 0, top: `calc(${splitRatio * 100}% - ${splitRatio} * var(--os-split-keyboard-height, 0px) - 7px)`, bottom: 'auto', width: '100%', height: 14 }
               : { left: `calc(${splitRatio * 100}% - 7px)`, bottom: 'var(--os-split-keyboard-height, 0px)' }}
             aria-orientation={isStackedSplit ? 'horizontal' : 'vertical'}
-            role="separator" aria-label="调整分屏大小" aria-valuemin={33} aria-valuemax={67} aria-valuenow={Math.round(splitRatio * 100)}
+            role="separator" aria-label={t('调整分屏大小')} aria-valuemin={33} aria-valuemax={67} aria-valuenow={Math.round(splitRatio * 100)}
             onPointerDown={(event) => {
               const root = document.getElementById('root');
               if (!root) return;
@@ -1907,7 +1908,7 @@ export const SystemShell: React.FC = () => {
           <div
             className="foldagent-split-divider-horizontal"
             style={{ left: `${splitRatio * 100}%`, top: `calc(${secondarySplitRatio * 100}% - ${secondarySplitRatio} * var(--os-split-keyboard-height, 0px) - 7px)` }}
-            role="separator" aria-label="调整右侧上下窗口大小" aria-valuemin={35} aria-valuemax={65} aria-valuenow={Math.round(secondarySplitRatio * 100)}
+            role="separator" aria-label={t('调整右侧上下窗口大小')} aria-valuemin={35} aria-valuemax={65} aria-valuenow={Math.round(secondarySplitRatio * 100)}
             onPointerDown={(event) => {
               const root = document.getElementById('root');
               if (!root) return;
@@ -1931,13 +1932,13 @@ export const SystemShell: React.FC = () => {
             <button
               type="button"
               className={`foldagent-edge-handle ${edgePanelOpen ? 'is-open' : ''}`}
-              aria-label={edgePanelOpen ? '收起 Edge Panel' : '打开 Edge Panel'}
+              aria-label={edgePanelOpen ? t('收起 Edge Panel') : t('打开 Edge Panel')}
               aria-expanded={edgePanelOpen}
               onClick={() => setEdgePanelOpen(open => !open)}
             />
             {edgePanelOpen ? (
-              <aside className="foldagent-edge-panel" aria-label="Edge Panel 常用应用">
-                <div className="foldagent-edge-panel-title">应用</div>
+              <aside className="foldagent-edge-panel" aria-label={t('Edge Panel 常用应用')}>
+                <div className="foldagent-edge-panel-title">{t('应用')}</div>
                 <div className="foldagent-edge-panel-grid">
                   {edgePanelApps.map(manifest => {
                     return (
@@ -1947,7 +1948,7 @@ export const SystemShell: React.FC = () => {
                         className="foldagent-edge-app"
                         data-edge-app-id={manifest.id}
                         {...splitDragProps(manifest.id)}
-                        aria-label={`打开 ${getLocalizedAppName(manifest.id)}`}
+                        aria-label={`${t('打开')} ${getLocalizedAppName(manifest.id)}`}
                         onClick={() => {
                           launchApp(manifest.id);
                           setEdgePanelOpen(false);
@@ -1959,7 +1960,7 @@ export const SystemShell: React.FC = () => {
                     );
                   })}
                 </div>
-                <div className="foldagent-edge-panel-hint">拖动应用到屏幕左侧或右侧即可分屏，最多平铺三个窗口</div>
+                <div className="foldagent-edge-panel-hint">{t('拖动应用到屏幕左侧或右侧即可分屏，最多平铺三个窗口')}</div>
               </aside>
             ) : null}
           </>

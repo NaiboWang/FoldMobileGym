@@ -1,3 +1,5 @@
+import { useLocale } from '@/os/locale';
+import { profileText } from '../../res/profileText';
 import React, { useState, useEffect } from 'react';
 import { dimens } from '../../res/dimens';
 import { useWechatStrings } from '../../hooks/useWechatStrings';
@@ -10,6 +12,7 @@ import { WechatSmartImage } from '../../components/WechatSmartImage';
 
 export const NearbyPeople: React.FC = () => {
   const t = useWechatStrings();
+  const locale = useLocale();
   const navigationType = useNavigationType();
   const shouldShowLoading = navigationType === 'PUSH';
   const [loading, setLoading] = useState(shouldShowLoading);
@@ -36,7 +39,8 @@ export const NearbyPeople: React.FC = () => {
       {!loading && (
         <div className="pb-8">
           {nearbyUsers.map((user) => {
-            const isMale = user.gender === t.common_male;
+            const profile = profileText(user, locale);
+            const isMale = user.gender === '男';
             return (
               <div
                 key={user.wxid}
@@ -45,30 +49,30 @@ export const NearbyPeople: React.FC = () => {
               >
                 {/* 头像 */}
                 <div className="w-(--app-chat-list-item-avatar-size) h-(--app-chat-list-item-avatar-size) rounded-[6px] overflow-hidden flex-shrink-0 mr-3">
-                  <WechatSmartImage src={user.avatar} className="w-full h-full object-cover" alt={user.name} />
+                  <WechatSmartImage src={user.avatar} className="w-full h-full object-cover" alt={profile.name} />
                 </div>
 
                 {/* 中间信息 */}
                 <div className="flex-1 min-w-0 mt-0.5">
                   <div className="flex items-center mb-1">
                     <span className="text-(--app-chat-bubble-text-size) font-medium text-app-text truncate max-w-(--app-card-width-180) mr-1">
-                      {user.name}
+                      {profile.name}
                     </span>
                     {/* 性别图标 */}
                     <div className={`${isMale ? 'text-(--app-c-common-link-blue)' : 'text-(--app-c-common-link-pink)'}`}>
                       <IcUser size={dimens.icSizeTiny} fill="currentColor" strokeWidth={0} />
                     </div>
                   </div>
-                  <div className="text-(--app-chat-system-msg-text-size) text-(--app-c-common-text-hint)">{user.distance}</div>
+                  <div className="text-(--app-chat-system-msg-text-size) text-(--app-c-common-text-hint)">{profile.distance}</div>
                 </div>
 
                 {/* 右侧签名 */}
-                {user.signature && (
+                {profile.signature && (
                   <div className="ml-2 max-w-(--app-discover-nearby-people-width-120) bg-(--app-c-search-bar-bg) px-2 py-1.5 rounded-[4px] relative mt-1">
                     {/* 小三角 */}
                     <div className="absolute left-[-5px] top-[10px] w-0 h-0 border-t-[5px] border-t-transparent border-r-[6px] border-r-(--app-c-discover-nearby-people-border-right-f0f0) border-b-[5px] border-b-transparent"></div>
                     <div className="text-(--app-chat-time-label-text-size) text-app-text-muted leading-tight line-clamp-2">
-                      {user.signature}
+                      {profile.signature}
                     </div>
                   </div>
                 )}
@@ -104,7 +108,7 @@ export const NearbyPeople: React.FC = () => {
                  />
                </g>
              </svg>
-             <div className="text-white text-(--app-search-filter-text-size) text-center">正在查找<br/>{t.discover_nearby}</div>
+             <div className="text-white text-(--app-search-filter-text-size) text-center">{t.nearby_searching}<br/>{t.discover_nearby}</div>
            </div>
         </div>,
         document.body

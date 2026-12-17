@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useAppNavigationHandler } from "../../os/hooks/useAppNavigationHandler";
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from './res/samples.en';
 import { useAppStrings } from "../../os/useAppStrings";
 import { hasMailInput, useMailStore } from "./state";
 import { IcLauncher, IcAttachment, IcRemoveAttachment, IcMailSearch, IcMailBack, IcMailStar, IcMailMenu, IcMailDrafts, IcMailAll } from "./res/icons";
@@ -36,6 +38,7 @@ import { stringsEn } from "./res/strings.en";
 
 
 const MailInbox: React.FC = () => {
+  const display = useSampleText(samplesEn);
   const s = useAppStrings(strings, stringsEn);
   const { go, back, closeMessageMenu } = useMailNavigate(), location = useLocation(), surfaceOwner = useMailSurfaceOwner();
   const route = mailSearchRoute(location.pathname), inSearch = route.kind !== 'inbox';
@@ -279,9 +282,9 @@ const MailInbox: React.FC = () => {
               className={item.id === selectedId ? "mrow active" : "mrow"}
               data-mail-unread={unreadIds?.includes(item.id) ? 'true' : undefined}
             >
-              <span className="mail-reference-avatar" aria-hidden="true">{item.from.trim().slice(0, 1)}</span>
-              <span className="mail-reference-row-copy"><b>{item.from}</b>
-                <span>{item.subject}</span><small>{item.body.split('\n')[0]}</small></span>
+              <span className="mail-reference-avatar" aria-hidden="true">{display(item.from).trim().slice(0, 1)}</span>
+              <span className="mail-reference-row-copy"><b>{display(item.from)}</b>
+                <span>{display(item.subject)}</span><small>{display(item.body.split('\n')[0])}</small></span>
               <span className="mail-reference-date">{item.date}
                 {unreadIds?.includes(item.id) && <span className="mail-unread-badge">{s.unread_message}</span>}
                 {starredIds?.includes(item.id) && <span className="mail-reference-starred" aria-label={s.starred_message}><IcMailStar size={18} aria-hidden="true" /></span>}
@@ -426,7 +429,7 @@ const MailInbox: React.FC = () => {
               </button>
             </div>
             <div className="mail-reader-title">
-              <h2 className="mail-reader-subject">{message.subject}</h2>
+              <h2 className="mail-reader-subject">{display(message.subject)}</h2>
               <button type="button" className="mail-reader-star" aria-pressed={starredIds?.includes(message.id) ?? false}
                 aria-label={starredIds?.includes(message.id) ? s.unstar_message : s.star_message}
                 {...(inSearch
@@ -440,7 +443,7 @@ const MailInbox: React.FC = () => {
               <span className="mail-reference-avatar" aria-hidden="true">{Array.from(message.from.trim())[0]}</span>
               <div className="mail-reader-sender-copy">
                 <div className="mail-reader-sender-heading">
-                  <strong aria-label={`${s.from}：${message.from}`}>{message.from}</strong>
+                  <strong aria-label={`${s.from}：${display(message.from)}`}>{display(message.from)}</strong>
                   <small>{message.date}</small>
                 </div>
                 <p className="sender-address" data-mail-sender-address>
@@ -448,7 +451,7 @@ const MailInbox: React.FC = () => {
                 </p>
               </div>
             </div>
-            <div className="body" data-os-clipboard="true">{message.body}</div>
+            <div className="body" data-os-clipboard="true">{display(message.body)}</div>
             <button type="button" className="verify" disabled={!replyAddress(message)}
               {...(inSearch ? bindTap('mail.search.reply.open', { params: { messageId: message.id }, onTrigger: () => openReply(message.id, true) })
                 : inFolder ? bindTap('mail.folder.reply.open', { params: { messageId: message.id, originFolder: folder! }, onTrigger: () => openReply(message.id, false) })
@@ -486,7 +489,7 @@ const MailInbox: React.FC = () => {
             }
           }}>
           <h2>{s.more_message_actions}</h2>
-          <p role="status">{!message ? s.message_unavailable : !messageArchived ? s.already_inbox : message.subject}</p>
+          <p role="status">{!message ? s.message_unavailable : !messageArchived ? s.already_inbox : display(message.subject)}</p>
           <button type="button" disabled={!message || !messageArchived} data-mail-restore
             {...(inSearch
               ? bindTap({ kind: 'action', id: 'mail.search.reader.menu.item.restore' }, { params: { id: message?.id ?? '' }, onTrigger: () => changeMessageArchive(false, true) })

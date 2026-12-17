@@ -1,4 +1,8 @@
 
+import { useLocale } from '@/os/locale';
+import { useSampleText } from '@/os/useSampleText';
+import { profileText } from '../../res/profileText';
+import { sampleMoment, samplesEn } from '../../res/samples.en';
 import React from 'react';
 import { dimens } from '../../res/dimens';
 import { IcCamera, IcTrash, IcMore, IcLocation } from '../../res/icons';
@@ -11,6 +15,8 @@ import { useWechatStrings } from '../../hooks/useWechatStrings';
 
 export const MomentsFeed: React.FC = () => {
     const t = useWechatStrings();
+    const locale = useLocale();
+    const display = useSampleText(samplesEn);
     const { user, moments, contacts } = useWechatStore(useShallow(s => ({
         user: s.user,
         moments: s.moments,
@@ -36,7 +42,13 @@ export const MomentsFeed: React.FC = () => {
         const now = TimeService.now();
         const diff = now - timestamp;
         const mins = Math.floor(diff / 60000);
-        if (mins < 1) return '刚刚';
+        if (mins < 1) return t.time_just_now;
+        if (locale === 'en') {
+            const relative = new Intl.RelativeTimeFormat('en');
+            if (mins < 60) return relative.format(-mins, 'minute');
+            if (mins < 1440) return relative.format(-Math.floor(mins / 60), 'hour');
+            return relative.format(-Math.floor(mins / 1440), 'day');
+        }
         if (mins < 60) return `${mins}分钟前`;
         const hours = Math.floor(mins / 60);
         if (hours < 24) return `${hours}小时前`;
@@ -51,7 +63,7 @@ export const MomentsFeed: React.FC = () => {
 
                 {/* 个人信息悬浮层 */}
                 <div className="absolute right-4 bottom-[-32px] flex items-center z-20">
-                    <span className="mr-4 mb-2 text-(--app-me-username-size) font-bold text-white drop-shadow-md">{user.name}</span>
+                    <span className="mr-4 mb-2 text-(--app-me-username-size) font-bold text-white drop-shadow-md">{profileText(user, locale).name}</span>
                     <div
                         className="w-(--app-card-width-78) h-(--app-card-height-78) bg-app-surface p-(--app-card-padding-3) rounded-[10px] shadow-sm cursor-pointer"
                         {...bindTap<HTMLDivElement>('userProfile.open', { params: { id: user.wxid } })}
@@ -77,11 +89,11 @@ export const MomentsFeed: React.FC = () => {
 
                             {/* 右侧内容 */}
                             <div className="flex-1 min-w-0">
-                                <div className="text-(--app-c-address-link-text) text-(--app-chat-bubble-text-size) font-bold mb-1">{moment.userName}</div>
+                                <div className="text-(--app-c-address-link-text) text-(--app-chat-bubble-text-size) font-bold mb-1">{profileText({ wxid: moment.wxid, name: moment.userName }, locale).name}</div>
 
                                 {moment.content && (
                                     <div className="text-(--app-chat-bubble-text-size) text-(--app-c-common-text-primary) leading-relaxed mb-1.5 break-all">
-                                        {moment.content}
+                                        {sampleMoment(moment, display)}
                                     </div>
                                 )}
 

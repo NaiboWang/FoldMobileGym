@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useWechatStore } from '../../state';
 import { useWechatGestures } from '../../hooks/useWechatGestures';
 import { BackspaceIcon } from '../../res/icons';
+import { profileText } from '../../res/profileText';
 import { useLocale } from '@/os/locale';
 
 export const FaceToFaceGroupInput: React.FC = () => {
@@ -170,7 +171,7 @@ export const FaceToFaceGroupJoin: React.FC = () => {
                 <div className="grid grid-cols-4 gap-6 px-10 w-full">
                     <div className="flex flex-col items-center gap-2">
                         <img src={user.avatar} className="w-14 h-14 rounded-[4px] object-cover" alt="" />
-                        <span className="text-(--app-chat-time-label-text-size) text-(--app-c-settings-item-extra-text) truncate w-full text-center">{user.name}</span>
+                        <span className="text-(--app-chat-time-label-text-size) text-(--app-c-settings-item-extra-text) truncate w-full text-center">{profileText(user, locale).name}</span>
                     </div>
                     <div className="w-14 h-14 rounded-[4px] bg-(--app-c-overlay-dark-item)"></div>
                     <div className="w-14 h-14 rounded-[4px] bg-(--app-c-overlay-dark-item)"></div>

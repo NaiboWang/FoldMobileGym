@@ -1,6 +1,8 @@
 
 import { LucideIcon } from '../../res/icons';
 import { dimens } from '../../res/dimens';
+import { useLocale } from '@/os/locale';
+import { profileText } from '../../res/profileText';
 import React, { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
 import { IcCamera, IcNavForward, IcMessage, IcHeart } from '../../res/icons';
@@ -73,6 +75,7 @@ export const WechatSportsMain: React.FC = () => {
 
 // --- 步数排行榜页面 ---
 export const SportsLeaderboard: React.FC = () => {
+    const locale = useLocale();
     const t = useWechatStrings();
     const { bindTap } = useWechatGestures();
     const { user, contacts } = useWechatStore(useShallow(s => ({
@@ -88,7 +91,7 @@ export const SportsLeaderboard: React.FC = () => {
         const myData = getSportsData(user);
         participantsMap.set(user.wxid, {
             wxid: user.wxid,
-            name: user.name,
+            name: profileText(user, locale).name,
             avatar: user.avatar,
             steps: myData.steps,
             likes: myData.likes,
@@ -101,7 +104,7 @@ export const SportsLeaderboard: React.FC = () => {
             const friendData = getSportsData(c);
             participantsMap.set(c.wxid, {
                 wxid: c.wxid,
-                name: c.name,
+                name: profileText(c, locale).name,
                 avatar: c.avatar,
                 steps: friendData.steps,
                 likes: friendData.likes,
@@ -110,7 +113,7 @@ export const SportsLeaderboard: React.FC = () => {
         });
 
         return Array.from(participantsMap.values()).sort((a, b) => b.steps - a.steps);
-    }, [user, contacts]);
+    }, [user, contacts, locale]);
 
     const winner = sortedLeaderboard[0] || { avatar: '', name: t.sports_no_data };
     const myRankInfo = useMemo(() => {
@@ -194,6 +197,7 @@ export const SportsLeaderboard: React.FC = () => {
 
 // --- 微信运动我的主页 ---
 export const SportsMyProfile: React.FC = () => {
+    const locale = useLocale();
     const t = useWechatStrings();
     const user = useWechatStore(s => s.user);
     const myData = getSportsData(user);
@@ -210,7 +214,7 @@ export const SportsMyProfile: React.FC = () => {
                     <div className="w-(--app-card-width-78) h-(--app-card-height-78) bg-app-surface p-(--app-card-padding-3) rounded-[10px] shadow-sm">
                         <img src={user.avatar} className="w-full h-full rounded-[8px] object-cover" alt="" />
                     </div>
-                    <span className="ml-4 mb-2 text-(--app-me-username-size) font-bold text-white drop-shadow-md">{user.name}</span>
+                    <span className="ml-4 mb-2 text-(--app-me-username-size) font-bold text-white drop-shadow-md">{profileText(user, locale).name}</span>
                 </div>
             </div>
 
@@ -220,7 +224,7 @@ export const SportsMyProfile: React.FC = () => {
                 <div className="flex justify-between items-center mb-2 px-1">
                     <span className="text-(--app-settings-item-text-size) font-bold text-app-text">{t.sports_today}</span>
                     <div className="flex items-center text-(--app-c-tw-text-gray-400) text-sm">
-                        <span className="mr-1">12月18日</span>
+                        <span className="mr-1">{t.sports_sample_date}</span>
                         <IcNavForward size={dimens.icSizeChevronSm} />
                     </div>
                 </div>
@@ -229,7 +233,7 @@ export const SportsMyProfile: React.FC = () => {
                     <div className="flex items-baseline gap-2">
                         <span className="text-(--app-c-tw-text-gray-500) text-(--app-settings-item-text-size)">{t.sports_steps}</span>
                         <span className="text-(--app-title-text-size-34) font-medium text-app-primary">{myData.steps}</span>
-                        <span className="text-(--app-c-tw-text-gray-500) text-(--app-settings-item-text-size)">步</span>
+                        <span className="text-(--app-c-tw-text-gray-500) text-(--app-settings-item-text-size)">{t.sports_step_unit}</span>
                     </div>
                     <div className="flex flex-col items-center">
                         <span className={`${myData.likes > 0 ? 'text-red-500' : 'text-(--app-c-tw-text-gray-300)'} text-(--app-chat-list-item-time-size) font-medium`}>{myData.likes}</span>
@@ -252,6 +256,7 @@ export const SportsMyProfile: React.FC = () => {
 
 // --- 微信运动好友主页 ---
 export const SportsFriendProfile: React.FC = () => {
+    const locale = useLocale();
     const t = useWechatStrings();
     const { id } = useParams<{ id: string }>();
     const contacts = useWechatStore(s => s.contacts);
@@ -267,7 +272,7 @@ export const SportsFriendProfile: React.FC = () => {
                     <div className="w-(--app-card-width-78) h-(--app-card-height-78) bg-app-surface p-(--app-card-padding-3) rounded-[10px] shadow-sm">
                         <img src={contact.avatar} className="w-full h-full rounded-[8px] object-cover" alt="" />
                     </div>
-                    <span className="ml-4 mb-2 text-(--app-me-username-size) font-bold text-white drop-shadow-md">{contact.name}</span>
+                    <span className="ml-4 mb-2 text-(--app-me-username-size) font-bold text-white drop-shadow-md">{profileText(contact, locale).name}</span>
                 </div>
             </div>
 
@@ -277,7 +282,7 @@ export const SportsFriendProfile: React.FC = () => {
                 <div className="flex justify-between items-center mb-2 px-1">
                     <span className="text-(--app-settings-item-text-size) font-bold text-app-text">{t.sports_today}</span>
                     <div className="flex items-center text-(--app-c-tw-text-gray-400) text-sm">
-                        <span className="mr-1">12月18日</span>
+                        <span className="mr-1">{t.sports_sample_date}</span>
                         <IcNavForward size={dimens.icSizeChevronSm} />
                     </div>
                 </div>
@@ -285,7 +290,7 @@ export const SportsFriendProfile: React.FC = () => {
                     <div className="flex items-baseline gap-2">
                         <span className="text-(--app-c-tw-text-gray-500) text-(--app-settings-item-text-size)">{t.sports_steps}</span>
                         <span className="text-(--app-title-text-size-34) font-medium text-app-primary">{friendData.steps}</span>
-                        <span className="text-(--app-c-tw-text-gray-500) text-(--app-settings-item-text-size)">步</span>
+                        <span className="text-(--app-c-tw-text-gray-500) text-(--app-settings-item-text-size)">{t.sports_step_unit}</span>
                     </div>
                     <div className="flex flex-col items-center">
                         <span className={`${friendData.likes > 0 ? 'text-red-500' : 'text-(--app-c-tw-text-gray-300)'} text-(--app-chat-list-item-time-size) font-medium`}>{friendData.likes}</span>

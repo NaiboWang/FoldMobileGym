@@ -183,7 +183,7 @@ export interface AlipayActions {
 
 const initialState: AlipayStoreState = {
   userInfo: ALIPAY_CONFIG.userInfo,
-  language: ALIPAY_CONFIG.language,
+  language: null, // Follow the simulator until an in-app language is chosen.
   balance: ALIPAY_CONFIG.balance,
   transferRecords: ALIPAY_CONFIG.transferRecords,
   notifications: ALIPAY_CONFIG.notifications as NotificationCard[],

@@ -1,4 +1,6 @@
 import React from 'react';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import type { Conversation } from '../types';
 
 interface ConversationItemProps {
@@ -34,6 +36,7 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
         isUnread,
         simSlot,
     } = conversation;
+    const display = useSampleText(samplesEn);
 
     return (
         <div
@@ -67,7 +70,7 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
                         <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
                     ) : (
                         <span className="text-white text-sm font-medium">
-                            {avatarText || sender.charAt(0)}
+                            {avatarText ? display(avatarText) : display(sender).charAt(0)}
                         </span>
                     )}
                 </div>
@@ -78,7 +81,7 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
                 {/* Header row: sender + SIM badge + timestamp */}
                 <div className="sms-conversation-heading">
                     <span className="sms-conversation-sender">
-                        {sender}
+                        {display(sender)}
                     </span>
                     {simSlot && (
                         <span className="text-[10px] text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded">
@@ -86,13 +89,13 @@ export const ConversationItem: React.FC<ConversationItemProps> = ({
                         </span>
                     )}
                     <span className="sms-conversation-time">
-                        {timestamp}
+                        {timestamp.replace(/^昨天/, display('昨天'))}
                     </span>
                 </div>
 
                 {/* Preview text */}
                 <p className="sms-conversation-preview">
-                    {preview}
+                    {display(preview)}
                 </p>
             </div>
         </div>

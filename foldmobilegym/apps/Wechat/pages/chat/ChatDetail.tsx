@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, useContext } from 'react';
+import { useSampleText } from '@/os/useSampleText';
+import { sampleMessage, samplesEn } from '../../res/samples.en';
 import { useWechatStrings } from '../../hooks/useWechatStrings';
 import { useLocation, UNSAFE_NavigationContext } from 'react-router-dom';
 import { headerRouteIdentity } from '../../utils/headerRouteIdentity';
@@ -52,11 +54,15 @@ const ChatBubble = React.memo<ChatBubbleProps>(function ChatBubble({
   buildImageGestureProps,
   buildFileGestureProps,
 }) {
+  const display = useSampleText(samplesEn);
   if (msg.type === 'time') {
+    const time = display('昨天') === '昨天' ? msg.content : msg.content
+      .replace(/^昨天/, display('昨天'))
+      .replace(/^(?:(\d+)年)?(\d+)月(\d+)日 /, (_, year, month, day) => `${year ? year + '/' : ''}${month}/${day} `);
     return (
       <div key={msg.id} data-message-id={msg.id} className="flex justify-center my-4">
         <span className="text-(--app-chat-time-label-text-size) text-(--app-c-tw-text-gray-400) bg-black/5 px-2 py-0.5 rounded-[4px]">
-          {msg.content}
+          {time}
         </span>
       </div>
     );
@@ -69,7 +75,7 @@ const ChatBubble = React.memo<ChatBubbleProps>(function ChatBubble({
           className="text-(--app-chat-system-msg-text-size) text-center leading-relaxed font-medium"
           style={{ color: 'var(--app-c-chat-system-msg-text)' }}
         >
-          {msg.content}
+          {sampleMessage(msg, display)}
         </span>
       </div>
     );
@@ -137,7 +143,7 @@ const ChatBubble = React.memo<ChatBubbleProps>(function ChatBubble({
           }`}
           style={isMe ? { backgroundColor: 'var(--app-c-chat-bubble-me-bg)' } : undefined}
         >
-          <span className="text-app-text whitespace-pre-wrap">{msg.content}</span>
+          <span className="text-app-text whitespace-pre-wrap">{sampleMessage(msg, display)}</span>
         </div>
       )}
       </div>

@@ -1,3 +1,4 @@
+import { useLocale } from '@/os/locale';
 import React, { useMemo } from 'react';
 import { dimens } from '../../res/dimens';
 import { useWechatStrings } from '../../hooks/useWechatStrings';
@@ -23,6 +24,7 @@ interface AlbumGroup {
 
 export const MomentsAlbum: React.FC = () => {
   const t = useWechatStrings();
+  const locale = useLocale();
   const { user, moments } = useWechatStore(useShallow(s => ({ user: s.user, moments: s.moments })));
   const { bindTap } = useWechatGestures();
   const [activeTab, setActiveTab] = React.useState<TabId>('album');
@@ -60,10 +62,10 @@ export const MomentsAlbum: React.FC = () => {
         label = t.common_today;
       } else if (isYesterday) {
         key = 'yesterday';
-        label = '昨天';
+        label = t.time_yesterday;
       } else {
         key = `${y}-${mo}`;
-        label = `${mo}月`;
+        label = locale === 'en' ? d.toLocaleDateString('en-US', { month: 'short' }) : `${mo}月`;
       }
 
       const images = m.images || [];
@@ -85,7 +87,7 @@ export const MomentsAlbum: React.FC = () => {
       }
     }
     return Array.from(map.values()).sort((a, b) => b.sortTs - a.sortTs);
-  }, [myMoments]);
+  }, [myMoments, locale, t.common_today, t.time_yesterday]);
 
   // 过滤掉没有图片的分组
   const displayGroups = useMemo(() => {
@@ -101,7 +103,7 @@ export const MomentsAlbum: React.FC = () => {
           onClick={() => setActiveTab('album')}
           className={`flex-1 py-3 text-(--app-chat-bubble-text-size) font-normal relative ${activeTab === 'album' ? 'text-app-primary' : 'text-(--app-c-settings-item-text)'}`}
         >
-          朋友圈相册
+          {t.moments_album_title}
           {activeTab === 'album' && (
             <div className="absolute bottom-0 left-0 right-0 h-(--app-divider-height-2) bg-app-primary" />
           )}
@@ -111,7 +113,7 @@ export const MomentsAlbum: React.FC = () => {
           onClick={() => setActiveTab('status')}
           className={`flex-1 py-3 text-(--app-chat-bubble-text-size) font-normal relative ${activeTab === 'status' ? 'text-app-primary' : 'text-(--app-c-settings-item-text)'}`}
         >
-          状态
+          {t.me_status}
           {activeTab === 'status' && (
             <div className="absolute bottom-0 left-0 right-0 h-(--app-divider-height-2) bg-app-primary" />
           )}
@@ -125,14 +127,14 @@ export const MomentsAlbum: React.FC = () => {
             className="flex items-center justify-end px-4 py-3 text-(--app-search-filter-text-size) text-(--app-c-settings-item-text) active:bg-(--app-c-tw-bg-gray-50) cursor-pointer"
             {...bindTap<HTMLDivElement>('momentsAlbum.myTimeline.open', { params: { wxid } })}
           >
-            我的朋友圈
+            {t.moments_mine}
             <IcNavForward size={dimens.icSizeChevron} className="text-(--app-c-me-chevron-color) ml-0.5" strokeWidth={dimens.icStrokeWidth} />
           </div>
 
           {/* 按时间分组内容 */}
           <div className="px-5 pb-8">
             {displayGroups.length === 0 ? (
-              <div className="py-12 text-center text-(--app-c-search-empty-text) text-(--app-search-filter-text-size)">暂无朋友圈相册</div>
+              <div className="py-12 text-center text-(--app-c-search-empty-text) text-(--app-search-filter-text-size)">{t.moments_album_empty}</div>
             ) : (
               displayGroups.map((group, index) => {
                 const prevGroup = displayGroups[index - 1];
@@ -151,7 +153,7 @@ export const MomentsAlbum: React.FC = () => {
                     {/* 年份标题 (左对齐) */}
                     {showYear && (
                       <div className="text-(--app-title-text-size-26) font-bold text-app-text mb-3 leading-none">
-                        {group.year}年
+                        {group.year}{locale === 'en' ? '' : '年'}
                       </div>
                     )}
 
@@ -191,7 +193,7 @@ export const MomentsAlbum: React.FC = () => {
 
       {activeTab === 'status' && (
         <div className="flex-1 flex items-center justify-center text-(--app-c-search-empty-text) text-(--app-search-filter-text-size)">
-          暂无状态
+          {t.moments_status_empty}
         </div>
       )}
     </div>

@@ -14,6 +14,8 @@ import { useBrowserStore } from './state';
 import type { Tab } from './state';
 import { useAppNavigationHandler } from '../../os/hooks/useAppNavigationHandler';
 import { useBrowserGestures } from './hooks/useBrowserGestures';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from './res/samples.en';
 import { useAppStrings } from '../../os/useAppStrings';
 import { strings } from './res/strings';
 import { stringsEn } from './res/strings.en';
@@ -30,6 +32,7 @@ const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: num
     const [input, setInput] = useState('');
     const s = useAppStrings(strings, stringsEn);
 
+    const display = useSampleText(samplesEn);
     const recommendations = localPages ? Object.entries(localPages).map(([url, page]) => ({ name: page.title, url, icon: '', color: 'bg-white' })) : [
         { name: '科研楼停电通知', url: 'benchmark://local_power_notice', icon: '', color: 'bg-amber-100' },
         { name: '青禾打印店', url: 'benchmark://qinghe_print', icon: '', color: 'bg-emerald-100' },
@@ -98,7 +101,7 @@ const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: num
                             />
                             ) : <IcGlobe size={28} className="text-slate-500" />}
                         </div>
-                        <span className="text-[12px] font-medium text-slate-600 truncate w-full text-center px-1">{item.name}</span>
+                        <span className="text-[12px] font-medium text-slate-600 truncate w-full text-center px-1">{display(item.name)}</span>
                     </button>
                 ))}
             </div>
@@ -108,7 +111,8 @@ const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: num
 
 // --- WebView Component ---
 const BrowserView: React.FC<{ url: string; address: string; onAddress: (value: string) => void; onNavigate: (value: string) => void; scrollTop: number; onScroll: (value: number) => void }> = ({ url, address, onAddress, onNavigate, scrollTop, onScroll }) => {
-    const scroller = useRef<HTMLElement>(null), s = useAppStrings(strings, stringsEn);
+    const display = useSampleText(samplesEn);
+  const scroller = useRef<HTMLElement>(null), s = useAppStrings(strings, stringsEn);
     useLayoutEffect(() => { if (scroller.current && Math.abs(scroller.current.scrollTop - scrollTop) > 1) scroller.current.scrollTop = scrollTop; }, [scrollTop]);
     const localPage = useBrowserStore(state => state.localPages?.[url]);
     const [isLoading, setIsLoading] = useState(true);
@@ -142,7 +146,7 @@ const BrowserView: React.FC<{ url: string; address: string; onAddress: (value: s
                     <main ref={scroller} onScroll={event => onScroll(event.currentTarget.scrollTop)} data-benchmark-page={url.slice('benchmark://'.length)} data-scroll-container="main" data-scroll-direction="vertical" className="browser-local-document h-full overflow-auto bg-slate-50">
                         <article className="browser-local-article mx-auto max-w-2xl rounded-3xl bg-white shadow-sm border border-slate-100">
                             <div className="text-xs font-semibold text-blue-600 mb-3">{controlledPage.badge}</div>
-                            <h1 className="text-2xl font-bold text-slate-900 mb-6">{controlledPage.title}</h1>
+                            <h1 className="text-2xl font-bold text-slate-900 mb-6">{display(controlledPage.title)}</h1>
                             <div className="browser-local-body text-base leading-8 text-slate-700">{controlledPage.body}</div>
                         </article>
                     </main>

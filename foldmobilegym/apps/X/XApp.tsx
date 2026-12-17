@@ -205,17 +205,19 @@ const Layout = () => {
     const isMainTab = isHome || isSearch || isGrok || isNotifications || isMessages;
 
     return (
-        <div className="h-full flex flex-col bg-app-bg text-app-text">
+        <div className="relative h-full flex flex-col bg-app-bg text-app-text">
             <XDrawer isOpen={isDrawerOpen} />
             <div className="flex-1 overflow-hidden relative">
                 {/* Main Tabs - Persistent (Hidden when not active) */}
+                {/* Keep the timeline laid out behind details. display:none reports zero-height
+                    rows to the virtualizer and corrupts its scroll offsets on return. */}
                 <div
                     className="absolute inset-0 h-full w-full overflow-hidden"
                     style={{
                       visibility: isHome ? 'visible' : 'hidden',
-                      display: isHome ? 'block' : 'none',
                       pointerEvents: isHome ? 'auto' : 'none',
                     }}
+                    inert={!isHome}
                     aria-hidden={!isHome}
                 >
                     <XImageAttemptProvider active={isHome}><HomePage isActive={isHome} /></XImageAttemptProvider>
@@ -273,13 +275,12 @@ const Layout = () => {
                     <XImageAttemptProvider active={isMessages}><MessagesPage isActive={isMessages} /></XImageAttemptProvider>
                 </div>
 
-                {/* Child Pages - Each route owns its own viewport */}
-                {!isMainTab && <Outlet />}
             </div>
             
-            {/* Bottom Tab Bar - Only on main tabs */}
-            {isMainTab && (
-            <div className="w-full border-t border-app-border flex items-center justify-around bg-app-bg shrink-0 z-50 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2">
+            {/* Reserve the bottom bar's height so opening details at the very end
+                of the timeline never clamps its scroll position. */}
+            <div inert={!isMainTab} aria-hidden={!isMainTab} style={{ visibility: isMainTab ? 'visible' : 'hidden' }}
+                className="w-full border-t border-app-border flex items-center justify-around bg-app-bg shrink-0 z-50 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2">
                 {tabs.map(tab => {
                     const Icon = tab.icon;
                     const isActive = pathname === tab.path;
@@ -298,7 +299,8 @@ const Layout = () => {
                     );
                 })}
                 </div>
-            )}
+            {/* Child pages cover the whole viewport, including the bottom bar. */}
+            {!isMainTab && <Outlet />}
             
             {/* Home FAB 已迁移到 HomePage（便于工具链将触发点映射到 '/'） */}
         </div>

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { IcRepost } from '../res/icons';
 import { useXStore, selectEffectiveFollowedSet, selectUser } from '../state';
@@ -13,12 +13,26 @@ import { useElementHeight } from '../hooks/useElementHeight';
 import { useVirtualList } from '../../../os/hooks/useVirtualList';
 import { getNextTimelineTopBarVisibility } from '../utils/topBarVisibility';
 
+type HomeTab = 'foryou' | 'following';
+
 export const HomePage: React.FC<{ isActive?: boolean }> = ({ isActive = true }) => {
+  const location = useLocation();
+  // Detail pages have their own query parameters. Only a real tab change should
+  // start a new virtual list with a fresh scroll position and row measurements.
+  const lastHomeTab = useRef<HomeTab>('foryou');
+  const activeTab = location.pathname === '/'
+    ? (new URLSearchParams(location.search).get('tab') === 'following' ? 'following' : 'foryou')
+    : lastHomeTab.current;
+  useLayoutEffect(() => { lastHomeTab.current = activeTab; }, [activeTab]);
+
+  return <HomeTimeline key={activeTab} activeTab={activeTab} isActive={isActive} />;
+};
+
+const HomeTimeline: React.FC<{ activeTab: HomeTab; isActive: boolean }> = ({ activeTab, isActive }) => {
   const { forYou: posts, following: followingPosts } = useXHomeTimelines();
   const user = useXStore(selectUser);
   const followedSet = useXStore(selectEffectiveFollowedSet);
   const toggleFollow = useXStore(s => s.toggleFollow);
-  const location = useLocation();
   const { bindTap, go } = useXGestures(isActive);
   const s = useXStrings();
   const { openOnce } = useXOverlayControls();
@@ -28,12 +42,6 @@ export const HomePage: React.FC<{ isActive?: boolean }> = ({ isActive = true }) 
   const topBarHeight = useElementHeight(topBarRef, 96);
   const isTopBarVisibleRef = useRef(isTopBarVisible);
   isTopBarVisibleRef.current = isTopBarVisible;
-
-  const searchParams = new URLSearchParams(location.search);
-  const isOnHome = location.pathname === '/';
-  const tab = searchParams.get('tab');
-  const activeTab: 'foryou' | 'following' =
-    isOnHome && (tab === 'foryou' || tab === 'following') ? tab : 'foryou';
 
   const displayPosts = activeTab === 'foryou' ? posts : followingPosts;
   const isFollowing = (userId: string) => followedSet.has(userId);
@@ -45,11 +53,6 @@ export const HomePage: React.FC<{ isActive?: boolean }> = ({ isActive = true }) 
     paddingEnd: 32,
     getItemKey: (index, item) => item.id || `post-${index}`,
   });
-
-  useEffect(() => {
-    parentRef.current?.scrollTo({ top: 0 });
-    virtualizer.scrollToOffset(0);
-  }, [activeTab, parentRef, virtualizer]);
 
   const lastScrollTopRef = useRef(0);
   const isTickingRef = useRef(false);
@@ -118,7 +121,7 @@ export const HomePage: React.FC<{ isActive?: boolean }> = ({ isActive = true }) 
       <div
         ref={parentRef}
         className="flex-1 overflow-y-auto pb-20"
-        data-scroll-container="main"
+        data-scroll-container={isActive ? 'main' : undefined}
         data-scroll-direction="vertical"
         onScroll={onScroll}
       >

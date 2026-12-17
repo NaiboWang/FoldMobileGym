@@ -1,14 +1,17 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useLayoutEffect, useState, type RefObject } from 'react';
 
 export function useElementHeight(ref: RefObject<HTMLElement | null>, initial = 0): number {
   const [height, setHeight] = useState(initial);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
 
     const update = () => {
-      setHeight(el.getBoundingClientRect().height);
+      // The simulator scales the screen with a transform. List offsets use unscaled CSS pixels.
+      // Inactive tabs are display:none, so keep the last measurement until visible again.
+      const layoutHeight = el.offsetHeight;
+      if (layoutHeight > 0) setHeight(layoutHeight);
     };
 
     update();

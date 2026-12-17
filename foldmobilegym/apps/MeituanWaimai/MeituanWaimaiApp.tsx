@@ -5,7 +5,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Clock3, MapPin, Minus, Plus, Search, ShoppingBag, ShoppingCart, Star, Store, UserRound } from 'lucide-react';
 import { useAppNavigationHandler } from '../../os/hooks/useAppNavigationHandler';
-import { useAppStrings } from '../../os/useAppStrings';
+import { useLocale } from '../../os/locale';
+import { resolveAppStrings } from '../../os/useAppStrings';
+import { catalogText, localizeShop } from './catalogLocale';
 import bowlPhoto from './res/chicken-bowl.png';
 import { strings as s } from './res/strings';
 import { stringsEn } from './res/strings.en';
@@ -38,7 +40,8 @@ function decodeServiceId(pathname: string) {
 function AppContent() {
   const location = useLocation();
   const owns = useMeituanInteractionOwner();
-  const t = useAppStrings(s, stringsEn);
+  const locale = useLocale();
+  const t = useMemo(() => resolveAppStrings(s, stringsEn, locale), [locale]);
   const { bindTap, bindBack } = useMeituanGestures();
   const originContext = location.pathname.startsWith('/shop/') ? readMeituanOrigin(location.search) : null;
   const searchOrigin = originContext?.path ?? null;
@@ -68,13 +71,8 @@ function AppContent() {
   const categoryParam = homeParams.get('category');
   const category = categoryParam === 'food' || categoryParam === 'drinks' || categoryParam === 'market' ? categoryParam : 'all';
   const shopOverlays = useMeituanStore((state) => state.shops);
-  const { monthlySales, deliveryMinutes, food, drinks, market } = t;
-  const shops = useMemo(() => resolveMeituanShops(shopOverlays).map(shop => ({
-    ...shop,
-    category: shop.category === s[shop.categoryId] ? ({ food, drinks, market })[shop.categoryId] : shop.category,
-    sales: shop.sales?.replace(/^月售 (\d+\+?)$/, (_, count) => monthlySales.replace('{count}', count)),
-    time: shop.time?.replace(/^约 (\d+) 分钟$/, (_, count) => deliveryMinutes.replace('{count}', count)),
-  })), [shopOverlays, monthlySales, deliveryMinutes, food, drinks, market]);
+  const sourceShops = useMemo(() => resolveMeituanShops(shopOverlays), [shopOverlays]);
+  const shops = useMemo(() => sourceShops.map(shop => localizeShop(shop, t)), [sourceShops, t]);
   const retainedHomeFilter = useRef<{ query: string; category: typeof category }>({ query: '', category: 'all' });
   useEffect(() => {
     if (location.pathname === '/' && !searchOpen && !deliveryChannel) retainedHomeFilter.current = { query, category };
@@ -130,9 +128,13 @@ function AppContent() {
   };
   const selectShop = (id:string) => {if (owns() && !mediaOpen) selectShopStore(id);};
   const clearCart = () => {if (owns() && !mediaOpen) clearCartStore();};
-  const filtered = useMemo(() => shops.filter((item) => (category === 'all' || item.categoryId === category) && (!query || `${item.name} ${item.dishes.map((dish) => dish.name).join(' ')}`.includes(query))), [shops, query, category]);
+  const filterShops = (text: string, selected: typeof category) => {
+    const term = text.trim().toLowerCase();
+    return shops.filter(item => (selected === 'all' || item.categoryId === selected) && item.searchText.includes(term));
+  };
+  const filtered = filterShops(query, category);
   const cartItems = shop?.dishes.filter((dish) => cart[dish.id]) ?? [];
-  const cartSummary = summarizeMeituanCart({ shopId: selectedShopId, quantities: cart }, shops);
+  const cartSummary = summarizeMeituanCart({ shopId: selectedShopId, quantities: cart }, sourceShops);
   const count = cartSummary.valid ? cartSummary.quantity : 0;
   const total = (cartSummary.subtotalCents ?? 0) / 100;
   const totalLabel = cartSummary.valid ? `¥${total.toFixed(2)}` : '—';
@@ -140,8 +142,9 @@ function AppContent() {
   const change = (id: string, amount: number) => { if (shop && owns() && !mediaOpen) changeCartItem(shop.id, id, amount); };
   const openShop = (id: string) => go('meituan.shop.open', id);
   const checkout = () => {
-    if (!shop || count === 0 || !owns() || mediaOpen) return;
-    const orderId = createOrder(shop.id, shop.name, cartItems.map((dish) => ({
+    const source = sourceShops.find(item => item.id === selectedShopId);
+    if (!source || count === 0 || !owns() || mediaOpen) return;
+    const orderId = createOrder(source.id, source.name, source.dishes.filter(dish => cart[dish.id]).map((dish) => ({
       dishId: dish.id, name: dish.name, quantity: cart[dish.id] || 0, unitPrice: dish.price,
     })));
     if (orderId) go('meituan.checkout.open');
@@ -163,7 +166,7 @@ function AppContent() {
   const renderShopResults = (items: typeof shops) => <div className="mt-shop-list">{items.map((item) => <button className="mt-shop-card" key={item.id} {...(searchContext ? bindTap('meituan.context.shop.open', { params: { id: item.id }, onTrigger: () => go('meituan.context.shop.open', item.id) }) : bindTap('meituan.shop.open', { params: { id: item.id }, onTrigger: () => openShop(item.id) }))}><div className="mt-shop-art">{item.id === 'rice' ? <img src={bowlPhoto} alt=""/> : <span>{item.id === 'salad' ? '🥗' : item.id === 'market' ? '🛒' : '🧋'}</span>}</div><div className="mt-shop-info"><strong>{item.name}</strong><div className="mt-shop-rating"><Star size={13} fill="currentColor"/> {item.rating} <span>{item.sales}</span></div><small><Clock3 size={13}/> {item.time} · {t.freeDelivery}</small><i>{item.category}</i></div><ChevronRight size={18}/></button>)}{items.length === 0 && <p className="mt-empty">{t.noResults}</p>}</div>;
   const homeResults = renderShopResults(filtered);
   const retained = retainedHomeFilter.current;
-  const retainedResults = renderShopResults(shops.filter(item => (retained.category === 'all' || item.categoryId === retained.category) && (!retained.query || `${item.name} ${item.dishes.map(dish => dish.name).join(' ')}`.includes(retained.query))));
+  const retainedResults = renderShopResults(filterShops(retained.query, retained.category));
 
   const renderHome = (showSearch: boolean) => <MeituanHome searchOpen={showSearch} searchHeader={homeSearch} results={homeResults} homeResults={showSearch ? retainedResults : homeResults} filters={homeFilters} onResultsPointerDown={keepSearchPointerStable}
         onSearch={() => go('meituan.search.open')} onDelivery={() => go('meituan.waimai.open')}
@@ -244,7 +247,7 @@ function AppContent() {
       {location.pathname === '/orders' && <>
         {header(t.orderHistory)}
         <main className="mt-main mt-orders-main" data-scroll-container="orders" data-scroll-direction="vertical">
-          {orderHistory.length === 0 ? <div className="mt-empty-cart"><ShoppingBag size={48}/><h2>{t.emptyOrders}</h2><p>{t.orderHistoryHint}</p><button onClick={goHome}>{t.keepShopping}</button></div> : orderHistory.map((order) => <article className="mt-order-card" key={order.id}><div><b>{order.shopName}</b><small>#{order.id.replace('demo_order_', '')} · {t.simulation}</small></div><div><span>{order.items.reduce((sum, item) => sum + item.quantity, 0)} {order.items.reduce((sum, item) => sum + item.quantity, 0) === 1 ? t.orderItem : t.orderItems}</span><strong>¥{order.total.toFixed(2)}</strong></div><p>{t.orderNote}</p></article>)}
+          {orderHistory.length === 0 ? <div className="mt-empty-cart"><ShoppingBag size={48}/><h2>{t.emptyOrders}</h2><p>{t.orderHistoryHint}</p><button onClick={goHome}>{t.keepShopping}</button></div> : orderHistory.map((order) => <article className="mt-order-card" key={order.id}><div><b>{catalogText(order.shopName, t)}</b><small>#{order.id.replace('demo_order_', '')} · {t.simulation}</small></div><div><span>{order.items.reduce((sum, item) => sum + item.quantity, 0)} {order.items.reduce((sum, item) => sum + item.quantity, 0) === 1 ? t.orderItem : t.orderItems}</span><strong>¥{order.total.toFixed(2)}</strong></div><p>{t.orderNote}</p></article>)}
         </main>
         {tabbar('orders')}
       </>}

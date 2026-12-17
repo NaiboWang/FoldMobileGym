@@ -50,7 +50,7 @@ export const StationSelectPage: React.FC = () => {
     if (!isEnglish) {
       return station.cityName && station.cityName !== station.name ? station.cityName : '';
     }
-    return station.name;
+    return station.code;
   };
 
   return (

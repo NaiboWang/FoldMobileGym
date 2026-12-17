@@ -1,3 +1,5 @@
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useTencentMeetingStrings } from '../hooks/useTencentMeetingStrings';
 import { formatMeetingHomeDateLabel } from '../utils/localization';
 import React from 'react';
@@ -64,7 +66,8 @@ export const HomePage: React.FC = () => {
     const setCurrentScheduledMeeting = useMeetingStore(s => s.setCurrentScheduledMeeting);
     const startMeeting = useMeetingStore(s => s.startMeeting);
     const { bindTap } = useMeetingGestures();
-    const s = useTencentMeetingStrings();
+    const display = useSampleText(samplesEn);
+  const s = useTencentMeetingStrings();
 
     // Action 按钮配置（需在组件内以访问 s）
     const HOME_ACTIONS: Array<{ id: string; label: string; color: string; icon: React.ComponentType<any>; transition: TransitionId }> = [
@@ -125,10 +128,10 @@ export const HomePage: React.FC = () => {
                         className="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white font-medium text-sm active:opacity-70 transition-opacity cursor-pointer"
                         {...bindTap('home.profile.open')}
                     >
-                        {user.name.slice(0, 2)}
+                        {display(user.name).slice(0, 2)}
                     </div>
                     <div {...bindTap('home.profile.open')} className="active:opacity-70 transition-opacity cursor-pointer">
-                        <div className="text-base font-semibold text-gray-900">{user.name}</div>
+                        <div className="text-base font-semibold text-gray-900">{display(user.name)}</div>
                         <div className="text-[10px] text-gray-500 bg-gray-100 px-1.5 py-0.5 rounded flex w-fit items-center">
                             {s.home_upgrade_pro} <IcNavForward size={10} />
                         </div>
@@ -209,7 +212,7 @@ export const HomePage: React.FC = () => {
                                         <div className="flex items-center justify-between">
                                             <div className="flex-1">
                                                 <div className="text-[15px] font-medium text-gray-900 mb-1">
-                                                    {meeting.title}
+                                                    {display(meeting.title)}
                                                 </div>
                                                 <div className="text-[13px] text-gray-500 mb-1">
                                                     {formatTime(meeting.startTime)}-{formatTime(endTime)} · {meeting.meetingId}
@@ -239,7 +242,7 @@ export const HomePage: React.FC = () => {
                                 <div className="flex items-center justify-between">
                                     <div className="flex-1">
                                         <div className="text-[15px] font-medium text-gray-900 mb-1">
-                                            {meeting.title}
+                                            {display(meeting.title)}
                                         </div>
                                         <div className="text-[13px] text-gray-500 mb-1">
                                             {formatTime(meeting.startTime)}-{formatTime(endTime)} · {meeting.meetingId.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3')}

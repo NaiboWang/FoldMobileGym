@@ -1,4 +1,6 @@
 
+import { useLocale } from '@/os/locale';
+import { profileText } from '../../res/profileText';
 import React from 'react';
 import { dimens } from '../../res/dimens';
 import { useWechatStrings } from '../../hooks/useWechatStrings';
@@ -8,7 +10,8 @@ import { useWechatStore } from '../../state';
 import { useWechatGestures } from '../../hooks/useWechatGestures';
 
 export const FriendInfoPage: React.FC = () => {
-  const t = useWechatStrings();
+    const t = useWechatStrings();
+    const locale = useLocale();
     const { id } = useParams<{ id: string }>();
     const { bindTap } = useWechatGestures();
     const contacts = useWechatStore(s => s.contacts);
@@ -17,6 +20,7 @@ export const FriendInfoPage: React.FC = () => {
 
     if (!contact) return <div className="p-10 text-center text-(--app-c-tw-text-gray-400)">{t.friend_not_found}</div>;
 
+    const profile = profileText(contact, locale);
     const InfoItem = ({
         label,
         value,
@@ -58,7 +62,7 @@ export const FriendInfoPage: React.FC = () => {
                     <div className="flex-1 h-full flex justify-between items-center pr-4 border-b border-(--app-c-tw-border-gray-100)">
                         <span className="text-(--app-settings-item-text-size) text-app-text w-24 flex-shrink-0">{t.friend_remark_name}</span>
                         <div className="flex items-center flex-1 min-w-0 justify-end text-right" style={{ color: 'var(--app-c-settings-item-extra-text)' }}>
-                            <span className="text-(--app-settings-item-text-size) truncate text-(--app-c-tw-text-gray-300)">{contact.alias || contact.name}</span>
+                            <span className="text-(--app-settings-item-text-size) truncate text-(--app-c-tw-text-gray-300)">{contact.alias || profile.name}</span>
                             <IcNavForward size={dimens.icSizeChevron} className="ml-2 flex-shrink-0" style={{ color: 'var(--app-c-me-chevron-color)' }} strokeWidth={dimens.icStrokeWidth} />
                         </div>
                     </div>
@@ -82,9 +86,9 @@ export const FriendInfoPage: React.FC = () => {
             <SectionHeader title={t.friend_more_info} />
             <div className="bg-app-surface">
                 <InfoItem label={t.friend_common_groups} value={`${contact.commonGroups || 0}${t.friend_groups_count}`} />
-                <InfoItem label={t.friend_signature} value={contact.signature || t.friend_default_signature} />
-                <InfoItem label={t.friend_source} value={contact.source || t.friend_default_source} />
-                <InfoItem label={t.friend_added_time} value={contact.addedTime || '2025-12'} isLast />
+                <InfoItem label={t.friend_signature} value={profile.signature || t.friend_default_signature} />
+                <InfoItem label={t.friend_source} value={profile.source || t.friend_default_source} />
+                <InfoItem label={t.friend_added_time} value={profile.addedTime || '2025-12'} isLast />
             </div>
         </div>
     );

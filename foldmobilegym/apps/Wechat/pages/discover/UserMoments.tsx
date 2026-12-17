@@ -1,4 +1,8 @@
 
+import { useLocale } from '@/os/locale';
+import { useSampleText } from '@/os/useSampleText';
+import { profileText, regionText } from '../../res/profileText';
+import { sampleMoment, samplesEn } from '../../res/samples.en';
 import React, { useMemo } from 'react';
 import { dimens } from '../../res/dimens';
 import { useWechatStrings } from '../../hooks/useWechatStrings';
@@ -11,7 +15,9 @@ import { useWechatGestures } from '../../hooks/useWechatGestures';
 import { WechatSmartImage } from '../../components/WechatSmartImage';
 
 export const UserMoments: React.FC = () => {
-  const t = useWechatStrings();
+    const t = useWechatStrings();
+    const locale = useLocale();
+    const display = useSampleText(samplesEn);
     const { wxid } = useParams<{ wxid: string }>();
     const { user, contacts, moments, momentDraft } = useWechatStore(useShallow(s => ({
         user: s.user,
@@ -24,8 +30,9 @@ export const UserMoments: React.FC = () => {
     const isMe = wxid === user.wxid;
     const profileUser = isMe
         ? user
-        : contacts.find(c => c.wxid === wxid) || { name: '未知用户', avatar: '', wxid: '', signature: '' };
+        : contacts.find(c => c.wxid === wxid) || { name: t.common_unknown, avatar: '', wxid: '', signature: '' };
 
+    const profile = profileText(profileUser, locale);
     const userMoments = useMemo(() => {
         return moments.filter(m => m.wxid === wxid).sort((a, b) => b.timestamp - a.timestamp);
     }, [moments, wxid]);
@@ -44,9 +51,9 @@ export const UserMoments: React.FC = () => {
             if (date.toDateString() === today.toDateString()) {
                 dateLabel = t.common_today;
             } else if (date.toDateString() === yesterday.toDateString()) {
-                dateLabel = '昨天';
+                dateLabel = t.time_yesterday;
             } else {
-                dateLabel = `${date.getDate()} ${date.getMonth() + 1}月`;
+                dateLabel = locale === 'en' ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : `${date.getDate()} ${date.getMonth() + 1}月`;
             }
 
             const existingGroup = groups.find(g => g.date === dateLabel);
@@ -63,11 +70,11 @@ export const UserMoments: React.FC = () => {
 
         // 如果是本人且今天没有动态，手动补一个“今天”分组用来显示相机图标
         if (isMe && !groups.some(g => g.date === t.common_today)) {
-            groups.unshift({ date: '今天', location: user.currentLocation || '北京市', items: [] });
+            groups.unshift({ date: t.common_today, location: regionText(user.currentLocation || '北京市', locale), items: [] });
         }
 
         return groups;
-    }, [userMoments, isMe, user]);
+    }, [userMoments, isMe, user, locale, t.common_today, t.time_yesterday]);
 
     return (
         <div className="bg-app-surface min-h-full pb-20 no-scrollbar overflow-x-hidden" data-status-bar-foreground="light">
@@ -78,7 +85,7 @@ export const UserMoments: React.FC = () => {
                 {/* 个人信息悬浮层 - 对应截图重叠布局 */}
                 <div className="absolute right-4 bottom-[-40px] flex flex-col items-end z-20">
                     <div className="flex items-end mb-2">
-                        <span className="mr-4 mb-2 text-(--app-me-username-size) font-bold text-white drop-shadow-lg">{profileUser.name}</span>
+                        <span className="mr-4 mb-2 text-(--app-me-username-size) font-bold text-white drop-shadow-lg">{profile.name}</span>
                         <div
                             className="w-(--app-item-width-84) h-(--app-item-height-84) bg-app-surface p-(--app-card-padding-1) rounded-[10px] shadow-lg cursor-pointer active:opacity-80"
                             {...(wxid
@@ -90,7 +97,7 @@ export const UserMoments: React.FC = () => {
                     </div>
                     {/* 签名档 */}
                     <div className="text-(--app-c-tw-text-gray-400) text-(--app-settings-group-title-size) font-normal text-right pr-2">
-                        {profileUser.signature || '这是我的签名'}
+                        {profile.signature || t.profile_not_set}
                     </div>
                 </div>
             </div>
@@ -101,7 +108,7 @@ export const UserMoments: React.FC = () => {
                     <div key={gIdx} className="flex gap-4">
                         {/* 左侧：日期和地理位置 */}
                         <div className="w-20 flex-shrink-0 flex flex-col pt-1">
-                            <span className="text-(--app-title-text-size-28) font-bold text-app-text leading-none mb-1">{group.date}</span>
+                            <span className="text-lg font-bold text-app-text leading-tight mb-1">{group.date}</span>
                             {group.location && (
                                 <span className="text-(--app-chat-time-label-text-size) text-(--app-c-tw-text-gray-400) leading-tight">
                                     {group.location}
@@ -162,7 +169,7 @@ export const UserMoments: React.FC = () => {
                                     {/* 2. 纯文字动态样式 - 对应截图中的浅灰色背景块 */}
                                     {moment.content && moment.content !== 'FAILED' && (
                                         <div className="bg-(--app-c-chat-input-bar-bg) px-4 py-3 text-(--app-chat-bubble-text-size) text-app-text leading-relaxed rounded-[2px] font-normal">
-                                            {moment.content}
+                                            {sampleMoment(moment, display)}
                                         </div>
                                     )}
                                 </div>

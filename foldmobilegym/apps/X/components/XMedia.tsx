@@ -231,8 +231,9 @@ export function XVideo({ src, poster, className, active = true, autoLoad = false
     );
   }
 
+  // Keep the placeholder height while the browser waits for video metadata.
   return (
-    <div ref={containerRef} className={containerClassName}>
+    <div ref={containerRef} className={`${containerClassName} min-h-[200px]`}>
       <video
         ref={videoRef}
         src={displaySrc || undefined}

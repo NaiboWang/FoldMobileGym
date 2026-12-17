@@ -1,3 +1,6 @@
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
+import { useLocale } from '../locale';
 import { useAlipayStrings } from '../hooks/useAlipayStrings';
 import React from 'react';
 import { IcSettings, IcHeadphone, IcNavForward, IcUser, IcFile, IcChart, IcPiggyBank, IcCircle, IcSecureCheck, IcDroplet, IcCard, IcBank, IcBuilding } from '../res/icons';
@@ -16,6 +19,7 @@ type AccountBindings = {
 export const MyPage: React.FC<{ accountOnly?: boolean; accountBindings?: AccountBindings; selectedAccount?: 'balance' | 'yuebao' }> = ({ accountOnly = false, accountBindings, selectedAccount = 'balance' }) => {
   const userInfo = useAlipayStore(s => s.userInfo);
   const { bindTap } = useAlipayGestures();
+  const display = useSampleText(samplesEn, useLocale());
   const s = useAlipayStrings();
   const [serviceSearch] = useSearchParams();
 
@@ -35,7 +39,7 @@ export const MyPage: React.FC<{ accountOnly?: boolean; accountBindings?: Account
           </div>
           {/* 昵称 + 手机号 + 证件，整体与头像同高 */}
           <div className="flex-1 h-16 flex flex-col justify-between">
-            <span className="text-lg font-bold text-app-text truncate">{userInfo.name}</span>
+            <span className="text-lg font-bold text-app-text truncate">{display(userInfo.name)}</span>
             <span className="text-[11px] text-app-text-secondary">
               {userInfo.phone.replace(/^(\d{3})\d{6}(\d{2})$/, '$1******$2')}
             </span>

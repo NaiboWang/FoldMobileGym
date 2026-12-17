@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { IcAdd, IcAddCircle, IcList, IcNavBackArrow, IcSearch } from '../res/icons';
 import { dimens } from '../res/dimens';
 import { useWechatReadingGestures } from '../hooks/useWechatReadingGestures';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useWechatReadingStrings } from '../hooks/useWechatReadingStrings';
 import { getWechatReadingBookById, useWechatReadingStore } from '../state';
 
@@ -21,6 +23,7 @@ const BookListsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
 
+  const display = useSampleText(samplesEn);
   const s = useWechatReadingStrings();
   const { bindBack, bindTap } = useWechatReadingGestures();
   const user = useWechatReadingStore(st => st.user);
@@ -138,7 +141,7 @@ const BookListsPage: React.FC = () => {
                                 className={`flex h-full w-full flex-col items-center justify-center p-1 text-center ${book.coverColor || 'bg-(--app-c-tw-bg-gray-200)'}`}
                               >
                                 <span className="line-clamp-3 text-(--app-title-text-size-9) font-bold leading-tight text-(--app-c-tw-text-slate-800)">
-                                  {book.title}
+                                  {display(book.title)}
                                 </span>
                               </div>
                             )}

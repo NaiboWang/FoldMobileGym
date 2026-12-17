@@ -1,3 +1,5 @@
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useAlipayStrings } from '../hooks/useAlipayStrings';
 import React from 'react';
 import { IcUserAdd, IcAdd, IcSearch, IcBell, IcHeadphone, IcGift, IcAt, IcCard, IcTransfer, IcBroom } from '../res/icons';
@@ -39,6 +41,7 @@ export const MessagesPage: React.FC = () => {
   const { bindTap } = useAlipayGestures();
   const s = useAlipayStrings();
   const locale = useLocale();
+  const display = useSampleText(samplesEn, locale);
   const isEnglish = locale === 'en';
 
   const [query, setQuery] = React.useState('');
@@ -55,9 +58,9 @@ export const MessagesPage: React.FC = () => {
     if (!query) return sorted;
     const q = query.toLowerCase();
     return sorted.filter(c =>
-      c.name.toLowerCase().includes(q) || c.lastContent.toLowerCase().includes(q),
+      [c.name, c.lastContent, display(c.name), display(c.lastContent)].some(value => value.toLowerCase().includes(q)),
     );
-  }, [sorted, query]);
+  }, [sorted, query, display]);
 
   const totalUnread = React.useMemo(
     () => conversations.reduce((sum, c) => sum + computeUnread(c, chatHistory), 0),
@@ -161,11 +164,11 @@ export const MessagesPage: React.FC = () => {
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-gray-800">{conv.name}</span>
+                    <span className="text-sm font-medium text-gray-800">{display(conv.name)}</span>
                     <span className="text-xs text-gray-400">{formatConvTime(conv.lastTimestamp, isEnglish)}</span>
                   </div>
                   <div className="mt-0.5 flex items-center justify-between gap-2">
-                    <div className="text-xs text-gray-500 truncate">{conv.lastContent}</div>
+                    <div className="text-xs text-gray-500 truncate">{display(conv.lastContent)}</div>
                     {unread > 0 && (
                       <span className="bg-red-500 text-white text-[10px] rounded-full min-w-4 h-4 px-1 flex items-center justify-center leading-none shrink-0">
                         {conv.kind === 'box' && unread > 9 ? '9+' : unread}

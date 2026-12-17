@@ -61,7 +61,7 @@ export interface XActions {
   addReply: (postId: string, content: string) => void;
   sendMessage: (conversationId: string, content: string) => void;
 
-  /** Lazy load replies.json (huge); loader 内部 in-flight 去重。 */
+  /** 确保评论已加载， loader 内部 in-flight 去重。 */
   ensureRepliesLoaded: () => Promise<void>;
   _loadData: () => void;
 }
@@ -183,7 +183,7 @@ export const useXStore = createAppStoreWithActions<XState, XActions>(
 
     _loadData: () => {
       // Loader publishes an observable failure; never leak an unhandled boot rejection.
-      void preload().catch(() => {});
+      void preload({ includeReplies: true }).catch(() => {});
     },
   }),
   {

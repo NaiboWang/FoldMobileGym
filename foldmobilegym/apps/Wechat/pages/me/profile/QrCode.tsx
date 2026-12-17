@@ -1,4 +1,6 @@
 
+import { useLocale } from '@/os/locale';
+import { profileText } from '../../../res/profileText';
 import React, { useState, useEffect } from 'react';
 import { useWechatStrings } from '../../../hooks/useWechatStrings';
 import { useWechatStore } from '../../../state';
@@ -7,6 +9,7 @@ import QRCode from 'qrcode';
 export const MyQrCodePage = () => {
     const t = useWechatStrings();
     const user = useWechatStore(s => s.user);
+    const profile = profileText(user, useLocale());
     const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
     // 二维码显示尺寸
@@ -40,10 +43,10 @@ export const MyQrCodePage = () => {
                     />
                     <div className="flex min-w-0 flex-col justify-center overflow-hidden">
                         <div className="min-w-0 text-(--app-title-text-size-18) font-bold text-(--app-c-common-text-primary) leading-none mb-1 truncate">
-                            {user.name}
+                            {profile.name}
                         </div>
-                        <div className="min-w-0 text-(--app-chat-time-label-text-size) text-(--app-c-settings-item-chevron) font-normal leading-none truncate">
-                            {user.region}
+                        <div className="min-w-0 text-(--app-chat-time-label-text-size) text-(--app-c-settings-item-chevron) font-normal leading-tight break-words">
+                            {profile.region}
                         </div>
                     </div>
                 </div>

@@ -43,7 +43,7 @@ export const SetGenderPage = () => {
                     className="flex justify-between items-center px-4 py-4 border-b border-(--app-c-tw-border-gray-100) active:bg-(--app-c-tw-bg-gray-50) cursor-pointer"
                 >
                     <span className="text-(--app-chat-bubble-text-size) text-app-text">{t.common_male}</span>
-                    {gender === t.common_male && <IcCheck size={dimens.icSizeAction} className="text-app-primary" />}
+                    {gender === '男' && <IcCheck size={dimens.icSizeAction} className="text-app-primary" />}
                 </div>
                 <div 
                     {...bindTap<HTMLDivElement>(
@@ -53,7 +53,7 @@ export const SetGenderPage = () => {
                     className="flex justify-between items-center px-4 py-4 active:bg-(--app-c-tw-bg-gray-50) cursor-pointer"
                 >
                     <span className="text-(--app-chat-bubble-text-size) text-app-text">{t.common_female}</span>
-                    {gender === t.common_female && <IcCheck size={dimens.icSizeAction} className="text-app-primary" />}
+                    {gender === '女' && <IcCheck size={dimens.icSizeAction} className="text-app-primary" />}
                 </div>
             </div>
         </div>

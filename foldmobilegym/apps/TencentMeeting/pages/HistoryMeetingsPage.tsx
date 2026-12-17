@@ -1,3 +1,5 @@
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useTencentMeetingStrings } from '../hooks/useTencentMeetingStrings';
 import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { IcNavBack, IcMore, IcSearch, IcNavForward, IcClose } from '../res/icons';
@@ -87,7 +89,8 @@ export const HistoryMeetingsPage: React.FC = () => {
     const { bindBack, bindTap } = useMeetingGestures();
     const history = useMeetingStore(s => s.history);
     const inputRef = useRef<HTMLInputElement>(null);
-    const s = useTencentMeetingStrings();
+    const display = useSampleText(samplesEn);
+  const s = useTencentMeetingStrings();
     
     // 从 sessionStorage 恢复搜索状态
     const [searchText, setSearchText] = useState(() => {
@@ -269,7 +272,7 @@ export const HistoryMeetingsPage: React.FC = () => {
                                             </div>
                                             <div className="flex items-center gap-2 mb-1">
                                                 <span className="text-[16px] text-gray-900 font-medium truncate">
-                                                    {meeting.title}
+                                                    {display(meeting.title)}
                                                 </span>
                                                 {meeting.hasIcon && (
                                                     <div className="w-4 h-4 rounded-full bg-gray-500 border-2 border-gray-600 flex items-center justify-center">

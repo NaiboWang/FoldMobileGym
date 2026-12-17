@@ -50,6 +50,14 @@ describe('X media direct loading', () => {
     expect(html).not.toContain('/api/gw/proxy');
   });
 
+  it('keeps the timeline video height stable when replacing the placeholder with the player', async () => {
+    const { XVideo } = await import('../apps/X/components/XMedia');
+    for (const autoLoad of [false, true]) {
+      const html = renderToStaticMarkup(React.createElement(XVideo, { src: '/clip.mp4', autoLoad }));
+      expect(html).toMatch(/<div class="[^"]*min-h-\[200px\]/);
+    }
+  });
+
   it('renders twimg videos and posters directly before trying the proxy fallback', async () => {
     const { XVideo } = await import('../apps/X/components/XMedia');
     const src = 'https://video.twimg.com/ext_tw_video/sample.mp4';

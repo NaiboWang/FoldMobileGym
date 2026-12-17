@@ -1,6 +1,6 @@
 import type { strings } from './strings';
 
-// Complete UI dictionary; source menu data is deliberately not translated.
+// Display labels only. Checkout and saved orders use the original catalog.
 export const stringsEn: Record<keyof typeof strings, string> = {
   monthlySales: '{count} sold monthly', deliveryMinutes: 'About {count} min',
   reviewAll: 'All', reviewLatest: 'Latest', reviewPositive: 'Positive', reviewNegative: 'Negative', reviewMedia: 'With photos',
@@ -69,9 +69,14 @@ export const stringsEn: Record<keyof typeof strings, string> = {
   profileTitle: 'Me', demoAccount: 'Offline demo account', demoAccountHint: 'For foldable-screen interaction research; not connected to a real Meituan account.',
   ordersCreated: 'Orders created', offlineNotice: 'All dishes, prices, and addresses are simulated', orderItems: 'items',
   noResults: 'No matching shops', clear: 'Clear', items: 'items', freeDelivery: 'Minimum order ¥20',
-  shopOne: '大米先生 · 家常简餐', shopTwo: '轻食研习社', shopThree: '茶百道 · 甜品饮品', shopFour: 'Meituan Convenience · Demo Market',
-  dishOne: '香酥鸡排饭', dishTwo: '黑椒牛肉饭', dishThree: '经典双拼饭', dishFour: '鸡肉蔬菜轻食碗', dishFive: '鲜果酸奶杯', dishSix: '杨枝甘露',
-  dishSeven: 'Purified water 550ml', dishEight: 'Fresh milk 250ml', dishNine: 'Bananas 500g',
+  shopOne: 'Mr. Rice · Home Cooking', shopTwo: 'Salad Lab', shopThree: 'ChaPanda · Drinks & Desserts', shopFour: 'Meituan Convenience Store',
+  dishOne: 'Crispy Chicken Rice Bowl', dishTwo: 'Black Pepper Beef Rice Bowl', dishThree: 'Classic Combo Rice Bowl',
+  dishFour: 'Chicken & Veggie Bowl', dishFive: 'Fresh Fruit Yogurt Cup', dishSix: 'Mango Pomelo Sago',
+  dishSeven: 'Purified Water 550 ml', dishEight: 'Fresh Milk 250 ml', dishNine: 'Bananas 500 g',
+  chickenNote: 'Bestseller · Freshly fried chicken cutlet', beefNote: 'Black pepper beef with rice',
+  doubleNote: 'Two flavors in one bowl', saladNote: 'Chicken · Vegetables · Grains',
+  yogurtNote: 'Fresh fruit · Yogurt', mangoNote: 'Mango · Pomelo · Coconut milk', teaYogurtNote: 'Sweet and tangy',
+  waterNote: 'Single bottle', milkNote: 'Chilled fresh milk', bananaNote: 'Fresh fruit',
   reviewsTitle: 'Customer reviews', reviewsDisclaimer: 'These reviews are offline demo content', merchantTitle: 'Merchant information',
   merchantDisclaimer: 'Demo store; no real delivery service', merchantAddress: 'Demo neighborhood · simulated address',
   fulfillmentMethod: 'Fulfillment method', deliveryMode: 'Delivery', pickupMode: 'Pickup', pickupUnavailable: 'Pickup details are unavailable in this demo. No real order will be created.',

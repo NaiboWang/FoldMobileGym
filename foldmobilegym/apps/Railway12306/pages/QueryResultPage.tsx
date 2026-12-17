@@ -13,6 +13,8 @@ import { QuerySwapDialog } from '../components/QuerySwapDialog';
 import * as TimeService from '../../../os/TimeService';
 import { strings } from '../res/strings';
 import { stringsEn } from '../res/strings.en';
+import { useRailwayLabel } from '../hooks/useRailwayLabel';
+import { useLocale } from '../../../os/locale';
 import { useAppStrings } from '../../../os/useAppStrings';
 
 import type { TrainInfo } from '../types';
@@ -82,6 +84,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filter, onConfirm, returnFocu
   const panel = useRef<HTMLDivElement>(null), submitted = useRef(false);
   useRailwayDialogFocus(panel, returnFocus);
 
+  const display = useRailwayLabel();
   const s = useAppStrings(strings, stringsEn);
 
   // 切片 toggle 辅助函数
@@ -157,7 +160,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filter, onConfirm, returnFocu
                   className={tagCls(!!temp.trainGroupTypes?.includes(key))}
                   {...optionBinding('trainGroupTypes', key, !!temp.trainGroupTypes?.includes(key))}
                 >
-                  {label}
+                  {display(label)}
                 </button>
               ))}
             </div>
@@ -173,7 +176,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filter, onConfirm, returnFocu
                   className={tagCls(!!temp.seatTypes?.includes(opt))}
                   {...optionBinding('seatTypes', opt, !!temp.seatTypes?.includes(opt))}
                 >
-                  {opt}
+                  {display(opt)}
                 </button>
               ))}
             </div>
@@ -190,7 +193,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filter, onConfirm, returnFocu
                     className={tagCls(!!temp.fromStations?.includes(stn))}
                     {...optionBinding('fromStations', stn, !!temp.fromStations?.includes(stn))}
                   >
-                    {stn}
+                    {display(stn)}
                   </button>
                 ))}
               </div>
@@ -208,7 +211,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filter, onConfirm, returnFocu
                     className={tagCls(!!temp.toStations?.includes(stn))}
                     {...optionBinding('toStations', stn, !!temp.toStations?.includes(stn))}
                   >
-                    {stn}
+                    {display(stn)}
                   </button>
                 ))}
               </div>
@@ -234,7 +237,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filter, onConfirm, returnFocu
                   className={tagCls(!!temp.depTimeRanges?.includes(i))}
                   {...optionBinding('depTimeRanges', i, !!temp.depTimeRanges?.includes(i))}
                 >
-                  {tr.name} {tr.label}
+                  {display(tr.name)} {tr.label}
                 </button>
               ))}
             </div>
@@ -250,7 +253,7 @@ const FilterPanel: React.FC<FilterPanelProps> = ({ filter, onConfirm, returnFocu
                   className={tagCls(!!temp.arrTimeRanges?.includes(i))}
                   {...optionBinding('arrTimeRanges', i, !!temp.arrTimeRanges?.includes(i))}
                 >
-                  {tr.name} {tr.label}
+                  {display(tr.name)} {tr.label}
                 </button>
               ))}
             </div>
@@ -275,6 +278,7 @@ interface StopsTimelineProps {
 }
 
 const StopsTimeline: React.FC<StopsTimelineProps> = ({ stops, fromStation, toStation }) => {
+  const display = useRailwayLabel();
   // 找到出发站和到达站的索引
   const fromIdx = stops.findIndex(s => s.station_name === fromStation);
   const toIdx = stops.findIndex(s => s.station_name === toStation);
@@ -283,10 +287,10 @@ const StopsTimeline: React.FC<StopsTimelineProps> = ({ stops, fromStation, toSta
     <div className="border-t border-gray-100">
       {/* 表头 */}
       <div className="flex items-center py-2 text-[12px] text-gray-400 font-medium bg-[#F8FAFB] pr-4">
-        <div className="w-[110px] pl-6">站名</div>
-        <div className="flex-1 text-center">到时</div>
-        <div className="flex-1 text-center">发时</div>
-        <div className="w-[50px] text-right">停留</div>
+        <div className="w-[110px] pl-6">{display('站名')}</div>
+        <div className="flex-1 text-center">{display('到时')}</div>
+        <div className="flex-1 text-center">{display('发时')}</div>
+        <div className="w-[50px] text-right">{display('停留')}</div>
       </div>
       {/* 站点列表 */}
       <div className="max-h-[320px] overflow-y-auto no-scrollbar">
@@ -333,7 +337,7 @@ const StopsTimeline: React.FC<StopsTimelineProps> = ({ stops, fromStation, toSta
               {/* 站点信息 */}
               <div className="flex-1 flex items-center py-1.5 pr-4">
                 <div className={`w-[84px] text-[13px] ${textColor} ${fontWeight} truncate`}>
-                  {st.station_name}
+                  {display(st.station_name)}
                 </div>
                 <div className={`flex-1 text-center text-[13px] ${textColor} ${fontWeight}`}>
                   {st.arrive_time === '----' ? '----' : st.arrive_time}
@@ -342,7 +346,7 @@ const StopsTimeline: React.FC<StopsTimelineProps> = ({ stops, fromStation, toSta
                   {st.start_time === '----' ? '----' : st.start_time}
                 </div>
                 <div className={`w-[50px] text-right text-[13px] ${textColor}`}>
-                  {st.arrive_time === '----' || st.start_time === '----' ? '-----' : stopMin}
+                  {st.arrive_time === '----' || st.start_time === '----' ? '-----' : display(stopMin)}
                 </div>
               </div>
             </div>
@@ -377,7 +381,9 @@ const TrainCard: React.FC<TrainCardProps> = React.memo(({
   onSelectSeat,
   bindTap, bookingEnabled,
 }) => {
+  const display = useRailwayLabel();
   const s = useAppStrings(strings, stringsEn);
+  const isEnglish = useLocale() === 'en';
   const availableSeats = train.seats.filter(seat => seat.count > 0 && seat.price > 0);
   const allPricedSeats = train.seats.filter(seat => seat.price > 0);
   const minAvailablePrice = availableSeats.length > 0
@@ -412,7 +418,7 @@ const TrainCard: React.FC<TrainCardProps> = React.memo(({
       {train.tags && train.tags.length > 0 && (
         <div className="absolute top-0 left-0 flex z-10">
           {train.tags.map(tag => (
-            <span key={tag} className="text-[10px] text-app-accent bg-[#FFF3DF] px-1.5 py-0.5 rounded-br-lg font-medium leading-none">{tag}</span>
+            <span key={tag} className="text-[10px] text-app-accent bg-[#FFF3DF] px-1.5 py-0.5 rounded-br-lg font-medium leading-none">{display(tag)}</span>
           ))}
         </div>
       )}
@@ -425,8 +431,8 @@ const TrainCard: React.FC<TrainCardProps> = React.memo(({
         <div className="w-[66px]">
           <div className="text-[22px] font-semibold text-black leading-none mb-0.5">{train.departTime}</div>
           <div className="text-[11px] text-gray-600 flex items-center gap-0.5">
-            {train.fromType && <span className={getStationTypeBadge(train.fromType)}>{train.fromType}</span>}
-            <span className="truncate">{train.fromStation}</span>
+            {train.fromType && <span className={getStationTypeBadge(train.fromType)}>{display(train.fromType)}</span>}
+            <span className="truncate">{display(train.fromStation)}</span>
           </div>
         </div>
 
@@ -442,7 +448,7 @@ const TrainCard: React.FC<TrainCardProps> = React.memo(({
             {train.quiet && <span className="text-[9px] text-app-accent bg-[#FFF3E0] px-0.5 py-[1px] rounded leading-none">{s.tag_quiet}</span>}
           </div>
           <div className="text-[10px] text-gray-400 flex items-center justify-center gap-0.5">
-            <span>{train.duration}</span>
+            <span>{display(train.duration)}</span>
             <IcExpand
               size={10}
               className={`${showStops ? 'rotate-180' : ''}`}
@@ -458,8 +464,8 @@ const TrainCard: React.FC<TrainCardProps> = React.memo(({
             {train.nextDay && <span className="text-[9px] text-app-accent align-top ml-0.5">+1</span>}
           </div>
           <div className="text-[11px] text-gray-600 flex items-center justify-end gap-0.5">
-            {train.toType && <span className={getStationTypeBadge(train.toType)}>{train.toType}</span>}
-            <span className="truncate">{train.toStation}</span>
+            {train.toType && <span className={getStationTypeBadge(train.toType)}>{display(train.toType)}</span>}
+            <span className="truncate">{display(train.toStation)}</span>
           </div>
         </div>
 
@@ -485,7 +491,7 @@ const TrainCard: React.FC<TrainCardProps> = React.memo(({
             const canWL = seat.count <= 0 && seat.canWaitlist;
             return (
               <div key={seat.type} className="text-[11px] flex items-center gap-0.5 min-w-[72px]">
-                <span className="text-gray-600">{seat.type}</span>
+                <span className="text-gray-600">{display(seat.type)}</span>
                 {train.saleTime ? (
                   <span className="text-gray-400">*</span>
                 ) : seat.count > 0 ? (
@@ -506,7 +512,7 @@ const TrainCard: React.FC<TrainCardProps> = React.memo(({
         </div>
         {train.saleTime && (
           <div className="px-3 pb-1.5">
-            <span className="text-[11px] text-app-accent font-medium">{train.saleTime}起售</span>
+            <span className="text-[11px] text-app-accent font-medium">{train.saleTime} {display('起售')}</span>
           </div>
         )}
         </>
@@ -523,12 +529,12 @@ const TrainCard: React.FC<TrainCardProps> = React.memo(({
               <div key={seat.type} className={`border-b border-[#EEF2F6] last:border-b-0 bg-app-surface ${hasBerth ? 'pb-1.5' : ''}`}>
                 {/* 主行 */}
                 <div className="h-(--app-seat-detail-row-height) px-3 flex items-center">
-                  <span className="w-12 text-[16px] font-medium text-[#2D3542]">{seat.type}</span>
+                  <span className="w-12 text-[16px] font-medium text-[#2D3542]">{display(seat.type)}</span>
                   <span className="text-[16px] text-[#D68A2A]">¥{seat.price}</span>
                   {/* 折扣标签 */}
                   {seat.discount && seat.discount < 100 && (
                     <span className="ml-1.5 text-[11px] text-app-text-muted border border-[#DDD] rounded px-1 py-[1px] leading-none">
-                      {seat.discount % 10 === 0 ? `${seat.discount / 10}${s.seat_discount_suffix}` : `${seat.discount / 10}${s.seat_discount_suffix}`}
+                      {isEnglish ? `${100 - seat.discount}% off` : `${seat.discount / 10}${s.seat_discount_suffix}`}
                     </span>
                   )}
                   <span className={`flex-1 text-right text-[16px] mr-3 ${bookable ? 'text-[#3FAE6E]' : waitlistable ? 'text-[#B9C0CA]' : 'text-[#B9C0CA]'}`}>
@@ -564,7 +570,7 @@ const TrainCard: React.FC<TrainCardProps> = React.memo(({
                     {seat.berthPrices!.map((bp, bpIdx) => (
                       <span key={bp.position} className="flex items-center">
                         {bpIdx > 0 && <span className="mx-1.5 text-[#DDD]">|</span>}
-                        <span>{bp.position}</span>
+                        <span>{display(bp.position)}</span>
                         <span className="ml-0.5">¥{bp.price}</span>
                       </span>
                     ))}
@@ -582,12 +588,12 @@ const TrainCard: React.FC<TrainCardProps> = React.memo(({
           {stopsLoading ? (
             <div className="flex items-center justify-center py-3">
               <IcLoader size={16} className="text-app-primary animate-spin" />
-              <span className="text-[11px] text-gray-400 ml-1">加载中...</span>
+              <span className="text-[11px] text-gray-400 ml-1">{display('加载中...')}</span>
             </div>
           ) : stops.length > 0 ? (
             <StopsTimeline stops={stops} fromStation={train.fromStation} toStation={train.toStation} />
           ) : (
-            <div className="text-center text-[11px] text-gray-400 py-3">暂无经停信息</div>
+            <div className="text-center text-[11px] text-gray-400 py-3">{display('暂无经停信息')}</div>
           )}
         </div>
       )}
@@ -617,6 +623,7 @@ export const QueryResultPage: React.FC<{ isActive?: boolean }> = ({ isActive = t
   const setDate = useRailwayStore(s => s.setDate);
   const swapStations = useRailwayStore(s => s.swapStations);
   const { bindBack, bindTap, go, back } = useRailwayGestures();
+  const display = useRailwayLabel();
   const s = useAppStrings(strings, stringsEn);
   const [searchParams] = useSearchParams();
   const location = useLocation(), activityId = useActivityId();
@@ -800,9 +807,9 @@ export const QueryResultPage: React.FC<{ isActive?: boolean }> = ({ isActive = t
             className="text-white text-lg font-medium flex items-center gap-1 active:opacity-60"
             {...bindTap('query.swap.open', { params: { tab: activeTab }, beforeTrigger: () => { dialogOpener.current = document.activeElement as HTMLElement | null; } })}
           >
-            {from}
+            {display(from)}
             <span className="text-white/80 text-sm">&lt;&gt;</span>
-            {to}
+            {display(to)}
           </button>
           {activeTab === 'transfer' ? (
             <span className="text-white text-xs">{s.query_customize_transfer}</span>
@@ -897,7 +904,7 @@ export const QueryResultPage: React.FC<{ isActive?: boolean }> = ({ isActive = t
                   className={`flex-shrink-0 text-xs px-3 py-1 rounded border ${filter.stationFilter === stn ? 'bg-app-primary text-white border-app-primary' : 'text-gray-500 border-app-border bg-[#F8F9FA]'}`}
                   onClick={() => { setFilter(f => ({ ...f, stationFilter: f.stationFilter === stn ? undefined : stn })); setExpandedTrainIndex(null); }}
                 >
-                  {stn}
+                  {display(stn)}
                 </button>
               ))}
             </div>
@@ -933,7 +940,7 @@ export const QueryResultPage: React.FC<{ isActive?: boolean }> = ({ isActive = t
             {!loading && trains.length === 0 && !error && (
               <div className="flex flex-col items-center justify-center py-16 px-6 text-center">
                 <span className="text-gray-500 text-sm leading-6">
-                  {s.query_empty_direct.replace('{from}', from).replace('{to}', to)}
+                  {s.query_empty_direct.replace('{from}', display(from)).replace('{to}', display(to))}
                 </span>
                 <span className="mt-2 text-gray-400 text-sm leading-6">
                   {s.query_empty_direct_hint}
@@ -965,8 +972,8 @@ export const QueryResultPage: React.FC<{ isActive?: boolean }> = ({ isActive = t
               <div className="mx-3 mt-2 mb-4 bg-app-surface rounded-2xl p-4 shadow-sm">
                 <div className="text-gray-800 font-medium mb-2">{s.warm_tip_label}</div>
                 <div className="text-sm text-gray-600 space-y-1">
-                  <div>1.显示的票价均为折扣后的最低执行票价，点击 <span className="text-app-primary">查看公布票价</span>。</div>
-                  <div>2.如因运力原因或其他不可控因素导致列车调度调整时，当前车型可能会发生变动。</div>
+                  <div>{display('1.显示的票价均为折扣后的最低执行票价，点击')} <span className="text-app-primary">{display('查看公布票价')}</span>{display('。')}</div>
+                  <div>{display('2.如因运力原因或其他不可控因素导致列车调度调整时，当前车型可能会发生变动。')}</div>
                 </div>
               </div>
             )}
@@ -987,26 +994,26 @@ export const QueryResultPage: React.FC<{ isActive?: boolean }> = ({ isActive = t
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="text-2xl font-bold">{plan.leg1.departTime}</div>
-                    <div className="text-xs text-gray-500">{plan.leg1.fromStation}</div>
+                    <div className="text-xs text-gray-500">{display(plan.leg1.fromStation)}</div>
                   </div>
                   <div className="flex-1 px-2 text-center relative">
-                    <div className="text-[10px] text-green-600 mb-1">{s.transfer_total_prefix}{plan.totalDuration}</div>
+                    <div className="text-[10px] text-green-600 mb-1">{s.transfer_total_prefix}{display(plan.totalDuration)}</div>
                     <div className="flex items-center justify-center gap-1">
                       <span className="text-[10px] text-gray-400">{plan.leg1.arriveTime}{s.transfer_arrive_suffix}</span>
                       <div className="h-px flex-1 bg-gray-200 relative">
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-app-surface border border-gray-300 rounded-full px-2 py-0.5 text-[10px]">{plan.transferStation}</div>
+                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-app-surface border border-gray-300 rounded-full px-2 py-0.5 text-[10px]">{display(plan.transferStation)}</div>
                       </div>
                       <span className="text-[10px] text-gray-400">{plan.leg2.departTime}{s.transfer_depart_suffix}</span>
                     </div>
                     <div className="flex items-center justify-between mt-1 text-[10px] text-gray-400">
-                      <span>{plan.leg1.trainNo} {plan.leg1.quiet ? '静' : ''}</span>
+                      <span>{plan.leg1.trainNo} {plan.leg1.quiet ? s.tag_quiet : ''}</span>
                       <span className="text-gray-300">{s.transfer_seat_change}</span>
-                      <span>{plan.leg2.trainNo} {plan.leg2.quiet ? '静' : ''}</span>
+                      <span>{plan.leg2.trainNo} {plan.leg2.quiet ? s.tag_quiet : ''}</span>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-2xl font-bold">{plan.leg2.arriveTime}</div>
-                    <div className="text-xs text-gray-500">{plan.leg2.toStation}</div>
+                    <div className="text-xs text-gray-500">{display(plan.leg2.toStation)}</div>
                   </div>
                 </div>
                 {/* 座位信息 */}
@@ -1018,7 +1025,7 @@ export const QueryResultPage: React.FC<{ isActive?: boolean }> = ({ isActive = t
                         <span className="text-gray-500 w-6">{legNum}{s.transfer_leg_suffix}</span>
                         {leg.seats.map(seat => (
                           <span key={seat.type}>
-                            {seat.type}{' '}
+                            {display(seat.type)}{' '}
                             {seat.count === 0 ? <span className="text-gray-400">{s.seat_none}</span> :
                               <span className="text-green-600">{seat.count > 99 ? s.seat_available_short : `${seat.count}${s.seat_count_suffix}`}</span>}
                           </span>

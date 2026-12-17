@@ -1,6 +1,8 @@
 
 import React from 'react';
 import { dimens } from '../res/dimens';
+import { useLocale } from '@/os/locale';
+import { profileText } from '../res/profileText';
 import { useWechatStrings } from '../hooks/useWechatStrings';
 import { IcUserAdd, IcContacts, IcTag, IcFolder } from '../res/icons';
 import { useWechatStore } from '../state';
@@ -30,6 +32,7 @@ const ContactItem: React.FC<{
 );
 
 const Contacts: React.FC = () => {
+  const locale = useLocale();
   const t = useWechatStrings();
   const { bindTap } = useWechatGestures();
   const contacts = useWechatStore(s => s.contacts);
@@ -110,7 +113,7 @@ const Contacts: React.FC = () => {
               {group.map(contact => (
                 <ContactItem 
                   key={contact.wxid} 
-                  name={contact.name} 
+                  name={profileText(contact, locale).name}
                   avatar={contact.avatar} 
                   tapProps={bindTap<HTMLDivElement>('userProfile.open', { params: { id: contact.wxid } })}
                 />

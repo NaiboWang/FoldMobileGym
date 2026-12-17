@@ -10,6 +10,8 @@ import { NinePatch } from '../../../os/ui/ninepatch/NinePatch';
 import { SendArrowIcon } from '../res/icons';
 import { strings } from '../res/strings';
 import { stringsEn } from '../res/strings.en';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useAppStrings } from '@/os/useAppStrings';
 import { useSmsGestures } from '../hooks/useSmsGestures';
 import { useSmsComposeOwner } from '../hooks/useSmsComposeOwner';
@@ -26,7 +28,8 @@ const Bubble: React.FC<{
     status?: string;
 }> = ({ messageId, outgoing, content, timestamp, status }) => {
     const { themeService, version } = useTheme();
-    const s = useAppStrings(strings, stringsEn);
+    const display = useSampleText(samplesEn);
+  const s = useAppStrings(strings, stringsEn);
     const statusKey = smsMessageStatusKey(status);
     const bubbleCls = outgoing
         ? 'bg-app-primary text-white rounded-2xl rounded-tr-md'
@@ -46,13 +49,13 @@ const Bubble: React.FC<{
                     src={themedBg}
                     className={`max-w-[78%] text-[15px] leading-relaxed ${bubbleCls.replace(outgoing ? 'bg-app-primary' : 'bg-app-surface', 'bg-transparent')}`}
                 >
-                    <div className="px-4 py-2.5 whitespace-pre-wrap [overflow-wrap:anywhere]">{content}</div>
+                    <div className="px-4 py-2.5 whitespace-pre-wrap [overflow-wrap:anywhere]">{display(content)}</div>
                 </NinePatch>
             ) : (
-                <div className={`max-w-[78%] px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] ${bubbleCls}`}>{content}</div>
+                <div className={`max-w-[78%] px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] ${bubbleCls}`}>{display(content)}</div>
             )}
             <div className="mt-1 text-[11px] text-gray-400 flex items-center gap-2">
-                <span>{timestamp}</span>
+                <span>{timestamp.replace(/^昨天/, display('昨天'))}</span>
                 {outgoing && statusKey && <span data-sms-message-status={status}>{s[statusKey]}</span>}
             </div>
         </div>
@@ -72,7 +75,8 @@ export const ConversationDetailPage: React.FC = () => {
         () => conversationId ? (messagesByConversationId[conversationId] ?? []) : [],
         [messagesByConversationId, conversationId],
     );
-    const s = useAppStrings(strings, stringsEn);
+    const display = useSampleText(samplesEn);
+  const s = useAppStrings(strings, stringsEn);
 
     const draft = useSmsStore(state => conversationId ? state.conversationDrafts?.[conversationId] : undefined);
     const updateDraft = useSmsStore(state => state.updateConversationDraft);
@@ -148,7 +152,7 @@ export const ConversationDetailPage: React.FC = () => {
                 </button>
                 <span className="sms-detail-avatar" aria-hidden="true"><IcUser size={21} /></span>
                 <div className="sms-detail-header-copy flex-1 min-w-0 text-center">
-                    <div className="text-[16px] font-medium text-app-text truncate">{conversation?.sender ?? s.app_name}</div>
+                    <div className="text-[16px] font-medium text-app-text truncate">{display(conversation?.sender ?? s.app_name)}</div>
                     <div data-sms-recipient-number className="text-[12px] text-app-text-muted break-all">{conversation.phoneNumber ?? s.conversation_number_unavailable}</div>
                 </div>
                 <div className="sms-detail-actions" aria-hidden="true">

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import type { Alarm } from '../types';
 import { strings } from '../res/strings';
 import { stringsEn } from '../res/strings.en';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useAppStrings } from '../../../os/useAppStrings';
 import { useClockGestures } from '../hooks/useClockGestures';
 import { useAlarmRuntime } from '../alarmRuntime';
@@ -22,6 +24,7 @@ const AlarmItem: React.FC<{
   onEdit?: () => void;
 }> = ({ alarm, selectionMode, selected, onToggle, onSelectToggle, onSelectionStart, onEdit }) => {
   const s = useAppStrings(strings, stringsEn);
+  const display = useSampleText(samplesEn);
   const { bindLongPress, bindTap } = useClockGestures();
 
   return (
@@ -45,7 +48,7 @@ const AlarmItem: React.FC<{
         <span className="clock-alarm-time text-[26px] font-medium text-app-text">{formatAlarmTime(alarm.hour, alarm.minute)}</span>
         <span className="text-[15px] text-gray-400">
           {getRepeatLabel(alarm.repeat, s)}
-          {alarm.note ? `｜${alarm.note}` : ''}
+          {alarm.note ? `｜${display(alarm.note)}` : ''}
         </span>
       </button>
       {selectionMode ? (
@@ -62,13 +65,14 @@ const AlarmItem: React.FC<{
 };
 
 const AlarmRingingEntry: React.FC = () => {
+  const display = useSampleText(samplesEn);
   const occurrences=useAlarmRuntime(state=>state.occurrences),s=useAppStrings(strings,stringsEn),{bindTap}=useClockGestures();
   const active=useAlarmInteractionOwner('alarm-ringing-entry');
   return <>{occurrences.map(occurrence=>{
     const props=bindTap('alarm.ringing.open',{params:{ringId:occurrence.id}});
     return <button key={occurrence.id} type="button" className="mx-4 mb-3 rounded-2xl bg-app-surface border border-app-primary p-4 text-app-primary text-left" {...props}
       onClick={event=>{if(active()&&useAlarmRuntime.getState().occurrences.some(item=>item.id===occurrence.id))props.onClick?.(event);}}>
-      {s.alarm_ringing_title} · {formatAlarmTime(occurrence.alarm.hour,occurrence.alarm.minute)}{occurrence.alarm.note?` · ${occurrence.alarm.note}`:''}
+      {s.alarm_ringing_title} · {formatAlarmTime(occurrence.alarm.hour,occurrence.alarm.minute)}{occurrence.alarm.note?` · ${display(occurrence.alarm.note)}`:''}
     </button>;
   })}</>;
 };

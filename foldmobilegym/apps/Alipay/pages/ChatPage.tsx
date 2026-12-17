@@ -1,3 +1,5 @@
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useAlipayStrings } from '../hooks/useAlipayStrings';
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -52,6 +54,7 @@ export const ChatPage: React.FC = () => {
   React.useEffect(() => {
     if (convId) markConversationRead(convId);
   }, [convId, markConversationRead]);
+  const display = useSampleText(samplesEn, locale);
   const title = conv?.name || contactData?.name || s.chat;
   const peerAvatar = conv?.avatar || contactData?.avatar || '';
   const history = React.useMemo(() => {
@@ -95,7 +98,7 @@ export const ChatPage: React.FC = () => {
             <button {...bindBack<HTMLButtonElement>()} className="mr-2">
               <IcNavBack size={24} className="text-gray-900" />
             </button>
-            <span className="text-lg font-medium text-gray-900">{title}</span>
+            <span className="text-lg font-medium text-gray-900">{display(title)}</span>
           </div>
           <button>
             <IcMoreHorizontal size={24} className="text-gray-900" />
@@ -119,7 +122,7 @@ export const ChatPage: React.FC = () => {
               {isMe ? (
                 <div className="flex items-start justify-end mb-4">
                   <div className="bg-app-primary p-3 rounded-xl rounded-tr-none max-w-[70%] shadow-sm mr-3">
-                    <div className="text-base text-white">{msg.content}</div>
+                    <div className="text-base text-white">{display(msg.content)}</div>
                   </div>
                   <div className="w-10 h-10 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                     <DefaultAvatar iconSize={20} />
@@ -138,7 +141,7 @@ export const ChatPage: React.FC = () => {
                     )}
                   </button>
                   <div className="bg-app-surface p-3 rounded-xl rounded-tl-none max-w-[70%] shadow-sm">
-                    <div className="text-base text-gray-900">{msg.content}</div>
+                    <div className="text-base text-gray-900">{display(msg.content)}</div>
                   </div>
                 </div>
               )}

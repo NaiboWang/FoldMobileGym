@@ -2,6 +2,7 @@ import { useRedBookStrings } from '../hooks/useRedBookStrings';
 import React from 'react';
 import { IcNavBack, IcCheck } from '../res/icons';
 const ChevronLeft = IcNavBack, Check = IcCheck;
+import { useLocale } from '../locale';
 import { useRedBookStore } from '../state';
 import { useShallow } from 'zustand/react/shallow';
 import { useRedBookGestures } from '../hooks/useRedBookGestures';
@@ -29,7 +30,8 @@ const LanguageSettingsPage: React.FC = () => {
   const { bindBack, bindTap } = useRedBookGestures();
   const { settings, updateSettings } = useRedBookStore(useShallow(s => ({ settings: s.settings, updateSettings: s.updateSettings })));
   const s = useRedBookStrings();
-  const selectedLanguage = settings.language;
+  const locale = useLocale();
+  const selectedLanguage = settings.language ?? (locale === 'en' ? 'en-US' : 'zh-CN');
   const [draftLanguage, setDraftLanguage] = React.useState(selectedLanguage);
 
   React.useEffect(() => {

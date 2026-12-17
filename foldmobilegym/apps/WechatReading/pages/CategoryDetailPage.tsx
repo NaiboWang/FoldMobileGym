@@ -4,6 +4,8 @@ import { IcNavBack, IcExpand, IcUser } from '../res/icons';
 import { dimens } from '../res/dimens';
 import { WECHAT_READING_CONFIG } from '../data';
 import { useWechatReadingGestures } from '../hooks/useWechatReadingGestures';
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useWechatReadingStrings } from '../hooks/useWechatReadingStrings';
 import { BOOK_BADGE_COLOR_MAP } from '../constants';
 import { formatWechatReadingCount } from '../utils/localization';
@@ -27,6 +29,7 @@ const SUB_ALL = '__all__';
 const CategoryDetailPage: React.FC = () => {
   const { categoryName } = useParams<{ categoryName: string }>();
   const { bindBack, bindTap } = useWechatReadingGestures();
+  const display = useSampleText(samplesEn);
   const s = useWechatReadingStrings();
   const locale = useLocale();
 
@@ -110,19 +113,19 @@ const CategoryDetailPage: React.FC = () => {
               {/* Cover */}
               <div className={`w-24 aspect-[2/3] rounded shrink-0 relative overflow-hidden shadow-sm ${book.coverColor || 'bg-(--app-c-tw-bg-gray-200)'}`}>
                 {book.cover ? (
-                  <img src={book.cover} alt={book.title} className="w-full h-full object-cover" />
+                  <img src={book.cover} alt={display(book.title)} className="w-full h-full object-cover" />
                 ) : (
                   <div className="absolute inset-0 p-2 flex flex-col items-center justify-center text-center">
-                    <span className="text-xs font-bold opacity-90 text-(--app-c-tw-text-slate-900) leading-tight">{book.title}</span>
-                    <span className="text-[8px] text-(--app-c-tw-text-slate-500) mt-0.5">{book.author}</span>
+                    <span className="text-xs font-bold opacity-90 text-(--app-c-tw-text-slate-900) leading-tight">{display(book.title)}</span>
+                    <span className="text-[8px] text-(--app-c-tw-text-slate-500) mt-0.5">{display(book.author)}</span>
                   </div>
                 )}
               </div>
 
               {/* Info */}
               <div className="flex-1 min-w-0 flex flex-col justify-center">
-                <h3 className="text-base font-bold text-(--app-c-tw-text-slate-900) leading-snug line-clamp-2">{book.title}</h3>
-                <div className="text-sm text-(--app-c-tw-text-gray-500) mt-1">{book.author}</div>
+                <h3 className="text-base font-bold text-(--app-c-tw-text-slate-900) leading-snug line-clamp-2">{display(book.title)}</h3>
+                <div className="text-sm text-(--app-c-tw-text-gray-500) mt-1">{display(book.author)}</div>
                 <div className="flex items-center gap-1 mt-2">
                   <span className="text-sm text-(--app-c-tw-text-gray-500)">{s.reading_recommendation_value} {book.recommendedValue}%</span>
                   {tag && (

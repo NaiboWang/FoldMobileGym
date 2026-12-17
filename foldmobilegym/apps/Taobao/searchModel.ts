@@ -1,3 +1,5 @@
+import { englishCatalogText } from './catalogLocale';
+
 export type TaobaoSearchSort = 'default' | 'sales';
 
 interface SearchableTaobaoProduct {
@@ -18,7 +20,10 @@ export function filterAndSortTaobaoProducts<T extends SearchableTaobaoProduct>(
 ): T[] {
   const term = query.trim().toLocaleLowerCase();
   const filtered = term
-    ? products.filter(product => `${product.title}${product.shop}${product.tag}`.toLocaleLowerCase().includes(term))
+    ? products.filter(product => {
+      const fields = [product.title, product.shop, product.tag];
+      return [fields.join(''), ...fields.map(englishCatalogText)].join(' ').toLocaleLowerCase().includes(term);
+    })
     : [...products];
 
   if (sort === 'default') return filtered;

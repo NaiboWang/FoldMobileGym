@@ -111,7 +111,7 @@ const initialState: RedBookStoreState = {
   searchHistory: [...REDBOOK_CONFIG.searchHistory],
   hotSearch: [...REDBOOK_CONFIG.hotSearch],
   guessYouLike: [...REDBOOK_CONFIG.guessYouLike],
-  settings: { ...REDBOOK_CONFIG.settings },
+  settings: { ...REDBOOK_CONFIG.settings, language: null },
   storage: { ...REDBOOK_CONFIG.storage },
   // `_temp` 直接在 TS 里初始化，不进 defaults.json——
   // 它是 ephemeral 运行时导航状态，不属于"可替换 base data"。

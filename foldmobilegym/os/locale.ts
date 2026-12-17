@@ -44,6 +44,7 @@ export function useLocale(): Locale {
   return useSyncExternalStore(
     subscribeLocale,
     getLocale,
+    getLocale,
   );
 }
 

@@ -1,3 +1,5 @@
+import { useSampleText } from '@/os/useSampleText';
+import { samplesEn } from '../res/samples.en';
 import { useTencentMeetingStrings } from '../hooks/useTencentMeetingStrings';
 import React from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -19,7 +21,8 @@ export const MeetingDetailPage: React.FC = () => {
     const user = useMeetingStore(s => s.user);
     const currentScheduledMeeting = useMeetingStore(s => s.currentScheduledMeeting);
     const cancelScheduledMeeting = useMeetingStore(s => s.cancelScheduledMeeting);
-    const s = useTencentMeetingStrings();
+    const display = useSampleText(samplesEn);
+  const s = useTencentMeetingStrings();
     const [searchParams] = useSearchParams();
     const showActions = searchParams.get('dialog') === 'actions';
 
@@ -67,7 +70,7 @@ export const MeetingDetailPage: React.FC = () => {
             <div className="flex-1 overflow-y-auto no-scrollbar" data-scroll-container="main" data-scroll-direction="vertical">
                 {/* 会议主题 */}
                 <div className="bg-app-surface px-4 py-5">
-                    <h2 data-benchmark-meeting-fact="subject" className="text-xl font-medium text-gray-900 mb-1">{meeting.title}</h2>
+                    <h2 data-benchmark-meeting-fact="subject" className="text-xl font-medium text-gray-900 mb-1">{display(meeting.title)}</h2>
                     <span className="text-blue-600 text-[14px]">{s.meeting_detail_add_note}</span>
                 </div>
 
@@ -114,7 +117,7 @@ export const MeetingDetailPage: React.FC = () => {
                         <div className="flex flex-col">
                             <span className="text-[12px] text-gray-500">{s.meeting_detail_organizer}</span>
                             <div className="flex items-center gap-1 mt-0.5">
-                                <span className="text-[15px] text-gray-900">{user.name}</span>
+                                <span className="text-[15px] text-gray-900">{display(user.name)}</span>
                                 <div className="w-4 h-4 rounded-full bg-blue-500 flex items-center justify-center">
                                     <span className="text-white text-[10px]">👍</span>
                                 </div>
