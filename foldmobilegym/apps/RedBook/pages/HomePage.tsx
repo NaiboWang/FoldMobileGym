@@ -1,3 +1,5 @@
+import { samplePostText } from '../res/samples.en';
+import { useRedBookSampleText } from '../hooks/useSampleText';
 import { useRedBookStrings } from '../hooks/useRedBookStrings';
 import React, { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -72,9 +74,10 @@ const NoteItemImpl: React.FC<{ note: Note; showTime?: boolean }> = ({ note, show
   const author = useRedBookAuthor(note.authorId);
   const isLiked = useIsNoteLiked(note.id);
   const s = useRedBookStrings();
+  const sampleText = useRedBookSampleText();
   const hasCoverImage = !!(note.images && note.images[0]);
   const showTextCard = !hasCoverImage && !note.video;
-  const textCardValue = note.content || note.title || s.write_a_post;
+  const textCardValue = note.content || samplePostText(note.id, 'title', note.title, sampleText) || s.write_a_post;
 
   if (!author) return null;
 
@@ -134,7 +137,7 @@ const NoteItemImpl: React.FC<{ note: Note; showTime?: boolean }> = ({ note, show
           <>
             <img
               src={note.images[0]}
-              alt={note.title}
+              alt={samplePostText(note.id, 'title', note.title, sampleText)}
               className="w-full h-auto object-contain block"
               loading="lazy"
             />
@@ -153,7 +156,7 @@ const NoteItemImpl: React.FC<{ note: Note; showTime?: boolean }> = ({ note, show
       <div className="p-2.5">
         {note.title && (
           <h3 className="text-[14px] font-bold leading-[1.4] line-clamp-2 mb-2 text-app-text">
-              {note.title}
+              {samplePostText(note.id, 'title', note.title, sampleText)}
           </h3>
         )}
         <div className="flex items-center justify-between">
@@ -163,7 +166,7 @@ const NoteItemImpl: React.FC<{ note: Note; showTime?: boolean }> = ({ note, show
             >
                 <img src={author.avatar} className="w-5 h-5 rounded-full bg-gray-200 object-cover flex-shrink-0" />
                 <div className="flex flex-col min-w-0">
-                    <span className="text-[11px] text-[#666] truncate leading-tight">{author.name}</span>
+                    <span className="text-[11px] text-[#666] truncate leading-tight">{sampleText(author.name)}</span>
                     {showTime && (
                         <span className="text-[10px] text-app-text-muted truncate leading-tight scale-90 origin-left mt-0.5">
                             {formatTime(note.createdAt, s)}
@@ -206,9 +209,10 @@ const FollowNoteItemImpl: React.FC<{ note: Note }> = ({ note }) => {
     const author = useRedBookAuthor(note.authorId);
     const isFollowing = useIsFollowingUser(note.authorId);
     const s = useRedBookStrings();
+    const sampleText = useRedBookSampleText();
     const hasCoverImage = !!(note.images && note.images[0]);
     const showTextCard = !hasCoverImage && !note.video;
-    const textCardValue = note.content || note.title || s.write_a_post;
+    const textCardValue = note.content || samplePostText(note.id, 'title', note.title, sampleText) || s.write_a_post;
 
     if (!author) return null;
 
@@ -221,7 +225,7 @@ const FollowNoteItemImpl: React.FC<{ note: Note }> = ({ note }) => {
                 >
                     <img src={author.avatar} className="w-8 h-8 rounded-full bg-gray-200 object-cover" />
                     <div>
-                        <div className="text-[14px] font-medium text-app-text">{author.name}</div>
+                        <div className="text-[14px] font-medium text-app-text">{sampleText(author.name)}</div>
                         <div className="text-[11px] text-app-text-muted">{formatTime(note.createdAt, s)}</div>
                     </div>
                 </div>
@@ -258,7 +262,7 @@ const FollowNoteItemImpl: React.FC<{ note: Note }> = ({ note }) => {
                     <div className="w-full h-32 flex items-center justify-center text-gray-400 text-xs">{s.no_image}</div>
                 )}
             </div>
-            {note.title && <h3 className="text-[15px] font-bold leading-[1.4] mb-2 text-app-text">{note.title}</h3>}
+            {note.title && <h3 className="text-[15px] font-bold leading-[1.4] mb-2 text-app-text">{samplePostText(note.id, 'title', note.title, sampleText)}</h3>}
             <div className="flex items-center justify-between text-app-text-muted text-[12px]">
                  <div className="flex items-center gap-4">
                     <span className="flex items-center gap-1">
@@ -312,6 +316,7 @@ const FollowUpdates: React.FC = () => {
     const view = useRedBookView();
     const { bindTap } = useRedBookGestures();
     const s = useRedBookStrings();
+    const sampleText = useRedBookSampleText();
     
     const followedUsers = useMemo(() => {
         const set = new Set(currentUser.followingIds || []);
@@ -330,7 +335,7 @@ const FollowUpdates: React.FC = () => {
                          <div className="w-(--app-follow-story-avatar-size) h-(--app-follow-story-avatar-size) rounded-full p-[2px] border-[2px] border-app-primary relative">
                              <img src={u.avatar} className="w-full h-full rounded-full object-cover bg-gray-100" />
                          </div>
-                         <span className="text-[11px] text-app-text w-(--app-follow-story-avatar-size) text-center truncate">{u.name}</span>
+                         <span className="text-[11px] text-app-text w-(--app-follow-story-avatar-size) text-center truncate">{sampleText(u.name)}</span>
                      </div>
                  ))}
                  {/* Add more button or suggested users */}

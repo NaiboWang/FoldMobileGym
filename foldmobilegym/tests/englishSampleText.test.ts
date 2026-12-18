@@ -1,3 +1,5 @@
+import { samplesEn as redbook, samplePostText as redbookPostText } from '../apps/RedBook/res/samples.en';
+import { samplesEn as reddit, samplePostText as redditPostText } from '../apps/Reddit/res/samples.en';
 import { describe, expect, it } from 'vitest';
 import { englishCatalogText } from '../apps/Taobao/catalogLocale';
 import { TAOBAO_CONFIG } from '../apps/Taobao/data';
@@ -43,5 +45,19 @@ describe('English UI and built-in content', () => {
     for (const key of ['打开 Edge Panel', '放到左侧', '放到右侧', '添加为第三窗口']) {
       expect(OS_EN[key]).toMatch(/^[a-z ]+$/i);
     }
+  });
+});
+
+// Language changes apply to shipped samples, never to new or edited posts.
+describe('English social sample identity', () => {
+  it.each([
+    [redbookPostText, redbook, 'sf2cuy8rd', 'M 开头单词大挑战，敢来接招吗？'],
+    [redditPostText, reddit, 'my_post_1', '有没有人也会半夜突然想整理房间?'],
+  ] as const)('preserves new posts and edits while translating an unchanged built-in title', (resolve, dictionary, id, title) => {
+    const display = (value: string) => dictionary.get(value) ?? value;
+    expect(resolve(id, 'title', title, display)).not.toMatch(/\p{Script=Han}/u);
+    expect(resolve('new_user_post', 'title', title, display)).toBe(title);
+    expect(resolve(id, 'title', '用户修改的标题', display)).toBe('用户修改的标题');
+    expect(resolve(id, 'title', title, value => value)).toBe(title);
   });
 });

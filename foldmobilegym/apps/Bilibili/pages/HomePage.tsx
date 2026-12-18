@@ -1,3 +1,4 @@
+import { useBilibiliSampleText } from '../hooks/useSampleText';
 import React, { useState, useEffect } from 'react';
 import { IcSearch, IcGaming, IcMail, IcMenu, IcMonitorPlay, IcMoreVertical } from '../res/icons';
 const Search = IcSearch, Gamepad2 = IcGaming, Mail = IcMail, Menu = IcMenu, MonitorPlay = IcMonitorPlay, MoreVertical = IcMoreVertical;
@@ -43,6 +44,7 @@ const formatDuration = (val: number | string | undefined) => {
 const VideoCard: React.FC<{ video: BilibiliVideo; locale: 'zh-Hans' | 'en'; adLabel: string }> = ({ video, locale, adLabel }) => {
     const coverSrc = typeof video.cover === 'string' && !video.cover.startsWith('#') ? video.cover : '';
     const { bindTap } = useBilibiliGestures();
+  const sampleText = useBilibiliSampleText();
 
     return (
         <div
@@ -54,7 +56,7 @@ const VideoCard: React.FC<{ video: BilibiliVideo; locale: 'zh-Hans' | 'en'; adLa
                 {coverSrc ? (
                     <img
                         src={coverSrc}
-                        alt={video.title}
+                        alt={sampleText(video.title ?? '')}
                         className="w-full h-full object-cover"
                         referrerPolicy="no-referrer"
                         loading="lazy"
@@ -79,12 +81,12 @@ const VideoCard: React.FC<{ video: BilibiliVideo; locale: 'zh-Hans' | 'en'; adLa
             </div>
             <div className="p-2 flex flex-col flex-1 justify-between">
                 <h3 className="text-sm font-medium line-clamp-2 text-app-text leading-snug">
-                    {video.title}
+                    {sampleText(video.title ?? '')}
                 </h3>
                 <div className="flex items-center justify-between mt-2 text-xs text-app-text-muted">
                     <div className="flex items-center gap-1">
                         {video.isAd && <span className="border border-[#9499A0] rounded px-0.5 text-[9px]">{adLabel}</span>}
-                        <span className="truncate max-w-[80px]">{video.author}</span>
+                        <span className="truncate max-w-[80px]">{sampleText(video.author ?? '')}</span>
                     </div>
                     <button className="text-gray-400">
                         <MoreVertical size={12} />

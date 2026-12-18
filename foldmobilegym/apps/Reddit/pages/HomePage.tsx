@@ -1,3 +1,5 @@
+import { samplePostText } from '../res/samples.en';
+import { useRedditSampleText } from '../hooks/useSampleText';
 import { PostMoreMenu } from '../components/PostMoreMenu';
 import React from 'react';
 import { useAppStrings } from '@/os/useAppStrings';
@@ -118,6 +120,7 @@ const PostCard: React.FC<PostCardProps> = React.memo(({
   post, voted, isJoined, onVote, onToggleJoin, onMoreMenu, onShare, onPostClick,
 }) => {
   const { bindTap } = useRedditGestures();
+  const sampleText = useRedditSampleText();
   const communityId = post.subreddit;
   return (
     <div
@@ -179,7 +182,7 @@ const PostCard: React.FC<PostCardProps> = React.memo(({
 
       {/* Title */}
       <div className="px-4 pb-2">
-        <h3 className="font-bold text-lg leading-snug text-black">{post.title}</h3>
+        <h3 className="font-bold text-lg leading-snug text-black">{samplePostText(post.id, 'title', post.title, sampleText)}</h3>
       </div>
 
       {/* Images */}

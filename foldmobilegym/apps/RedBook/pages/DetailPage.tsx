@@ -1,3 +1,5 @@
+import { samplePostText } from '../res/samples.en';
+import { useRedBookSampleText } from '../hooks/useSampleText';
 import { useRedBookStrings } from '../hooks/useRedBookStrings';
 import React, { useMemo, useState, useRef } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
@@ -24,6 +26,7 @@ export const DetailPage: React.FC = () => {
 
 const DetailPageContent: React.FC = () => {
   const s = useRedBookStrings();
+  const sampleText = useRedBookSampleText();
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
   const activityId = useActivityId();
@@ -311,7 +314,7 @@ const DetailPageContent: React.FC = () => {
     return <div className="h-full w-full flex items-center justify-center">{s.note_not_found}</div>;
   }
   const hasMedia = !!note.video || !!(note.images && note.images.length > 0);
-  const textCardValue = note.content || note.title || s.write_a_post;
+  const textCardValue = note.content || samplePostText(note.id, 'title', note.title, sampleText) || s.write_a_post;
   const getDetailTextCardClass = (text: string) => {
     const len = (text || '').trim().length;
     if (len <= 8) return 'text-[34px] leading-[1.15]';
@@ -386,7 +389,7 @@ const DetailPageContent: React.FC = () => {
                        >
                            <img src={author.avatar} className="w-full h-full object-cover" />
                        </div>
-                       <span className="text-gray-900 text-[15px] font-medium truncate max-w-[120px]">{author.name}</span>
+                       <span className="text-gray-900 text-[15px] font-medium truncate max-w-[120px]">{sampleText(author.name)}</span>
                     </>
                 )}
            </div>
@@ -504,13 +507,13 @@ const DetailPageContent: React.FC = () => {
         >
             {note.title && (
                 <h2 className="text-[18px] font-medium text-app-text mb-3 leading-[1.5]">
-                    {note.title}
+                    {samplePostText(note.id, 'title', note.title, sampleText)}
                 </h2>
             )}
 
             {/* Content */}
             <p className="text-[16px] leading-[1.8] text-app-text whitespace-pre-wrap mb-6 font-normal">
-                {note.content}
+                {samplePostText(note.id, 'content', note.content, sampleText)}
             </p>
 
             {/* Tags */}

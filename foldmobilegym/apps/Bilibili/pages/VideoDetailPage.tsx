@@ -1,3 +1,5 @@
+import { useBilibiliSampleText } from '../hooks/useSampleText';
+import { formatBilibiliStat } from '../utils/localize';
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { UNSAFE_NavigationContext, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { useActivityContext } from '../../../os/ActivityContext';
@@ -38,26 +40,13 @@ export function setPendingNewFavFolder(id: string) {
     pendingNewFavFolderId = id;
 }
 
-const formatStat = (num: number | string | undefined) => {
-    if (num === undefined || num === null) return '0';
-    // If it's already formatted (contains non-numeric characters like Wan/Yi), return as is
-    if (typeof num === 'string' && (num.includes('万') || num.includes('亿'))) {
-        return num;
-    }
-    const val = typeof num === 'string' ? parseFloat(num) : num;
-    if (isNaN(val)) return '0';
-
-    if (val >= 100000000) return (val / 100000000).toFixed(1) + '亿';
-    if (val >= 10000) return (val / 10000).toFixed(1) + '万';
-    return val.toString();
-};
-
-const formatDate = (ts: number | undefined) => {
+const formatDate = (ts: number | undefined, locale: 'zh-Hans' | 'en') => {
     if (!ts) {
         // Fallback to a default time if timestamp is missing
-        return '2026年1月1日 18:30';
+        return locale === 'en' ? 'Jan 1, 2026, 18:30' : '2026年1月1日 18:30';
     }
     const date = TimeService.fromTimestamp(ts * 1000);
+    if (locale === 'en') return date.toLocaleString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
     return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日 ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
 };
 
@@ -78,6 +67,10 @@ export const VideoDetailPage: React.FC = () => {
 
 const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo[] }> = ({ video, videos: VIDEO_DATA }) => {
     const { bvid } = useParams<{ bvid: string }>();
+    const locale = useLocale();
+    const sampleText = useBilibiliSampleText();
+    const text = (zh: string, en: string) => locale === 'en' ? en : zh;
+    const formatStat = (value: number | string | undefined) => formatBilibiliStat(value, locale);
     const { bindTap, bindLongPress, bindBack, go, back } = useBilibiliGestures();
     const [searchParams] = useSearchParams();
     const location = useLocation();
@@ -340,7 +333,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
         if (!res.success) {
             showToast(res.msg);
         } else {
-            showToast('投币成功');
+            showToast(text('投币成功', 'Coins sent'));
         }
     };
 
@@ -472,7 +465,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
 
     // Mock data for UI elements not in the main config
     const upInfo = {
-        name: video.author || 'UP主',
+        name: video.author || text('UP主', 'Creator'),
         face: video.face || '',
     };
 
@@ -511,7 +504,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                 style={{ height: detailHeaderHeight, overflow: fullscreen ? 'visible' : 'hidden' }}
                 inert={showMenu || showCoinDialog || showFavSheet || commentPanelOpen}>
                 <div className="w-full h-full">
-                    <VideoPlayer key={`${getPlaybackEntryKey(location)}:${video.id}`} videoId={video.id} cover={video.cover} title={video.title}
+                    <VideoPlayer key={`${getPlaybackEntryKey(location)}:${video.id}`} videoId={video.id} cover={video.cover} title={sampleText(video.title ?? '')}
                         duration={parseVideoDuration(video.duration)} fullscreen={fullscreen} compact={header.compact && !fullscreen} tab={activeTab}
                         fullscreenProps={fullscreenProps} onNaturalEnd={() => setQueueEndPending(true)} onPlaybackInteraction={() => setQueueEndPending(false)} />
                 </div>
@@ -524,13 +517,13 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                         {...bindTap('video.tab.switch', { params: { tab: 'intro' } })}
                         className={`text-[15px] font-medium transition-colors ${activeTab === 'intro' ? 'text-app-primary' : 'text-gray-600'}`}
                     >
-                        简介
+                        {text("简介", "About")}
                     </button>
                     <button
                         {...bindTap('video.tab.switch', { params: { tab: 'comment' } })}
                         className={`text-[15px] font-medium transition-colors ${activeTab === 'comment' ? 'text-app-primary' : 'text-gray-600'}`}
                     >
-                        评论 <span className="text-xs font-normal">{commentCount}</span>
+                        {text("评论", "Comments")} <span className="text-xs font-normal">{commentCount}</span>
                     </button>
 
                     {/* Animated Indicator */}
@@ -546,10 +539,10 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
 
                 <div className="flex items-center gap-2">
                     <div className="bg-gray-100 px-3 py-1.5 rounded-full text-xs text-gray-400 w-28 text-center">
-                        点我发弹幕
+                        {text("点我发弹幕", "Send danmaku")}
                     </div>
                     <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
-                        <span className="text-xs">弹</span>
+                        <span className="text-xs">{text("弹", "DM")}</span>
                     </div>
                 </div>
             </div>
@@ -568,21 +561,21 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                     <img src={upInfo.face} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className="text-[13px] font-medium text-app-primary">{upInfo.name}</span>
-                                    <span className="text-[10px] text-gray-400">{realFans}粉丝 {realVideoCount}视频</span>
+                                    <span className="text-[13px] font-medium text-app-primary">{sampleText(upInfo.name)}</span>
+                                    <span className="text-[10px] text-gray-400">{realFans}{text('粉丝', ' followers')} {realVideoCount}{text('视频', ' videos')}</span>
                                 </div>
                             </div>
 
                             <div className="flex items-center gap-2">
                                 <button className="h-7 px-3 rounded-full bg-app-surface border border-app-primary text-app-primary flex items-center justify-center gap-0.5 font-medium text-[12px] active:bg-app-primary/5 transition-colors">
-                                    <Zap size={12} fill="currentColor" /> 充电
+                                    <Zap size={12} fill="currentColor" /> {text("充电", "Support")}
                                 </button>
                                 {isFollowed ? (
                                     <button
                                         className="h-7 px-3 rounded-full bg-[#E3E5E7] text-[#61666D] flex items-center justify-center gap-1 font-medium text-[12px] active:bg-[#d0d3d6] transition-colors"
                                         {...bindTap('video.menu.open')}
                                     >
-                                        <Menu size={12} /> 已关注
+                                        <Menu size={12} /> {text("已关注", "Following")}
                                     </button>
                                 ) : (
                                     <button
@@ -599,7 +592,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                             )
                                             : {})}
                                     >
-                                        <Plus size={12} strokeWidth={3} /> 关注
+                                        <Plus size={12} strokeWidth={3} /> {text("关注", "Follow")}
                                     </button>
                                 )}
                             </div>
@@ -609,7 +602,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                         {showSuggestionPanel && (
                             <div className="mb-4">
                                 <div className="flex justify-between items-center text-[12px] text-app-text-muted mb-2">
-                                    <span>你可能感兴趣</span>
+                                    <span>{text("你可能感兴趣", "You may also like")}</span>
                                     <button
                                         type="button"
                                         {...bindTap(
@@ -617,7 +610,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                             { onTrigger: () => setShowSuggestionPanel(false) },
                                         )}
                                         className="text-app-text-muted active:opacity-70"
-                                        aria-label="关闭"
+                                        aria-label={text("关闭", "Close")}
                                     >
                                         <X size={14} />
                                     </button>
@@ -654,7 +647,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                                         toggleFollow(up.id);
                                                     }}
                                                 >
-                                                    {isUpFollowed ? '已关注' : '+ 关注'}
+                                                    {isUpFollowed ? text('已关注', 'Following') : text('+ 关注', '+ Follow')}
                                                 </button>
                                             </div>
                                         );
@@ -669,8 +662,8 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                 <Zap size={18} />
                             </div>
                             <div className="flex-1">
-                                <div className="text-xs font-medium text-gray-800">不会做的题？千问帮你看看</div>
-                                <div className="text-[10px] text-gray-400">广告 · 22.8万播放</div>
+                                <div className="text-xs font-medium text-gray-800">{text("不会做的题？千问帮你看看", "Need help with a question? Ask Qwen")}</div>
+                                <div className="text-[10px] text-gray-400">{text("广告 · 22.8万播放", "Ad \u00b7 228K views")}</div>
                             </div>
                             <button className="text-gray-300"><MoreHorizontal size={14} className="rotate-90" /></button>
                         </div>
@@ -680,7 +673,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                         <div className="mb-4">
                             <div className="flex justify-between items-start gap-2">
                                 <h1 className={`text-[16px] font-medium text-app-text leading-snug ${isExpanded ? '' : 'line-clamp-2'}`}>
-                                    {video.title}
+                                    {sampleText(video.title ?? '')}
                                 </h1>
                                 <button
                                     onClick={() => setIsExpanded(!isExpanded)}
@@ -694,8 +687,8 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                 <div className="flex items-center gap-3">
                                     <div className="flex items-center gap-1"><MonitorPlay size={12} /> {formatStat(video.plays)}</div>
                                     <div className="flex items-center gap-1"><BilibiliDanmakuIcon className="mt-0.5" /> {formatStat(video.danmaku)}</div>
-                                    <span>{formatDate(video.raw?.pubdate || video.date)}</span>
-                                    <span>{VIDEO_ONLINE[bvid ?? ''] || '0'}人正在看</span>
+                                    <span>{formatDate(video.raw?.pubdate || video.date, locale)}</span>
+                                    <span>{VIDEO_ONLINE[bvid ?? ''] || '0'}{text('人正在看', ' watching')}</span>
                                 </div>
                             </div>
 
@@ -707,7 +700,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                             {video.raw?.rights?.no_reprint === 1 && (
                                                 <div className="flex items-center gap-1">
                                                     <Ban size={11} className="text-[#FF6699]" />
-                                                    <span>未经作者授权禁止转载</span>
+                                                    <span>{text("未经作者授权禁止转载", "Reposting requires permission from the creator")}</span>
                                                 </div>
                                             )}
                                         </div>
@@ -765,7 +758,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                     />
                                 </div>
                                 <span className={`text-[11px] font-medium ${disliked ? 'text-app-primary' : 'text-[#61666D]'}`}>
-                                    {disliked ? '不喜欢' : '不喜欢'}
+                                    {text('不喜欢', 'Dislike')}
                                 </span>
                             </div>
 
@@ -856,7 +849,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                         {/* 更多推荐 */}
                         <div className="border-t border-gray-100 pt-4">
                             <div className="flex items-center justify-between mb-3">
-                                <span className="text-sm font-medium">相关推荐</span>
+                                <span className="text-sm font-medium">{text("相关推荐", "Related videos")}</span>
                             </div>
 
                             <div className="flex flex-col gap-3">
@@ -874,14 +867,14 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                         </div>
                                         <div className="flex flex-col py-0.5 flex-1 min-w-0 gap-0.5">
                                             <h3 className="text-[13px] font-medium line-clamp-2 leading-tight text-app-text pr-6">
-                                                {v.title}
+                                                {sampleText(v.title ?? '')}
                                             </h3>
                                             <div className="text-[11px] text-gray-400 flex flex-col gap-0.5 mt-auto">
                                                 <div className="flex items-center gap-1">
                                                     <span className="border border-app-border rounded px-0.5 text-[9px] scale-90 origin-left">UP</span>
-                                                    {v.author}
+                                                    {sampleText(v.author ?? '')}
                                                 </div>
-                                                <div>{formatStat(v.plays)}播放 · {formatStat(v.danmaku)}弹幕</div>
+                                                <div>{formatStat(v.plays)}{text('播放', ' views')} · {formatStat(v.danmaku)}{text('弹幕', ' danmaku')}</div>
                                             </div>
                                         </div>
                                         <div className="absolute top-0 right-0 py-1">
@@ -957,9 +950,9 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
 
                                             {/* Coin Icon */}
                                             <div className={`rounded-full bg-gradient-to-b from-[#E8E8E8] to-[#BDBDBD] border border-[#999] flex items-center justify-center shadow-inner mb-1.5 ${coinDialogSelected === 1 ? 'w-11 h-11' : 'w-9 h-9'}`}>
-                                                <span className={`text-[#666] font-bold ${coinDialogSelected === 1 ? 'text-[15px]' : 'text-[13px]'}`}>币</span>
+                                                <span className={`text-[#666] font-bold ${coinDialogSelected === 1 ? 'text-[15px]' : 'text-[13px]'}`}>{text("币", "Coin")}</span>
                                             </div>
-                                            <span className={`text-white font-medium ${coinDialogSelected === 1 ? 'text-[15px]' : 'text-[13px]'}`}>1 硬币</span>
+                                            <span className={`text-white font-medium ${coinDialogSelected === 1 ? 'text-[15px]' : 'text-[13px]'}`}>{text("1 硬币", "1 coin")}</span>
                                         </div>
 
                                         {/* 2 Coin Block */}
@@ -978,10 +971,10 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                             {/* Two Coins Icon */}
                                             <div className={`relative mb-1.5 ${coinDialogSelected === 2 ? 'w-14 h-11' : 'w-11 h-9'}`}>
                                                 <div className={`absolute top-0 left-0 rounded-full bg-gradient-to-b from-[#E8E8E8] to-[#BDBDBD] border border-[#999] flex items-center justify-center shadow-inner ${coinDialogSelected === 2 ? 'w-11 h-11' : 'w-9 h-9'}`}>
-                                                    <span className={`text-[#666] font-bold ${coinDialogSelected === 2 ? 'text-[15px]' : 'text-[13px]'}`}>币</span>
+                                                    <span className={`text-[#666] font-bold ${coinDialogSelected === 2 ? 'text-[15px]' : 'text-[13px]'}`}>{text("币", "Coin")}</span>
                                                 </div>
                                                 <div className={`absolute top-0 right-0 rounded-full bg-gradient-to-b from-[#E8E8E8] to-[#BDBDBD] border border-[#999] flex items-center justify-center shadow-inner ${coinDialogSelected === 2 ? 'w-11 h-11' : 'w-9 h-9'}`}>
-                                                    <span className={`text-[#666] font-bold ${coinDialogSelected === 2 ? 'text-[15px]' : 'text-[13px]'}`}>币</span>
+                                                    <span className={`text-[#666] font-bold ${coinDialogSelected === 2 ? 'text-[15px]' : 'text-[13px]'}`}>{text("币", "Coin")}</span>
                                                 </div>
                                                 {/* Sparkles if selected */}
                                                 {coinDialogSelected === 2 && (
@@ -991,7 +984,7 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                                     </>
                                                 )}
                                             </div>
-                                            <span className={`text-white font-medium ${coinDialogSelected === 2 ? 'text-[15px]' : 'text-[13px]'}`}>2 硬币</span>
+                                            <span className={`text-white font-medium ${coinDialogSelected === 2 ? 'text-[15px]' : 'text-[13px]'}`}>{text("2 硬币", "2 coins")}</span>
                                         </div>
                                     </div>
                                     
@@ -1017,8 +1010,8 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                         draggable={false}
                                     />
 
-                                    <div className="text-white text-[15px] mb-1.5">上划或点击22娘投硬币</div>
-                                    <div className="text-white/60 text-[13px]">硬币余额：{biliUser.coins.toFixed(1)}</div>
+                                    <div className="text-white text-[15px] mb-1.5">{text("上划或点击22娘投硬币", "Swipe up or tap the mascot to send coins")}</div>
+                                    <div className="text-white/60 text-[13px]">{text("硬币余额：", "Coin balance: ")}{biliUser.coins.toFixed(1)}</div>
                                 </div>
                                 {/* Bottom Bar */}
                                 <div className="w-full px-5 pb-[max(env(safe-area-inset-bottom),24px)] pt-4 flex items-center justify-between text-white">
@@ -1031,14 +1024,14 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                                         }`}>
                                             {coinDialogAlsoLike && <Check size={13} className="text-[#333]" strokeWidth={4} />}
                                         </div>
-                                        <span className="text-[15px] tracking-wide">同时点赞内容</span>
+                                        <span className="text-[15px] tracking-wide">{text("同时点赞内容", "Also like this video")}</span>
                                     </div>
 
                                     <div className="flex items-center gap-2 cursor-pointer active:opacity-70">
                                         <div className="w-[18px] h-[18px] rounded-full border-[1.5px] border-white/70 flex items-center justify-center" {...bindBack()}>
                                             <X size={11} strokeWidth={2.5} className="text-white/90" />
                                         </div>
-                                        <span className="text-[14px] text-white/90">如何获取硬币？</span>
+                                        <span className="text-[14px] text-white/90">{text("如何获取硬币？", "How do I earn coins?")}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1055,16 +1048,16 @@ const VideoDetailContent: React.FC<{ video: BilibiliVideo; videos: BilibiliVideo
                 <div className="fixed inset-0 z-[100] flex flex-col justify-end">
                     <div className="absolute inset-0 bg-black/50" {...bindBack()} />
                     <div className="bg-app-surface rounded-t-xl z-20 overflow-hidden text-[15px]">
-                        <div className="py-3.5 text-center text-app-text border-b border-gray-100 active:bg-gray-50" {...bindBack()}>加入特别关注</div>
-                        <div className="py-3.5 text-center text-app-text border-b border-gray-100 active:bg-gray-50" {...bindBack()}>设置分组</div>
+                        <div className="py-3.5 text-center text-app-text border-b border-gray-100 active:bg-gray-50" {...bindBack()}>{text("加入特别关注", "Add to special following")}</div>
+                        <div className="py-3.5 text-center text-app-text border-b border-gray-100 active:bg-gray-50" {...bindBack()}>{text("设置分组", "Set group")}</div>
                         <div
                             className="py-3.5 text-center text-app-primary border-b border-gray-100 active:bg-gray-50"
                             {...bindBack({ beforeTrigger: () => toggleFollow(String(mid || '')) })}
                         >
-                            取消关注
+                            {text("取消关注", "Unfollow")}
                         </div>
                         <div className="h-1.5 bg-app-bg" />
-                        <div className="py-3.5 text-center text-app-text active:bg-gray-50" {...bindBack()}>取消</div>
+                        <div className="py-3.5 text-center text-app-text active:bg-gray-50" {...bindBack()}>{text("取消", "Cancel")}</div>
                     </div>
                 </div>
             )}

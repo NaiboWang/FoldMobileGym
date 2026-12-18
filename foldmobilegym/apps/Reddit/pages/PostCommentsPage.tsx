@@ -1,3 +1,5 @@
+import { samplePostText } from '../res/samples.en';
+import { useRedditSampleText } from '../hooks/useSampleText';
 import { PostMoreMenu } from '../components/PostMoreMenu';
 import React from 'react';
 import '../reference.css';
@@ -142,6 +144,7 @@ const CommentsImageCarousel: React.FC<{ images: string[] }> = ({ images }) => {
 
 export const PostCommentsPage: React.FC = () => {
   const s = useAppStrings(strings, stringsEn);
+  const sampleText = useRedditSampleText();
   const { joinedCommunityIds, commentsTable, commentVotes, postVotes, user, defaultCommentSort } = useRedditStore(useShallow((s) => ({
     joinedCommunityIds: s.user.joinedCommunityIds,
     commentsTable: s.comments,
@@ -578,12 +581,12 @@ export const PostCommentsPage: React.FC = () => {
             </div>
 
             <div className="mt-2 text-[20px] font-extrabold text-app-text leading-snug">
-              {post?.title ?? 'Post'}
+              {post ? samplePostText(post.id, 'title', post.title, sampleText) : 'Post'}
             </div>
 
             {post?.content && (
               <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-wrap break-words text-app-text">
-                {post.content}
+                {samplePostText(post.id, 'content', post.content, sampleText)}
               </p>
             )}
 
