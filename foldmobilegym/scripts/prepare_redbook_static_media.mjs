@@ -30,14 +30,22 @@ export function prepareRedbookStaticMedia(projectRoot, { checkOnly = false } = {
   if (manifest.schema_version !== 1 || !Array.isArray(manifest.files)
     || manifest.files.length !== manifest.images) throw Error('Invalid RedBook image manifest');
   const notesBytes = fs.readFileSync(path.join(root, 'apps/RedBook/data/notes.json'));
-  if (sha(notesBytes) !== manifest.notes_sha256) throw Error('RedBook dataset does not match supplied media');
+  const reviewPath = path.join(root, 'content-review.json');
+  noLinks(root, reviewPath);
+  const review = fs.existsSync(reviewPath) ? JSON.parse(fs.readFileSync(reviewPath, 'utf8')) : null;
+  const approved = review?.schema_version === 1
+    && review.reviewed_datasets?.['foldmobilegym/apps/RedBook/data/notes.json'] === sha(Buffer.from(notesBytes.toString('utf8').replace(/\r\n/g, '\n')));
+  const removed = new Set(review?.removed_media_sha256 || []);
+  if (sha(notesBytes) !== manifest.notes_sha256 && !approved) throw Error('RedBook dataset does not match supplied media');
   const notes = JSON.parse(notesBytes.toString('utf8'));
-  if (notes.length !== manifest.posts) throw Error('RedBook post count mismatch');
+  if (notes.length !== manifest.posts && !approved) throw Error('RedBook post count mismatch');
   const references = new Set(notes.flatMap(note => [note.cover, ...(note.images || [])]).filter(Boolean)
     .map(reference => `redbook/${reference.replace(/^\.\//, '')}`));
   const plan = [], seen = new Set();
   let imageBytes = 0;
+  const excluded = [];
   for (const file of manifest.files) {
+    if (approved && removed.has(file.sha256)) { excluded.push(file); continue; }
     if (!/^redbook\/images\/posts\/[a-z0-9_-]+\/\d+\.(jpe?g|png|webp)$/i.test(file.path)
       || seen.has(file.path) || !references.has(file.path)
       || !/^[a-f0-9]{64}$/.test(file.sha256) || !Number.isSafeInteger(file.bytes) || file.bytes <= 0) {
@@ -47,7 +55,8 @@ export function prepareRedbookStaticMedia(projectRoot, { checkOnly = false } = {
     plan.push({ relative: file.path, expectedHash: file.sha256, expectedBytes: file.bytes });
     imageBytes += file.bytes;
   }
-  if (seen.size !== references.size || imageBytes !== manifest.bytes) throw Error('Incomplete RedBook image manifest');
+  if (seen.size !== references.size || imageBytes !== manifest.bytes - excluded.reduce((total, file) => total + file.bytes, 0)) throw Error('Incomplete RedBook image manifest');
+  const generatedManifest = { ...manifest, posts: notes.length, images: seen.size, bytes: imageBytes, notes_sha256: sha(notesBytes), files: manifest.files.filter(file => !excluded.includes(file)) };
   for (const relative of ['LICENSE', 'NOTICE', 'DISCLAIMER.md', 'README.md', 'redbook/post-media.manifest.json']) {
     plan.push({ relative });
   }
@@ -56,19 +65,36 @@ export function prepareRedbookStaticMedia(projectRoot, { checkOnly = false } = {
     item.source = path.join(sourceRoot, item.relative);
     item.destination = path.join(destinationRoot, item.relative);
     noLinks(root, item.source); noLinks(root, item.destination);
-    const bytes = fs.readFileSync(item.source);
+    const bytes = item.relative === 'redbook/post-media.manifest.json' && approved
+      ? Buffer.from(JSON.stringify(generatedManifest, null, 2) + '\n') : fs.readFileSync(item.source);
+    item.generatedBytes = item.relative === 'redbook/post-media.manifest.json' && approved ? bytes : null;
     item.hash = sha(bytes);
     if (!bytes.length || (item.expectedHash && (item.hash !== item.expectedHash || bytes.length !== item.expectedBytes))) {
       throw Error(`Missing or corrupt packaged media: ${item.relative}`);
     }
     item.exists = fs.existsSync(item.destination);
-    if (item.exists && sha(fs.readFileSync(item.destination)) !== item.hash) throw Error(`Existing generated asset differs: ${item.relative}`);
+    if (item.exists && sha(fs.readFileSync(item.destination)) !== item.hash) {
+      if (!item.generatedBytes || sha(fs.readFileSync(item.destination)) !== sha(fs.readFileSync(item.source))) throw Error(`Existing generated asset differs: ${item.relative}`);
+      item.replaceOwnedManifest = true;
+    }
   }
+  // Purge exact reviewed bytes in both source and generated output locations.
+  // A pre-existing user replacement is never deleted on a filename match.
+  const purge = [];
+  for (const entry of excluded) for (const folder of [sourceRoot, destinationRoot]) {
+    const target = path.join(folder, entry.path);
+    noLinks(root, target);
+    if (fs.existsSync(target) && sha(fs.readFileSync(target)) === entry.sha256) purge.push(target);
+  }
+  if (checkOnly && purge.length) throw Error('Removed images remain in generated media; run the normal media preparation');
+  if (!checkOnly) for (const target of purge) fs.unlinkSync(target);
   let copied = 0;
   if (!checkOnly) for (const item of plan) {
+    if (item.replaceOwnedManifest) fs.writeFileSync(item.destination, item.generatedBytes);
     if (!item.exists) {
       fs.mkdirSync(path.dirname(item.destination), { recursive: true });
-      fs.copyFileSync(item.source, item.destination, fs.constants.COPYFILE_EXCL);
+      if (item.generatedBytes) fs.writeFileSync(item.destination, item.generatedBytes, { flag: 'wx' });
+      else fs.copyFileSync(item.source, item.destination, fs.constants.COPYFILE_EXCL);
       copied++;
     }
     if (sha(fs.readFileSync(item.destination)) !== item.hash) throw Error(`Static media copy mismatch: ${item.relative}`);

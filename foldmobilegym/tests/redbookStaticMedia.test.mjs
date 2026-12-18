@@ -76,3 +76,24 @@ test('destination directory junction is refused', t => {
   assert.throws(() => prepareRedbookStaticMedia(f.root), /link/);
   assert.deepEqual(fs.readdirSync(path.join(f.root, 'elsewhere')), []);
 });
+
+test('reviewed image bytes are purged while suitable text survives and copies never return', t => {
+  const f = fixture(t);
+  prepareRedbookStaticMedia(f.root);
+  const notes = JSON.stringify([{ title: 'Suitable remaining text', content: 'A normal discussion', images: [], cover: '' }]);
+  f.put('apps/RedBook/data/notes.json', notes);
+  f.put('content-review.json', JSON.stringify({ schema_version: 1,
+    reviewed_datasets: { 'foldmobilegym/apps/RedBook/data/notes.json': hash(notes) },
+    removed_media_sha256: [f.manifest.files[0].sha256] }));
+  assert.throws(() => prepareRedbookStaticMedia(f.root, { checkOnly: true }), /Removed images/);
+  assert.ok(fs.existsSync(path.join(f.root, 'mobilegym-data', f.imagePath)));
+  const report = prepareRedbookStaticMedia(f.root);
+  assert.equal(report.images, 0);
+  assert.equal(fs.existsSync(path.join(f.root, 'mobilegym-data', f.imagePath)), false);
+  assert.equal(fs.existsSync(path.join(f.root, 'public/cdn', f.imagePath)), false);
+  assert.match(fs.readFileSync(path.join(f.root, 'apps/RedBook/data/notes.json'), 'utf8'), /Suitable remaining text/);
+  const generated = JSON.parse(fs.readFileSync(path.join(f.root, 'public/cdn/redbook/post-media.manifest.json'), 'utf8'));
+  assert.deepEqual(generated.files, []);
+  assert.equal(generated.notes_sha256, hash(notes));
+  assert.equal(prepareRedbookStaticMedia(f.root).images, 0);
+});

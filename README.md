@@ -339,3 +339,12 @@ FoldMobileGym is built on [MobileGym](https://github.com/Purewhiter/mobilegym) a
 The source code is licensed under Apache-2.0. The project includes data released under CC BY-NC 4.0, and rights to some third-party images, content, and brands belong to their respective owners. The code license does not mean that all assets may be used commercially. Check the applicable terms before using or redistributing them.
 
 For full details, see the [code license](foldmobilegym/LICENSE), [data license](foldmobilegym/LICENSE-DATA), [third-party notices](foldmobilegym/NOTICE), and [disclaimer](foldmobilegym/DISCLAIMER.md).
+
+
+## Built-in content review
+
+Built-in social examples include data inherited from MobileGym. Their inclusion does not establish consent or certify that every item has been manually reviewed. This version removes identified text and images unsuitable for the public demo, preserving suitable text and media independently. Removal records contain only hash fingerprints, never the removed text, image bytes, or source links.
+
+The installer authenticates the pinned media archive while excluding removed images from installation. Newly built bundles also exclude them. Exact old copies in named media directories are purged; different user replacements are preserved. The static build filters RedNote images and its generated manifest consistently. From the repository root, run `python tools/media/content_review.py` to check for known removed content, or add `--purge` to remove identified old copies from media directories.
+
+This is a regression check for recorded removals, not a claim that every image has been reviewed. Changes to the current source tree do not automatically rewrite earlier Git commits or previously published archives.

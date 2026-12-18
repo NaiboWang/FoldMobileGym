@@ -13,6 +13,7 @@ import tempfile
 from pathlib import Path
 from build_media_package import inputs, valid_records, add_bytes, DOCUMENTS
 from media_inventory import checked_file, checkout_name, digest, safe_name
+from content_review import load_review, retained_records, removed_local_files, purge_removed_media
 
 VERSION = "v0.3.0"
 KIND = "project-standalone-local-media"
@@ -76,6 +77,8 @@ def required(root: Path) -> tuple[list[dict], dict[str, str], dict]:
     folded = [name.casefold() for name in records]
     if len(set(folded)) != len(folded) or len(records) > MAX_FILES:
         raise RuntimeError("Portable target path collision or excessive inventory")
+    records = retained_records(root, records)
+    sources = {name: source for name, source in sources.items() if name in records}
     rows = sorted(records.values(), key=lambda x: x["path"])
     return rows, sources, {"release": snapshot["release"], "snapshot_sha256": digest(snapshot_file),
                            "manifest_sha256": digest(checked_file(root, "media_sources/manifest.json"))}
@@ -304,19 +307,42 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
         progress("metadata", 1, 1)
     def prepare(index, records):
         nonlocal stage, rows
-        if (index.get("provenance") != provenance or records.keys() != expected_records.keys()
-                or any(records[name] != expected_records[name] for name in records
-                       if name not in MUTABLE_CHECKOUT_DOCUMENTS)):
+        # Verify all supplied rows against the immutable pin, then compare the
+        # reviewed active set. Legacy archives may contain excluded payloads;
+        # scan still authenticates them but never writes them to disk.
+        active = retained_records(root, records)
+        expected_active = retained_records(root, expected_records)
+        review = load_review(root)
+        legacy = index.get('provenance') in review.get('legacy_media_provenance', [])
+        # Only a recorded old snapshot may differ; all other active rows remain
+        # byte-for-byte pinned. Removed rows are accepted solely by their digest.
+        def matching(name, row):
+            expected = expected_records.get(name)
+            if name in MUTABLE_CHECKOUT_DOCUMENTS:
+                return expected is not None
+            if expected == row:
+                return True
+            if legacy and name == SNAPSHOT:
+                return {key: row[key] for key in ('bytes', 'sha256')} in review.get('legacy_snapshot_records', [])
+            if legacy and name == 'media_sources/manifest.json':
+                return row['sha256'] == index['provenance']['manifest_sha256']
+            return name not in expected_records and name not in active
+        if ((index.get('provenance') != provenance and not legacy)
+                or active.keys() != expected_active.keys()
+                or any(not matching(name, row) for name, row in records.items())):
             raise RuntimeError("Package does not match this checkout's pinned media metadata")
         # The archive and every payload are still verified by scan(); only the
         # existing checkout copies of these non-runtime documents take precedence.
-        rows = {**records, **{name: expected_records[name] for name in MUTABLE_CHECKOUT_DOCUMENTS}}
+        rows = {**active, **{name: expected_records[name] for name in MUTABLE_CHECKOUT_DOCUMENTS}}
+        if legacy:
+            rows[SNAPSHOT] = expected_records[SNAPSHOT]
+            rows['media_sources/manifest.json'] = expected_records['media_sources/manifest.json']
         if progress:
             progress("existing", 0, len(rows))
         for number, (name, row) in enumerate(rows.items(), 1):
             if existing(root, name, row):
                 skipped.append(name)
-            elif name in MUTABLE_CHECKOUT_DOCUMENTS:
+            elif name in MUTABLE_CHECKOUT_DOCUMENTS or (legacy and name in (SNAPSHOT, 'media_sources/manifest.json')):
                 raise RuntimeError("Required checkout documentation missing: " + name)
             elif check_only:
                 raise RuntimeError("Required installed media missing: " + name)
@@ -359,6 +385,10 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
                 raise RuntimeError("Existing destination changed during install")
             if progress and (number % 10000 == 0 or number == len(skipped)):
                 progress("recheck", number, len(skipped))
+        # A check-only run must report, rather than silently remove, old copies.
+        if check_only and next(removed_local_files(root), None) is not None:
+            raise RuntimeError("Removed image bytes remain; rerun the installer to purge reviewed copies")
+        purged = 0 if check_only else purge_removed_media(root)
         installed = 0
         processed = 0
         total_pending = sum(len(names) for names in pending.values())
@@ -378,7 +408,7 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
                 if progress and (processed % 10000 == 0 or processed == total_pending):
                     progress("publish", processed, total_pending)
         return {**report, "installed": installed, "already_present": len(skipped), "check_only": check_only,
-                "scope": "Pinned local media only; no original archive download, external mirroring or browser fidelity claim"}
+                "reviewed_copies_removed": purged, "scope": "Pinned local media only; no original archive download, external mirroring or browser fidelity claim"}
     finally:
         if stage:
             # This private directory was created by this invocation, below this explicitly selected root.

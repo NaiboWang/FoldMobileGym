@@ -15927,9 +15927,9 @@
       ]
     },
     "tracked_legacy_media_supplement": {
-      "files": 5437,
-      "bytes": 462066531,
-      "sha256": "a46ec719d74179391b05579b74209fa11c57183c74074fcdc66ec5c785eebccc",
+      "files": 5428,
+      "bytes": 461331483,
+      "sha256": "5b72bd955bf37851ccf828dd7413ca5a44ad30847c0aa5b5977ff8a0b8f1cbce",
       "entries": [
         {
           "path": "mobilegym_overlay/mobilegym-data/DISCLAIMER.md",
@@ -18557,11 +18557,6 @@
           "sha256": "1325b658f816b944f6dc556ecf42004b6ccc6f4a4223e7600833406a798b90b4"
         },
         {
-          "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/3nralazwa/0.jpg",
-          "bytes": 110261,
-          "sha256": "601576c4d4382a23d133b393f525cf5ead3267744f1feb1862ddec688aaf74a2"
-        },
-        {
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/3p4ek9kv2/0.jpg",
           "bytes": 82591,
           "sha256": "0a807b2867c2767a87ca816fdbfef909eb81da670687bb4bf773ffb9373bb2a9"
@@ -20225,11 +20220,6 @@
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/5tnqe34ow/0.jpg",
           "bytes": 58855,
           "sha256": "f3588a624e12240ef61c62996350cd38ee91f9dc0ac87cbdd9a55ea41229d444"
-        },
-        {
-          "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/5tyeygq7q/0.jpg",
-          "bytes": 78015,
-          "sha256": "d1099d68c5ccc4ceaff9d882e2d78371c19ba4f3c74379f82d1e9b399b363603"
         },
         {
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/5u6gk4fbb/0.jpg",
@@ -23542,11 +23532,6 @@
           "sha256": "25cac3bc9d6d3cf629da88a6dd5550c6dfd2e5a107d783d1a8b4dc00efa4bdef"
         },
         {
-          "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/aa6lh9kfc/0.jpg",
-          "bytes": 64023,
-          "sha256": "b4f1df1370bc60006cace9fa720ae55e43dd651cba0f14ab753e470e95e25dcc"
-        },
-        {
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/aadw4haki/0.jpg",
           "bytes": 90328,
           "sha256": "6005e06377a007083c449eb422a62e16e40b73905eeefc06d9ad7dd624046de7"
@@ -25595,11 +25580,6 @@
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/crl47rpag/0.jpg",
           "bytes": 71737,
           "sha256": "cbc64af2bd00e8157bdd515364516bc4d436eae7d0440c2f93715536d477fd62"
-        },
-        {
-          "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/crm3zcxwy/0.jpg",
-          "bytes": 178499,
-          "sha256": "e4d4238c5e5a462448297b9a137690d31da72cd7461310953377c201ba8f7c7c"
         },
         {
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/cs640q5pm/0.jpg",
@@ -28027,21 +28007,6 @@
           "sha256": "88605c50bc4cef6fe7c2e0d14e8874731f988c914d57930bdf50a912092dcb95"
         },
         {
-          "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/g816lgi0p/0.jpg",
-          "bytes": 55734,
-          "sha256": "7f5e88cc0331473c2b96a938a35cf19fb5d91cacead02bab73c30d56a78949c0"
-        },
-        {
-          "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/g816lgi0p/1.jpg",
-          "bytes": 64147,
-          "sha256": "ab42f18b47ada0abec37e21fc9d2d3664bdb5541fd96148b1ebb8a7d10f847dd"
-        },
-        {
-          "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/g816lgi0p/2.jpg",
-          "bytes": 35840,
-          "sha256": "62ac197f9090dbe4a6eda694337cd8c8ecfa9853102f8e1571add9c510fe944f"
-        },
-        {
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/g83ajgyl1/0.jpg",
           "bytes": 93580,
           "sha256": "da132b0c2dd59434fa0c6e38b7b6291153af805b52140f46a2f70409a423d166"
@@ -30135,11 +30100,6 @@
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/iqo477wec/0.jpg",
           "bytes": 48566,
           "sha256": "e6cdc65febf2d220ace82fb5a58711d5b09aad4f4f5af6e7baf7c1897fa67f90"
-        },
-        {
-          "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/iqv6gfazt/0.jpg",
-          "bytes": 59422,
-          "sha256": "4d2cda288e05d4b89a34b3d99c0431de2b09e579b6b3fecbefe1d278fa088159"
         },
         {
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/iqxruuono/0.jpg",
@@ -34965,11 +34925,6 @@
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/oyv8nb7ry/0.jpg",
           "bytes": 144458,
           "sha256": "5f30c2cf78469b58a48c1791c173bfeca888aa67bb74d5e426a4a42909b57608"
-        },
-        {
-          "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/oyzul3y51/0.jpg",
-          "bytes": 89107,
-          "sha256": "9b04a17efab32bcc62bece285d466c6b436a2ca073cbb2f228177f7b9a1f1e84"
         },
         {
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/ozcsq51hu/0.jpg",

@@ -3,11 +3,11 @@
   "generated_by": "tools/media/publication_inventory.py",
   "scope": "Tracked paths read from this worktree. Presence/hash/reference inventory only; no network, pixel, history or rights audit.",
   "public_clearance": "not_assessed",
-  "input_media_manifest_sha256": "95a660b4ec35f40a593527d37da4ee04b8960e48ad5c8bf553e8a47312660354",
+  "input_media_manifest_sha256": "6fdfff78be7d23b8334ce130e678c25639498395ce2995eb42c7515df49d3e6e",
   "readmes": [
     {
       "path": "README.md",
-      "text_sha256_lf": "7aa7d576f44ee2b89ad8126af19be16f95b715ca8edae36baf1912aced4802cb"
+      "text_sha256_lf": "c4ad7fac8d4d33f44f658eed7edc4d1194cabfba81325ceb3837eb4567d2ac7a"
     }
   ],
   "showcase_assets": [
@@ -355,9 +355,9 @@
       "sha256": "e20eec0f74db61b9423b3eca92907e5424cfde7db9c0c47109353d09ac569287"
     },
     "tracked_legacy_media_supplement": {
-      "files": 5437,
-      "bytes": 462066531,
-      "sha256": "a46ec719d74179391b05579b74209fa11c57183c74074fcdc66ec5c785eebccc"
+      "files": 5428,
+      "bytes": 461331483,
+      "sha256": "5b72bd955bf37851ccf828dd7413ca5a44ad30847c0aa5b5977ff8a0b8f1cbce"
     },
     "future_overrides": {
       "files": 1,
