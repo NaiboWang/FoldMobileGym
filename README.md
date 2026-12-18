@@ -31,19 +31,19 @@ https://github.com/user-attachments/assets/29b14365-fbfa-48a8-a756-196291f48ebc
 
 ## Screenshots
 
-All screenshots below are from the simulator. The apps and data shown are simulated examples.
+All screenshots below are captured from the simulator in English. The apps and data shown are simulated examples; original brand marks are retained.
 
 | Folded launcher                                                                       | Unfolded launcher                                                                         |
 | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| ![Launcher in the folded state](media_sources/readme-screenshots/launcher-folded.png) | ![Launcher in the unfolded state](media_sources/readme-screenshots/launcher-unfolded.png) |
+| ![Launcher in the folded state](media_sources/readme-screenshots/en/launcher-folded.png) | ![Launcher in the unfolded state](media_sources/readme-screenshots/en/launcher-unfolded.png) |
 
 | Calendar                                                                                  | Calculator                                                                                    |
 | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| ![Calendar in the unfolded state](media_sources/readme-screenshots/calendar-unfolded.png) | ![Calculator in the unfolded state](media_sources/readme-screenshots/calculator-unfolded.png) |
+| ![Calendar in the unfolded state](media_sources/readme-screenshots/en/calendar-unfolded.png) | ![Calculator in the unfolded state](media_sources/readme-screenshots/en/calculator-unfolded.png) |
 
 | Meituan                                                                                 | Music player                                                                                                |
 | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| ![Meituan in the unfolded state](media_sources/readme-screenshots/meituan-unfolded.png) | ![Spotify music player in the unfolded state](media_sources/readme-screenshots/spotify-parallel-player.png) |
+| ![Meituan in the unfolded state](media_sources/readme-screenshots/en/meituan-unfolded.png) | ![Spotify music player in the unfolded state](media_sources/readme-screenshots/en/spotify-parallel-player.png) |
 
 ## Directory Structure
 
