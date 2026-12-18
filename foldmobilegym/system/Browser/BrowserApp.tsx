@@ -23,6 +23,7 @@ import { BookmarkButton } from './BookmarkButton';
 import { useActivityId } from '../../os/ActivityContext';
 import { getTracker } from '../../os/utils/memoryHistoryTracker';
 import { readBrowserTabHistory } from './tabHistory';
+import { externalBrowserAddress, resolveBrowserAddress } from './webAddress';
 
 // --- Home Component ---
 const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: number; onScroll?: (value: number) => void }> = ({ onNavigate, scrollTop = 0, onScroll }) => {
@@ -43,6 +44,7 @@ const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: num
         { name: '知行装订社', url: 'benchmark://zhixing_bindery', icon: '', color: 'bg-lime-100' },
         { name: '方格快印', url: 'benchmark://grid_quickprint', icon: '', color: 'bg-rose-100' },
         // Offline-safe built-in glyphs; shortcut names/URLs remain unchanged.
+        { name: s.live_demo, url: 'https://naibowang.github.io/FoldMobileGym/', icon: '', color: 'bg-sky-100' },
         { name: '维基百科', url: 'https://zh.m.wikipedia.org', icon: '', color: 'bg-white' },
         { name: 'GitHub', url: 'https://github.com', icon: '', color: 'bg-black' },
         { name: '百度', url: 'https://www.baidu.com', icon: '', color: 'bg-blue-500' },
@@ -109,13 +111,36 @@ const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: num
     );
 };
 
+// The browser deliberately leaves cross-origin pages in an isolated frame.
+// An iframe load event does not prove that the site was allowed to render.
+const LiveWebPage: React.FC<{ url: string }> = ({ url }) => {
+    const s = useAppStrings(strings, stringsEn);
+    const [status, setStatus] = useState<'loading' | 'waiting' | 'idle'>('loading');
+    useEffect(() => {
+        if (status !== 'loading') return;
+        const timeout = window.setTimeout(() => setStatus('waiting'), 12000);
+        return () => window.clearTimeout(timeout);
+    }, [status]);
+    return (
+        <section className="browser-live-page" data-browser-live-page>
+            <div className="browser-live-bar">
+                <span role="status">{status === 'loading' ? s.loading_web : status === 'waiting' ? s.slow_web : s.embedded_web_hint}</span>
+                <a href={url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{s.open_externally}</a>
+            </div>
+            <iframe src={url} title={s.live_web_title} data-browser-live-frame
+                sandbox="allow-scripts allow-forms" referrerPolicy="no-referrer"
+                onLoad={() => setStatus('idle')} />
+        </section>
+    );
+};
+
 // --- WebView Component ---
 const BrowserView: React.FC<{ url: string; address: string; onAddress: (value: string) => void; onNavigate: (value: string) => void; scrollTop: number; onScroll: (value: number) => void }> = ({ url, address, onAddress, onNavigate, scrollTop, onScroll }) => {
     const display = useSampleText(samplesEn);
   const scroller = useRef<HTMLElement>(null), s = useAppStrings(strings, stringsEn);
     useLayoutEffect(() => { if (scroller.current && Math.abs(scroller.current.scrollTop - scrollTop) > 1) scroller.current.scrollTop = scrollTop; }, [scrollTop]);
     const localPage = useBrowserStore(state => state.localPages?.[url]);
-    const [isLoading, setIsLoading] = useState(true);
+    const externalUrl = externalBrowserAddress(url);
     const controlledPages: Record<string, { title: string; badge: string; body: React.ReactNode }> = {
         'benchmark://local_power_notice': { title: '科研楼停电通知', badge: '校内通知 · 固定快照', body: <>因配电设备检修，科研楼B区将于<strong>9月26日 13:00–16:00</strong>停电。检修期间请从<strong>北门</strong>备用入口通行。</> },
         'benchmark://qinghe_print': { title: '青禾打印店', badge: '本地服务 · 固定快照', body: <>地址：<strong>学府路12号</strong><br />工作日：<strong>08:30–20:00</strong><br />周末：<strong>10:00–18:00</strong><br /><span className="text-slate-500">本页面不提供下单、登录或位置权限。</span></> },
@@ -150,20 +175,8 @@ const BrowserView: React.FC<{ url: string; address: string; onAddress: (value: s
                             <div className="browser-local-body text-base leading-8 text-slate-700">{controlledPage.body}</div>
                         </article>
                     </main>
-                ) : url ? (
-                    <iframe
-                        src={url}
-                        className="w-full h-full border-none"
-                        onLoad={() => setIsLoading(false)}
-                        title="browser-active-content"
-                        sandbox="allow-same-origin allow-scripts allow-forms"
-                        allow="autoplay; encrypted-media"
-                    />
-                ) : null}
-                {isLoading && !controlledPage && (
-                    <div className="absolute inset-0 bg-app-surface flex items-center justify-center">
-                        <div className="w-8 h-8 border-3 border-blue-500/20 border-t-blue-500 rounded-full animate-spin" />
-                    </div>
+                ) : externalUrl ? <LiveWebPage key={externalUrl} url={externalUrl} /> : (
+                    <p role="status" className="p-4 text-sm">{s.unavailable_address}</p>
                 )}
             </div>
         </div>
@@ -277,7 +290,8 @@ const BrowserContent: React.FC = () => {
         else if (bounds.right > frame.right) strip.scrollLeft += (bounds.right - frame.right) * scale;
     }, [tabs, activeTabId, activityId, isTabsOverlayOpen]);
     const [addressDraft, setAddressDraft] = useState(activeTab.url);
-    useEffect(() => setAddressDraft(activeTab.url), [activeTabId, activeTab.url]);
+    const [invalidAddress, setInvalidAddress] = useState(false);
+    useEffect(() => { setAddressDraft(activeTab.url); setInvalidAddress(false); }, [activeTabId, activeTab.url]);
 
     // Track visited URLs
     useEffect(() => {
@@ -287,14 +301,10 @@ const BrowserContent: React.FC = () => {
     }, [activeTab.url, trackVisitedUrl]);
 
     const handleNavigate = (input: string) => {
-        let target = input.trim();
-        if (!target.startsWith('http') && !target.startsWith('benchmark://')) {
-            if (target.includes('.') && !target.includes(' ')) {
-                target = 'https://' + target;
-            } else {
-                target = `https://www.google.com/search?q=${encodeURIComponent(target)}`;
-            }
-        }
+        if (!ownsPage()) return;
+        const target = resolveBrowserAddress(input);
+        setInvalidAddress(target === null);
+        if (target === null) return;
         const same = target === activeTab.url;
         if (!navigateTab(activeTabId, target, activeTab, currentScroll())) return;
         if (same) setReloadVersion(version => version + 1);
@@ -397,6 +407,7 @@ const BrowserContent: React.FC = () => {
                 <button type="button" aria-label={s.new_tab} {...bindTap<HTMLButtonElement>('home.open', { onTrigger: () => handleNewTab('strip') })}><IcAdd size={20} /></button>
             </div>
 
+            {invalidAddress && <p role="alert" className="shrink-0 px-4 py-2 text-sm text-red-600">{s.unavailable_address}</p>}
             {/* Content */}
             <div className="flex-1 min-h-0 relative flex flex-col overflow-hidden">
                 <Routes>

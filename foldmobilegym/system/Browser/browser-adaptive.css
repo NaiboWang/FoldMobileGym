@@ -26,3 +26,9 @@
   .browser-reference-address input { min-width: 0; flex: 1; background: transparent; outline: 0; font-size: 13px; }
   .browser-reference-address button { padding: 6px; }
 }
+
+/* The live site's viewport follows this pane, not the outer desktop window. */
+.browser-live-page { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; }
+.browser-live-page > iframe { display: block; flex: 1 1 0; width: 100%; min-height: 0; border: 0; background: #fff; }
+.browser-live-bar { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 10px; padding: 5px 12px; font-size: 12px; border-bottom: 1px solid rgb(120 130 150 / .2); }
+.browser-live-bar > a { color: var(--app-accent, #1a73e8); text-decoration: underline; padding-block: 4px; }

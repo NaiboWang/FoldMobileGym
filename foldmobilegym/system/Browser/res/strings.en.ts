@@ -6,6 +6,14 @@ export const stringsEn: Partial<Record<StringKey, string>> = {
   // ── BrowserHome ──
   search_or_enter_url: 'Search or enter URL',
 
+  live_demo: 'Project Website (Online)',
+  live_web_title: 'Live web page',
+  loading_web: 'Connecting to website…',
+  slow_web: 'Still loading. You can also open it externally.',
+  embedded_web_hint: 'Blank page? The site may block embedding.',
+  open_externally: 'Open externally',
+  unavailable_address: 'Cannot open this address. Enter a valid HTTP or HTTPS URL.',
+
   // ── TabsOverlay ──
   tabs: 'Tabs',
   new_tab: 'New Tab',

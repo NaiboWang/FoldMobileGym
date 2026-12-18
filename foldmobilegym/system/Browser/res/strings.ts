@@ -7,6 +7,14 @@ export const strings = {
   // ── BrowserHome ──
   search_or_enter_url: '搜索或输入网址',
 
+  live_demo: '项目网站（联网）',
+  live_web_title: '实时网页',
+  loading_web: '正在连接网站…',
+  slow_web: '加载较慢；也可在外部打开。',
+  embedded_web_hint: '若页面空白，网站可能不允许嵌入。',
+  open_externally: '在外部打开',
+  unavailable_address: '无法打开此地址。请输入有效的 HTTP 或 HTTPS 网址。',
+
   // ── TabsOverlay ──
   tabs: '标签页',
   new_tab: '新标签页',
