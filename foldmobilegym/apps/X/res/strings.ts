@@ -189,6 +189,7 @@ export const strings = {
   // —— Media 媒体加载 ———————————————————————————————————————————————————————
   media_image_load_failed: '图片加载失败',
   media_video_paused: '视频已暂停加载',
+  media_video_loading: '视频加载中…',
   media_video_load_failed: '视频加载失败',
   media_video_open_new_window: '在新窗口打开',
 

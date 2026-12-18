@@ -58,6 +58,14 @@ describe('X media direct loading', () => {
     }
   });
 
+  it('does not attach a remote video source before the user asks to play it', async () => {
+    const { XVideo } = await import('../apps/X/components/XMedia');
+    const html = renderToStaticMarkup(React.createElement(XVideo, { src: 'https://video.twimg.com/large.mp4' }));
+
+    expect(html).not.toContain('large.mp4');
+    expect(html).toContain('aria-label="Play video"');
+  });
+
   it('renders twimg videos and posters directly before trying the proxy fallback', async () => {
     const { XVideo } = await import('../apps/X/components/XMedia');
     const src = 'https://video.twimg.com/ext_tw_video/sample.mp4';

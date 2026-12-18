@@ -128,6 +128,8 @@ export function XVideo({ src, poster, className, active = true, autoLoad = false
   const [loaded, setLoaded] = React.useState(autoLoad);
   const [useProxy, setUseProxy] = React.useState(false);
   const [isInteracting, setIsInteracting] = React.useState(false);
+  const [isLoading, setIsLoading] = React.useState(autoLoad);
+  const [playbackBlocked, setPlaybackBlocked] = React.useState(false);
   const s = useXStrings();
 
   const displaySrc = useProxy ? getProxiedUrl(src) : src;
@@ -140,6 +142,8 @@ export function XVideo({ src, poster, className, active = true, autoLoad = false
     setLoaded(autoLoad);
     setUseProxy(false);
     setIsInteracting(false);
+    setIsLoading(autoLoad);
+    setPlaybackBlocked(false);
   }, [src, poster, autoLoad]);
 
   React.useEffect(() => {
@@ -153,27 +157,15 @@ export function XVideo({ src, poster, className, active = true, autoLoad = false
     if (!active || !containerRef.current) return;
     const container = containerRef.current;
     const video = videoRef.current;
-    let loadTimer: number | undefined;
-    const clearLoadTimer = () => {
-      if (loadTimer !== undefined) window.clearTimeout(loadTimer);
-      loadTimer = undefined;
-    };
-
     const observer = new IntersectionObserver((entries) => {
       const entry = entries[0];
       if (entry.isIntersecting) {
-        if (!loaded && loadTimer === undefined) {
-          loadTimer = window.setTimeout(() => {
-            loadTimer = undefined;
-            setLoaded(true);
-          }, 500);
-        }
-
         if (loaded && video?.paused) {
-          video.play().catch(() => {});
+          video.play().catch((error: unknown) => {
+            if (!(error instanceof DOMException && error.name === 'AbortError')) setPlaybackBlocked(true);
+          });
         }
       } else {
-        clearLoadTimer();
         if (video && !video.paused) {
           video.pause();
         }
@@ -183,7 +175,6 @@ export function XVideo({ src, poster, className, active = true, autoLoad = false
     observer.observe(container);
     return () => {
       observer.disconnect();
-      clearLoadTimer();
       if (video && !video.paused) {
         video.pause();
       }
@@ -192,7 +183,9 @@ export function XVideo({ src, poster, className, active = true, autoLoad = false
 
   React.useEffect(() => {
     if (active && loaded && videoRef.current && !isInteracting) {
-      videoRef.current.play().catch(() => {});
+      videoRef.current.play().catch((error: unknown) => {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) setPlaybackBlocked(true);
+      });
     }
   }, [active, isInteracting, loaded]);
 
@@ -214,7 +207,7 @@ export function XVideo({ src, poster, className, active = true, autoLoad = false
 
   if (!loaded) {
     return (
-      <div ref={containerRef} className={`${containerClassName} flex flex-col items-center justify-center min-h-[200px] cursor-pointer group`} onClick={() => setLoaded(true)}>
+      <div ref={containerRef} className={`${containerClassName} flex flex-col items-center justify-center min-h-[200px] cursor-pointer group`} onClick={() => { setIsLoading(true); setLoaded(true); }}>
         {poster ? (
           <XImage src={displayPoster || poster} className="absolute inset-0 w-full h-full object-cover" alt="" />
         ) : (
@@ -238,7 +231,7 @@ export function XVideo({ src, poster, className, active = true, autoLoad = false
         ref={videoRef}
         src={displaySrc || undefined}
         poster={displayPoster || poster || undefined}
-        controls={isInteracting}
+        controls={isInteracting || playbackBlocked}
         muted={!isInteracting}
         loop
         playsInline
@@ -250,11 +243,19 @@ export function XVideo({ src, poster, className, active = true, autoLoad = false
           const code = media?.error?.code;
           if (code === 1) return;
           if (src && /^https?:\/\//i.test(src) && !useProxy) {
+            setIsLoading(true);
             setUseProxy(true);
           } else {
+            setIsLoading(false);
             setHasError(true);
           }
         }}
+        onLoadStart={() => setIsLoading(true)}
+        onLoadedData={() => setIsLoading(false)}
+        onCanPlay={() => setIsLoading(false)}
+        onWaiting={() => setIsLoading(true)}
+        onStalled={() => setIsLoading(true)}
+        onPlaying={() => { setIsLoading(false); setPlaybackBlocked(false); }}
         onClick={(event) => {
           event.stopPropagation();
           if (!isInteracting) {
@@ -266,6 +267,13 @@ export function XVideo({ src, poster, className, active = true, autoLoad = false
           }
         }}
       />
+
+      {isLoading && (
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/45 text-white" aria-live="polite">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/35 border-t-white" />
+          <span className="text-sm font-medium">{s.media_video_loading}</span>
+        </div>
+      )}
 
       {!isInteracting && (
         <div

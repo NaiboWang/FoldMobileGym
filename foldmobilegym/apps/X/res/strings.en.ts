@@ -188,6 +188,7 @@ export const stringsEn: Partial<Record<StringKey, string>> = {
   // —— Media ———————————————————————————————————————————————————————————————
   media_image_load_failed: 'Image failed to load',
   media_video_paused: 'Video loading paused',
+  media_video_loading: 'Loading video…',
   media_video_load_failed: 'Video failed to load',
   media_video_open_new_window: 'Open in new window',
 
