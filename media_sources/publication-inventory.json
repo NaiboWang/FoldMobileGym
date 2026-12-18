@@ -7,22 +7,15 @@
   "readmes": [
     {
       "path": "README.md",
-      "text_sha256_lf": "9f6fd34b2c9c5faaeec04f1d9721e9e7c485611a46a2ebcdc9117d6d2369b556"
-    },
-    {
-      "path": "README.en.md",
-      "text_sha256_lf": "15f124b9668583ac7c83df94fd9d4586e475c6c0dc16f1829ed7026de6685902"
+      "text_sha256_lf": "7aa7d576f44ee2b89ad8126af19be16f95b715ca8edae36baf1912aced4802cb"
     }
   ],
   "showcase_assets": [
     {
       "path": "media_sources/readme-screenshots/calculator-unfolded.png",
-      "bytes": 25773,
-      "sha256": "255d383548fca85893d8bd826b25693f2416e26c14d1cee73f11335b12774ae0",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "bytes": 23547,
+      "sha256": "e613476d0e6dc56919ff24320b479f86195988a44d065996ca3c614e2ce6cee1",
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -42,12 +35,9 @@
     },
     {
       "path": "media_sources/readme-screenshots/calendar-unfolded.png",
-      "bytes": 37267,
-      "sha256": "eb3145ef3a1b3ad70fea5d35a555c06060e35511e103dc4a97fe66b4094d7e91",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "bytes": 33713,
+      "sha256": "91bf2c19f432c1569e1f9c31c4998b54c2117b72b69ed2977be14a33973e2e47",
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -77,13 +67,88 @@
       ]
     },
     {
-      "path": "media_sources/readme-screenshots/launcher-folded.png",
-      "bytes": 146760,
-      "sha256": "5f6829abbe4e1c2efe4037b4aa53bc9a1fafec00a99889a5e070ff0bd17642b4",
+      "path": "media_sources/readme-screenshots/en/calculator-unfolded.png",
+      "bytes": 25476,
+      "sha256": "381a21c1dc88c5fda97e3daa80927579aef01c86c957d0581f819293f11a1bd3",
       "referenced_by": [
-        "README.en.md",
         "README.md"
       ],
+      "review_required": [
+        "capture_provenance",
+        "privacy",
+        "rights"
+      ]
+    },
+    {
+      "path": "media_sources/readme-screenshots/en/calendar-unfolded.png",
+      "bytes": 42154,
+      "sha256": "b506201c0a3e174f5b194b4a7cf8d7c10194663a03a4bc6a649c3d1f102a537e",
+      "referenced_by": [
+        "README.md"
+      ],
+      "review_required": [
+        "capture_provenance",
+        "privacy",
+        "rights"
+      ]
+    },
+    {
+      "path": "media_sources/readme-screenshots/en/launcher-folded.png",
+      "bytes": 137791,
+      "sha256": "5f78c1d80cc90d7509ad76056c09f4922adf27e41c512f934ca4c2825d5dede6",
+      "referenced_by": [
+        "README.md"
+      ],
+      "review_required": [
+        "capture_provenance",
+        "privacy",
+        "rights"
+      ]
+    },
+    {
+      "path": "media_sources/readme-screenshots/en/launcher-unfolded.png",
+      "bytes": 234348,
+      "sha256": "3055afdc34b6da7d3250cc7604dd8a35cf3976746940ddaa7c0d9c6d14860bbe",
+      "referenced_by": [
+        "README.md"
+      ],
+      "review_required": [
+        "capture_provenance",
+        "privacy",
+        "rights"
+      ]
+    },
+    {
+      "path": "media_sources/readme-screenshots/en/meituan-unfolded.png",
+      "bytes": 132491,
+      "sha256": "56b0699dc5f6c805ed22db444cbefe59cbd34d08f36ca6c1ea03b4edd96fae3e",
+      "referenced_by": [
+        "README.md"
+      ],
+      "review_required": [
+        "capture_provenance",
+        "privacy",
+        "rights"
+      ]
+    },
+    {
+      "path": "media_sources/readme-screenshots/en/spotify-parallel-player.png",
+      "bytes": 109413,
+      "sha256": "b91538b75fa345707254979b100dfd46c2b5e909580d1f41809412c18ae5084c",
+      "referenced_by": [
+        "README.md"
+      ],
+      "review_required": [
+        "capture_provenance",
+        "privacy",
+        "rights"
+      ]
+    },
+    {
+      "path": "media_sources/readme-screenshots/launcher-folded.png",
+      "bytes": 141186,
+      "sha256": "307ae11aeee23cf26e4bebd68257c5beb0cc8010009236f6944dd5b804101357",
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -92,12 +157,9 @@
     },
     {
       "path": "media_sources/readme-screenshots/launcher-unfolded.png",
-      "bytes": 254681,
-      "sha256": "2ce1f27638302698611f98b046a0bc0df3837d5ae0fa5b365bbf08dce73aa4fe",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "bytes": 239055,
+      "sha256": "ee96fe6794f4ffb75bc5642787df2ccae43c4da2ad7a47b668792b1023129203",
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -106,8 +168,8 @@
     },
     {
       "path": "media_sources/readme-screenshots/meituan-folded.png",
-      "bytes": 101234,
-      "sha256": "5aa3b6419d1126c77d042c9e64713773ec9cdbd858bb1b8882c4908852caa689",
+      "bytes": 91964,
+      "sha256": "4b0b6ffcb6598521cf80bd973e31e59da52605eb5e82d67962986074362b1872",
       "referenced_by": [],
       "review_required": [
         "capture_provenance",
@@ -139,12 +201,9 @@
     },
     {
       "path": "media_sources/readme-screenshots/meituan-unfolded.png",
-      "bytes": 133329,
-      "sha256": "d957e4998feb5d51bd06beefd055505222595a3cce1079013d4eb3b9e7b97259",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "bytes": 125718,
+      "sha256": "3eee280aa4a4f22bfdfc491688384f001aa1bbcd896026e1133a71b385796ded",
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -155,10 +214,7 @@
       "path": "media_sources/readme-screenshots/notes-editor-folded.png",
       "bytes": 23592,
       "sha256": "9e10c7ebb135f2c1151a629fff4f7978dbaaf945b5fce48d44e75b686ec5955b",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -169,10 +225,7 @@
       "path": "media_sources/readme-screenshots/notes-editor-unfolded.png",
       "bytes": 105217,
       "sha256": "aae502cae89c1de673249130f44f030d524a5a34f9af1c2ba4b9be109348b82b",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -205,10 +258,7 @@
       "path": "media_sources/readme-screenshots/split-folded.png",
       "bytes": 38420,
       "sha256": "3b6677f96a9c1975d8e21c31aa72925a9ec7631a472dfa249b4b4625cd92c74f",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -219,10 +269,7 @@
       "path": "media_sources/readme-screenshots/split-unfolded.png",
       "bytes": 59828,
       "sha256": "8ee4c2b9df0747158bdd4e752061f1a54ee57f9b91bd496b0c07d7f325952f2a",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -231,12 +278,9 @@
     },
     {
       "path": "media_sources/readme-screenshots/spotify-parallel-player.png",
-      "bytes": 110213,
-      "sha256": "9148b9b083ab1661fa34f600b8cc171774cc364609ffe3f689a67b3755c631a2",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "bytes": 61230,
+      "sha256": "43e9e9c174a6c04da5ae9708c546efa2e9d2cb42c59747891083be06b02e22f8",
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -247,10 +291,7 @@
       "path": "media_sources/readme-screenshots/weather-forecast-folded.png",
       "bytes": 144433,
       "sha256": "586e8cdbecfa31432cf60cd626077a73b55f4edd5c7433e0b45748bb703fff34",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -261,10 +302,7 @@
       "path": "media_sources/readme-screenshots/weather-forecast-unfolded.png",
       "bytes": 210910,
       "sha256": "1a7efe0afc67af73ec7cbc0d608b7d5de25e36df43ee2f8793e6ce6e1914aacc",
-      "referenced_by": [
-        "README.en.md",
-        "README.md"
-      ],
+      "referenced_by": [],
       "review_required": [
         "capture_provenance",
         "privacy",
@@ -273,8 +311,8 @@
     },
     {
       "path": "media_sources/readme-screenshots/wechat-folded.png",
-      "bytes": 41607,
-      "sha256": "e8267c16334bbd7a3d8333764670044821a2c201a9b9d918fc54dc0631a0257f",
+      "bytes": 40339,
+      "sha256": "cac8c8f98083b3afd468bd7bcd937b5161da01a468563f97b7e99c7edec73c07",
       "referenced_by": [],
       "review_required": [
         "capture_provenance",
@@ -284,8 +322,8 @@
     },
     {
       "path": "media_sources/readme-screenshots/wechat-unfolded.png",
-      "bytes": 44659,
-      "sha256": "e24aa10666606b6deeec182f254d30fe72bac722ac19266c62086cd941fbff4c",
+      "bytes": 44056,
+      "sha256": "5c57a8b75d4af2e3069f89626fee788d1d62282728ae38083fafeaf2548977f2",
       "referenced_by": [],
       "review_required": [
         "capture_provenance",
