@@ -41,3 +41,8 @@ python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gu
 部分外部图片仍需要网络，不能保证所有页面完全离线可用。
 
 源代码许可不代表所有媒体素材均可用于商业用途。项目包含按 CC BY-NC 4.0 发布的数据，第三方图片、内容和品牌的相关权利属于各自权利人。使用或转载前请核实[数据许可](../foldmobilegym/LICENSE-DATA)、[第三方声明](../foldmobilegym/NOTICE)和[免责声明](../foldmobilegym/DISCLAIMER.md)。
+
+
+## 已审核内容的媒体包清理
+
+源码中的 `foldmobilegym/content-review.json` 记录已确认删除的内容指纹。新安装会排除已删图片，并使用当前受审核的图片索引，旧索引只能在字节完全匹配时更新；用户修改的文件不会被覆盖。重打包工具 `tools/media/repack_reviewed_media.py` 完整验证固定旧包后，保留合适资源并移除已登记图片、所有同内容别名、过时正文副本以及图片索引中的旧路径。它不下载素材，也不代表全部图片都已人工审核。

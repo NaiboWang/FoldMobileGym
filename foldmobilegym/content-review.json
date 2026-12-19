@@ -1220,5 +1220,17 @@
       "bytes": 32417718,
       "sha256": "03684275def9b47db3e107e2102f2ff7f9096e8e946042e3cb02e646f1984451"
     }
-  ]
+  ],
+  "reviewed_replacements": {
+    "mobilegym/mobilegym-data/redbook/post-media.manifest.json": {
+      "source": "media_sources/reviewed-redbook-post-media.json",
+      "original": {
+        "path": "redbook/post-media.manifest.json",
+        "bytes": 936403,
+        "sha256": "9224793e1bbc5475aa08b431de40a11af42b8f01894086f89947961090ea83a1"
+      },
+      "bytes": 961980,
+      "sha256": "fde51db5f18af9e56b69e918903fe9ea10c7d01613c07d2b5a99924e1f42be1f"
+    }
+  }
 }

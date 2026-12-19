@@ -6,6 +6,12 @@ export const stringsEn: Partial<Record<StringKey, string>> = {
   // ── BrowserHome ──
   search_or_enter_url: 'Search or enter URL',
 
+  isolated_browser: 'Isolated browsing',
+  embed_mode: 'Embedded mode',
+  isolated_unavailable: 'Isolated browsing is unavailable. Use the local dev/preview server with Chromium installed.',
+  retry_web: 'Retry',
+  web_keyboard: 'Web page keyboard input',
+
   live_demo: 'Project Website (Online)',
   live_web_title: 'Live web page',
   loading_web: 'Connecting to website…',

@@ -1,3 +1,4 @@
+import { isolatedBrowserPlugin } from './scripts/isolated_browser.mjs';
 
 import path from 'path';
 import fs from 'fs';
@@ -1443,6 +1444,7 @@ export default defineConfig(({ mode }) => {
       fileSystemPlugin(),
       runsExplorerPlugin(),
       apiGatewayPlugin(mode),
+      isolatedBrowserPlugin(),
     ],
     resolve: {
       alias: {

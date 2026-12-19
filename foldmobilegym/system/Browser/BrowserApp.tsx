@@ -1,3 +1,4 @@
+import { IsolatedWebPage } from './IsolatedWebPage';
 import React, { useState, useEffect, useRef, useMemo, useLayoutEffect } from 'react';
 import './browser-adaptive.css';
 import { dimensToCssVars, themeToCssVars } from '../../os/utils/themeToCssVars';
@@ -116,15 +117,18 @@ const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: num
 const LiveWebPage: React.FC<{ url: string }> = ({ url }) => {
     const s = useAppStrings(strings, stringsEn);
     const [status, setStatus] = useState<'loading' | 'waiting' | 'idle'>('loading');
+    const [isolated, setIsolated] = useState(false);
     useEffect(() => {
         if (status !== 'loading') return;
         const timeout = window.setTimeout(() => setStatus('waiting'), 12000);
         return () => window.clearTimeout(timeout);
     }, [status]);
+    if (isolated) return <IsolatedWebPage url={url} onExit={() => setIsolated(false)} />;
     return (
         <section className="browser-live-page" data-browser-live-page>
             <div className="browser-live-bar">
                 <span role="status">{status === 'loading' ? s.loading_web : status === 'waiting' ? s.slow_web : s.embedded_web_hint}</span>
+                <button type="button" onClick={() => setIsolated(true)}>{s.isolated_browser}</button>
                 <a href={url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{s.open_externally}</a>
             </div>
             <iframe src={url} title={s.live_web_title} data-browser-live-frame

@@ -7,6 +7,12 @@ export const strings = {
   // ── BrowserHome ──
   search_or_enter_url: '搜索或输入网址',
 
+  isolated_browser: '独立浏览模式',
+  embed_mode: '返回嵌入模式',
+  isolated_unavailable: '独立浏览不可用，请确认使用本机开发或预览服务，并已安装 Chromium。',
+  retry_web: '重试',
+  web_keyboard: '网页键盘输入',
+
   live_demo: '项目网站（联网）',
   live_web_title: '实时网页',
   loading_web: '正在连接网站…',

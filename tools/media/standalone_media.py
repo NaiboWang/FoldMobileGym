@@ -300,6 +300,7 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
     root = directory(root)
     stage = None
     pending, skipped, rows = {}, [], {}
+    replaced_indexes = []
     if progress:
         progress("metadata", 0, 1)
     expected_records, _, provenance = required_metadata(root)
@@ -322,6 +323,9 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
                 return expected is not None
             if expected == row:
                 return True
+            replacement = review.get('reviewed_replacements', {}).get(name)
+            if legacy and replacement:
+                return row['sha256'] == replacement['original']['sha256'] and row['bytes'] == replacement['original']['bytes']
             if legacy and name == SNAPSHOT:
                 return {key: row[key] for key in ('bytes', 'sha256')} in review.get('legacy_snapshot_records', [])
             if legacy and name == 'media_sources/manifest.json':
@@ -334,12 +338,26 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
         # The archive and every payload are still verified by scan(); only the
         # existing checkout copies of these non-runtime documents take precedence.
         rows = {**active, **{name: expected_records[name] for name in MUTABLE_CHECKOUT_DOCUMENTS}}
+        for name, replacement in review.get('reviewed_replacements', {}).items():
+            if name in rows:
+                rows[name] = expected_records[name]
         if legacy:
             rows[SNAPSHOT] = expected_records[SNAPSHOT]
             rows['media_sources/manifest.json'] = expected_records['media_sources/manifest.json']
         if progress:
             progress("existing", 0, len(rows))
         for number, (name, row) in enumerate(rows.items(), 1):
+            replacement = review.get('reviewed_replacements', {}).get(name)
+            destination = root / checkout_name(root, name)
+            if replacement and destination.exists():
+                checked_file(root, name)
+                old = replacement['original']
+                if destination.stat().st_size == old['bytes'] and digest(destination) == old['sha256']:
+                    if check_only:
+                        raise RuntimeError('Reviewed media index update required; rerun installer')
+                    replaced_indexes.append((name, old))
+                    pending.setdefault(row['sha256'], []).append(name)
+                    continue
             if existing(root, name, row):
                 skipped.append(name)
             elif name in MUTABLE_CHECKOUT_DOCUMENTS or (legacy and name in (SNAPSHOT, 'media_sources/manifest.json')):
@@ -351,7 +369,7 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
             if progress and (number % 10000 == 0 or number == len(rows)):
                 progress("existing", number, len(rows))
         if not check_only:
-            missing = sum(records[name]["bytes"] for names in pending.values() for name in names)
+            missing = sum(rows[name]["bytes"] for names in pending.values() for name in names)
             if shutil.disk_usage(root).free < missing + 512 * 1024**2:
                 raise RuntimeError("Insufficient free space for verified staging plus 512MiB headroom")
             stage = Path(tempfile.mkdtemp(prefix=".foldagent-media-stage-", dir=root))
@@ -377,6 +395,17 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
                     shutil.copyfileobj(source, destination)
     try:
         report = scan(archive, release, prepare, consume, progress)
+        # Materialize reviewed source-owned replacements after authenticating the archive.
+        for name, replacement in load_review(root).get('reviewed_replacements', {}).items():
+            if name not in rows or name in skipped or rows[name]['sha256'] not in pending:
+                continue
+            source = checked_file(root, replacement['source'])
+            data = source.read_bytes()
+            if len(data) != rows[name]['bytes'] or hashlib.sha256(data).hexdigest() != rows[name]['sha256']:
+                raise RuntimeError('Reviewed replacement source mismatch')
+            target = stage / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
         # Recheck files skipped before streaming, so edits during staging are not silently accepted.
         if progress:
             progress("recheck", 0, len(skipped))
@@ -389,6 +418,11 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
         if check_only and next(removed_local_files(root), None) is not None:
             raise RuntimeError("Removed image bytes remain; rerun the installer to purge reviewed copies")
         purged = 0 if check_only else purge_removed_media(root)
+        for name, old in replaced_indexes:
+            destination = checked_file(root, name)
+            if destination.stat().st_size != old['bytes'] or digest(destination) != old['sha256']:
+                raise RuntimeError('Media index changed during update')
+            destination.unlink()
         installed = 0
         processed = 0
         total_pending = sum(len(names) for names in pending.values())

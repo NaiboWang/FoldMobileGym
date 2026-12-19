@@ -2,7 +2,7 @@
   "schema_version": 1,
   "release": "data-v0.1.0",
   "archive_sha256": "933a8499c71450f135eda70f9107af72b56b42181fc62de76ed1aa4c513a603c",
-  "bytes": 2075293195,
+  "bytes": 2075318772,
   "files": [
     {
       "path": "bilibili/images/avatars/mid_800000000001.jpg",
@@ -816701,8 +816701,8 @@
     },
     {
       "path": "redbook/post-media.manifest.json",
-      "bytes": 936403,
-      "sha256": "9224793e1bbc5475aa08b431de40a11af42b8f01894086f89947961090ea83a1"
+      "bytes": 961980,
+      "sha256": "fde51db5f18af9e56b69e918903fe9ea10c7d01613c07d2b5a99924e1f42be1f"
     },
     {
       "path": "redbook/users.json",

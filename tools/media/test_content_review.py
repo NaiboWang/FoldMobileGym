@@ -100,6 +100,41 @@ class ContentReviewTests(unittest.TestCase):
         self.assertEqual((target / full.SNAPSHOT).read_bytes(), new_bytes)
         self.assertFalse((target / full.DATA / 'bilibili/synthetic.jpg').exists())
 
+    def test_recorded_source_replacement_updates_only_exact_old_index(self):
+        owner, root, value = self.fixture()
+        archive, release = owner.package(root)
+        target = owner.target(root)
+        full.install(archive, target, release)
+        self.policy(target, value)
+        name = full.DATA + 'LICENSE'
+        old_file = target / name
+        old_bytes = old_file.read_bytes()
+        source = target / 'media_sources/reviewed-index.json'
+        source.write_bytes(b'reviewed replacement metadata')
+        fingerprint = hashlib.sha256(source.read_bytes()).hexdigest()
+        snapshot_path = target / full.SNAPSHOT
+        old_snapshot = snapshot_path.read_bytes()
+        snapshot = json.loads(old_snapshot)
+        for row in snapshot['files']:
+            if row['path'] == 'LICENSE':
+                original = dict(row)
+                row.update(bytes=source.stat().st_size, sha256=fingerprint)
+        snapshot['bytes'] = sum(row['bytes'] for row in snapshot['files'])
+        snapshot_path.write_text(json.dumps(snapshot))
+        policy_path = target / content_review.POLICY
+        policy = json.loads(policy_path.read_text())
+        policy['legacy_media_provenance'] = [{'release':'fixture', 'snapshot_sha256':hashlib.sha256(old_snapshot).hexdigest(), 'manifest_sha256':hashlib.sha256((target/'media_sources/manifest.json').read_bytes()).hexdigest()}]
+        policy['legacy_snapshot_records'] = [{'bytes':len(old_snapshot),'sha256':hashlib.sha256(old_snapshot).hexdigest()}]
+        policy['reviewed_replacements'] = {name:{'source':'media_sources/reviewed-index.json','original':original,'bytes':source.stat().st_size,'sha256':fingerprint}}
+        policy_path.write_text(json.dumps(policy))
+        self.assertTrue(full.install(archive, target, release)['passed'])
+        self.assertEqual(old_file.read_bytes(), source.read_bytes())
+        self.assertTrue(full.install(archive, target, release, True)['passed'])
+        old_file.write_bytes(b'user-edited index')
+        with self.assertRaisesRegex(RuntimeError, 'differs'):
+            full.install(archive, target, release)
+        self.assertEqual(old_file.read_bytes(), b'user-edited index')
+
     def test_unknown_content_policy_fails_closed(self):
         owner, root, value = self.fixture()
         self.policy(root, value)
