@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 import tarfile
@@ -18,7 +19,9 @@ from standalone_media import INDEX, PREFIX, KIND, index_records, required_metada
 from build_media_package import add_bytes
 
 
-def repack(source, target, root=ROOT, release=None):
+def repack(source, target, root=ROOT, release=None, *, version="v0.3.1"):
+    if not isinstance(version, str) or not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise RuntimeError("Expected a plain semantic media version")
     target = Path(target).absolute()
     if not target.is_relative_to(root.absolute() / 'artifacts') or target.exists():
         raise RuntimeError('New output must be absent and inside checkout artifacts')
@@ -54,7 +57,7 @@ def repack(source, target, root=ROOT, release=None):
                 commit = subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'], stderr=subprocess.DEVNULL).decode().strip()
             except subprocess.CalledProcessError:
                 commit = None
-            new_index = {**index, 'version': 'v0.3.1', 'inputs_commit': commit, 'provenance': provenance,
+            new_index = {**index, 'version': version, 'inputs_commit': commit, 'provenance': provenance,
                          'entries': sorted(expected.values(), key=lambda r: r['path']),
                          'blobs': [{'sha256': sha, 'bytes': size} for sha, size in sorted(selected.items())]}
             seen = set()
@@ -101,7 +104,7 @@ def repack(source, target, root=ROOT, release=None):
             report = scan(partial)
             os.link(partial, target)
             return {**report, 'name': target.name, 'bytes': target.stat().st_size, 'sha256': digest(target),
-                    'version': 'v0.3.1', 'published': False, 'excluded_images': len(review['removed_media_sha256'])}
+                    'version': version, 'published': False, 'excluded_images': len(review['removed_media_sha256'])}
     finally:
         partial.unlink(missing_ok=True)
 
@@ -110,7 +113,8 @@ if __name__ == '__main__':
     parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--release-record', type=Path, required=True)
+    parser.add_argument('--version', default='v0.3.1')
     args = parser.parse_args()
     release = json.loads(args.release_record.read_text('utf-8'))
-    result = repack(args.source, args.output, release=release)
+    result = repack(args.source, args.output, release=release, version=args.version)
     print(json.dumps(result))

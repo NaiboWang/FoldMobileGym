@@ -51,3 +51,19 @@ class RepackTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, 'output'):
             repack(source, target, root, receipt)
         self.assertEqual(target.read_bytes(), b'keep')
+
+    def test_new_version_is_explicit_in_archive_and_receipt(self):
+        root, source, receipt, _ = self.fixture()
+        target = root / 'artifacts/reviewed-version.tar.gz'
+        result = repack(source, target, root, receipt, version='v0.3.2')
+        with tarfile.open(target, 'r:gz') as bundle:
+            index = json.load(bundle.extractfile(INDEX))
+        self.assertEqual(index['version'], 'v0.3.2')
+        self.assertEqual(result['version'], 'v0.3.2')
+
+    def test_bad_version_refused_before_output(self):
+        root, source, receipt, _ = self.fixture()
+        target = root / 'artifacts/rejected-version.tar.gz'
+        with self.assertRaisesRegex(RuntimeError, 'version'):
+            repack(source, target, root, receipt, version='../bad')
+        self.assertFalse(target.exists())

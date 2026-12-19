@@ -15174,8 +15174,8 @@
     },
     "tracked_public_images": {
       "files": 96,
-      "bytes": 13428414,
-      "sha256": "2e81ff09434469140fb974afa0b8c84eb915c8033f3fedf65e5cd54aa81e10d8",
+      "bytes": 13379157,
+      "sha256": "92688e5a18d929263e1eee0d02322e3974ce6dfb4beaf189770effa83fba73ce",
       "entries": [
         {
           "path": "mobilegym/public/icons/system-symbols/add.svg",
@@ -15544,8 +15544,8 @@
         },
         {
           "path": "mobilegym/public/sdcard/DCIM/Camera/IMG_20260320_yiheyuan_wanshoushan.jpg",
-          "bytes": 8866414,
-          "sha256": "2350b9dbcb0e94babba51bf32a1b7012f6cbfbd605b628a867369d58cac88d87"
+          "bytes": 8817157,
+          "sha256": "baf557d15c1ed2292014796738abba427d6323d9f2ae0797b355357f7845f8f7"
         },
         {
           "path": "mobilegym/public/sdcard/DCIM/Camera/IMG_20260417_181200.jpg",
