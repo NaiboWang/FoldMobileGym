@@ -3,7 +3,7 @@
   "generated_by": "tools/media/publication_inventory.py",
   "scope": "Tracked paths read from this worktree. Presence/hash/reference inventory only; no network, pixel, history or rights audit.",
   "public_clearance": "not_assessed",
-  "input_media_manifest_sha256": "6fdfff78be7d23b8334ce130e678c25639498395ce2995eb42c7515df49d3e6e",
+  "input_media_manifest_sha256": "e35164ca45d1e80871365e1ff25ac72f7bfb7c8a8d1b89edb3ea3d3de82d06d3",
   "readmes": [
     {
       "path": "README.md",
@@ -355,9 +355,9 @@
       "sha256": "e20eec0f74db61b9423b3eca92907e5424cfde7db9c0c47109353d09ac569287"
     },
     "tracked_legacy_media_supplement": {
-      "files": 5428,
-      "bytes": 461331483,
-      "sha256": "5b72bd955bf37851ccf828dd7413ca5a44ad30847c0aa5b5977ff8a0b8f1cbce"
+      "files": 5427,
+      "bytes": 460395080,
+      "sha256": "2794c758e2720d1b85449a5463545765143d02643af5ea7d4a4e4486ea4ca93b"
     },
     "future_overrides": {
       "files": 1,

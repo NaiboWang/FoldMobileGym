@@ -15927,9 +15927,9 @@
       ]
     },
     "tracked_legacy_media_supplement": {
-      "files": 5428,
-      "bytes": 461331483,
-      "sha256": "5b72bd955bf37851ccf828dd7413ca5a44ad30847c0aa5b5977ff8a0b8f1cbce",
+      "files": 5427,
+      "bytes": 460395080,
+      "sha256": "2794c758e2720d1b85449a5463545765143d02643af5ea7d4a4e4486ea4ca93b",
       "entries": [
         {
           "path": "mobilegym_overlay/mobilegym-data/DISCLAIMER.md",
@@ -43065,11 +43065,6 @@
           "path": "mobilegym_overlay/mobilegym-data/redbook/images/posts/zzxqlzq0x/0.jpg",
           "bytes": 68716,
           "sha256": "ab473aab2d62dea806154a28c7eb2acd93d3608d6743ab0c6ea29c5b57b0e530"
-        },
-        {
-          "path": "mobilegym_overlay/mobilegym-data/redbook/post-media.manifest.json",
-          "bytes": 936403,
-          "sha256": "9224793e1bbc5475aa08b431de40a11af42b8f01894086f89947961090ea83a1"
         }
       ]
     },

@@ -43,7 +43,7 @@ def repack(source, target, root=ROOT, release=None):
             if active.keys() != expected.keys():
                 raise RuntimeError('Runtime target set changed; review a source migration first')
             for name, row in active.items():
-                if row != expected[name]:
+                if records[name] != expected[name]:
                     if name not in {'mobilegym/DATA_SNAPSHOT.json', 'media_sources/manifest.json', *MUTABLE_CHECKOUT_DOCUMENTS, *review.get('reviewed_replacements', {})}:
                         raise RuntimeError('Unexpected changed source pin: ' + name)
                     replacement = review.get('reviewed_replacements', {}).get(name)

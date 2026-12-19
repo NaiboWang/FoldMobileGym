@@ -417,12 +417,12 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
         # A check-only run must report, rather than silently remove, old copies.
         if check_only and next(removed_local_files(root), None) is not None:
             raise RuntimeError("Removed image bytes remain; rerun the installer to purge reviewed copies")
-        purged = 0 if check_only else purge_removed_media(root)
         for name, old in replaced_indexes:
             destination = checked_file(root, name)
             if destination.stat().st_size != old['bytes'] or digest(destination) != old['sha256']:
                 raise RuntimeError('Media index changed during update')
             destination.unlink()
+        purged = 0 if check_only else purge_removed_media(root)
         installed = 0
         processed = 0
         total_pending = sum(len(names) for names in pending.values())

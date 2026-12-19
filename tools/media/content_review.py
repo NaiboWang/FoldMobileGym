@@ -28,7 +28,14 @@ def removed_media_hashes(root: Path) -> set[str]:
 def retained_records(root: Path, records: dict) -> dict:
     review = load_review(root)
     denied = set(review.get('removed_media_sha256', [])) | set(review.get('retired_dataset_sha256', []))
-    return {name: row for name, row in records.items() if row['sha256'] not in denied}
+    result = {}
+    for name, row in records.items():
+        replacement = review.get('reviewed_replacements', {}).get(name)
+        if replacement and row['sha256'] == replacement['original']['sha256'] and row['bytes'] == replacement['original']['bytes']:
+            result[name] = {'path': name, 'bytes': replacement['bytes'], 'sha256': replacement['sha256']}
+        elif row['sha256'] not in denied:
+            result[name] = row
+    return result
 
 def reviewed_media_roots(root: Path):
     for name in ('mobilegym/mobilegym-data', 'mobilegym/media_patch', 'mobilegym/public/cdn',
