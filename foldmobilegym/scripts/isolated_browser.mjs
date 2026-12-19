@@ -63,7 +63,10 @@ export function isolatedBrowserPlugin({ launch } = {}) {
   async function snapshot(s) {
     const image = await s.page.screenshot({ type: 'jpeg', quality: 75, encoding: 'base64' });
     const url = s.page.url();
-    return { image, url: /^https?:/.test(url) ? url : '', title: await s.page.title(), ...s.viewport };
+    const history = await s.cdp.send('Page.getNavigationHistory');
+    const canGoBack = history.currentIndex > 0 && history.entries[history.currentIndex - 1]?.url !== 'about:blank';
+    const canGoForward = history.currentIndex + 1 < history.entries.length;
+    return { image, canGoBack, canGoForward, url: /^https?:/.test(url) ? url : '', title: await s.page.title(), ...s.viewport };
   }
   async function middleware(req, res, next) {
     if (!req.url?.startsWith('/api/browser-session/')) return next();
@@ -103,7 +106,8 @@ export function isolatedBrowserPlugin({ launch } = {}) {
           const viewport = { width: Math.min(1600, Math.max(240, Math.round(input.width || 400))), height: Math.min(1800, Math.max(200, Math.round(input.height || 700))) };
           await page.setViewport(viewport);
           const id = crypto.randomUUID();
-          const session = { page, context, viewport, touched: Date.now(), queue: Promise.resolve() };
+          const cdp = await page.createCDPSession();
+          const session = { page, cdp, context, viewport, touched: Date.now(), queue: Promise.resolve() };
           sessions.set(id, session);
           // Return the handle promptly so a slow site cannot leak an unowned context.
           session.queue = page.goto(url, { waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => {});

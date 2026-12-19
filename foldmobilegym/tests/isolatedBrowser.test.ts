@@ -15,7 +15,7 @@ describe('independent web session boundaries', () => {
   });
   it('rejects cross-origin requests before allocating a browser and cleans contexts', async () => {
     let launched=0,closed=0;
-    const page={setRequestInterception:async()=>{},on:()=>{},setViewport:async()=>{},goto:async()=>{}};
+    const page={createCDPSession:async()=>({send:async()=>({currentIndex:1,entries:[{url:'about:blank'},{url:'https://example.com'}]})}),setRequestInterception:async()=>{},on:()=>{},setViewport:async()=>{},goto:async()=>{}};
     const context={newPage:async()=>page,on:()=>{},close:async()=>{closed++;}};
     const browser={createBrowserContext:async()=>{launched++;return context;},close:async()=>{}};
     const plugin=isolatedBrowserPlugin({launch:async()=>browser});

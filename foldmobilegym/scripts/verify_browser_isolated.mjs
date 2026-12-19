@@ -27,8 +27,7 @@ try{
  await p.goto(base);await p.waitForFunction(()=>window.__OS__&&window.__FOLDAGENT__);
  await p.evaluate(()=>{window.__OS__.locale.setLocale('en');window.__FOLDAGENT__.setPosture('unfolded');window.__OS__.openApp('browser');});
  const input=(await p.waitForFunction(()=>[...document.querySelectorAll('[data-app-id=browser] input')].find(e=>e.checkVisibility()))).asElement();
- await input.type(url);await input.press('Enter');await p.waitForSelector('[data-browser-live-page] button');
- await p.click('[data-browser-live-page] button');await p.waitForSelector('[data-browser-session-surface] img',{timeout:40000});
+ await input.type(url);await input.press('Enter');await p.waitForSelector('[data-browser-session-surface] img',{timeout:40000});
  const headers=await p.evaluate(async()=>{const r=await fetch('/api/browser-session/capabilities');return r.json();});
  const sessionId=await p.evaluate(async({url,token})=>{
    const r=await fetch('/api/browser-session/create',{method:'POST',headers:{'Content-Type':'application/json','X-Browser-Token':token},body:JSON.stringify({url,width:800,height:600})});return (await r.json()).id;
@@ -53,8 +52,14 @@ try{
 
  assert.ok(events.includes('foldable test'), 'typing reaches the real website');
  assert.ok(events.includes('Clicked'), 'clicking changes the real website');
- await p.waitForFunction(()=>document.querySelector('.browser-session-url')?.textContent.includes('/results?'),{timeout:15000});
+ await p.waitForFunction(()=>[...document.querySelectorAll('[data-browser-address]')].some(el=>el.value.includes('/results?')),{timeout:15000});
  assert.ok(events.includes('SearchSubmitted'),'form submission reaches the results page');
+ assert.equal(await p.$('.browser-live-bar'),null,'no invented technical toolbar');
+ assert.equal(await p.$('.browser-session-url'),null,'no duplicate address strip');
+ await p.waitForFunction(()=>document.querySelector('[data-browser-session-surface] img')?.alt==='Search results fixture',{timeout:15000});
+ await p.click('[data-browser-history=back]');
+ await p.waitForFunction(()=>document.querySelector('[data-browser-session-surface] img')?.alt==='Independent browser fixture',{timeout:15000});
+ await p.click('[data-browser-history=forward]');
  await p.waitForFunction(()=>document.querySelector('[data-browser-session-surface] img')?.alt==='Search results fixture',{timeout:15000});
  const beforeFold=visits;
  const wide=await p.$eval('[data-browser-session-surface] img',img=>({width:img.naturalWidth,height:img.naturalHeight,src:img.src}));

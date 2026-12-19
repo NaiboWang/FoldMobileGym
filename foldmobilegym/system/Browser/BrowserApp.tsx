@@ -1,3 +1,4 @@
+import { LiveBrowserContext, type LiveControls, type LiveNavigation } from './liveBrowserContext';
 import { IsolatedWebPage } from './IsolatedWebPage';
 import React, { useState, useEffect, useRef, useMemo, useLayoutEffect } from 'react';
 import './browser-adaptive.css';
@@ -24,7 +25,7 @@ import { BookmarkButton } from './BookmarkButton';
 import { useActivityId } from '../../os/ActivityContext';
 import { getTracker } from '../../os/utils/memoryHistoryTracker';
 import { readBrowserTabHistory } from './tabHistory';
-import { externalBrowserAddress, resolveBrowserAddress, prefersIsolatedBrowsing } from './webAddress';
+import { externalBrowserAddress, resolveBrowserAddress } from './webAddress';
 
 // --- Home Component ---
 const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: number; onScroll?: (value: number) => void }> = ({ onNavigate, scrollTop = 0, onScroll }) => {
@@ -45,7 +46,6 @@ const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: num
         { name: '知行装订社', url: 'benchmark://zhixing_bindery', icon: '', color: 'bg-lime-100' },
         { name: '方格快印', url: 'benchmark://grid_quickprint', icon: '', color: 'bg-rose-100' },
         // Offline-safe built-in glyphs; shortcut names/URLs remain unchanged.
-        { name: s.live_demo, url: 'https://naibowang.github.io/FoldMobileGym/', icon: '', color: 'bg-sky-100' },
         { name: '维基百科', url: 'https://zh.m.wikipedia.org', icon: '', color: 'bg-white' },
         { name: 'GitHub', url: 'https://github.com', icon: '', color: 'bg-black' },
         { name: '百度', url: 'https://www.baidu.com', icon: '', color: 'bg-blue-500' },
@@ -112,31 +112,8 @@ const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: num
     );
 };
 
-// The browser deliberately leaves cross-origin pages in an isolated frame.
-// An iframe load event does not prove that the site was allowed to render.
-const LiveWebPage: React.FC<{ url: string }> = ({ url }) => {
-    const s = useAppStrings(strings, stringsEn);
-    const [status, setStatus] = useState<'loading' | 'waiting' | 'idle'>('loading');
-    const [isolated, setIsolated] = useState(() => prefersIsolatedBrowsing(url));
-    useEffect(() => {
-        if (status !== 'loading') return;
-        const timeout = window.setTimeout(() => setStatus('waiting'), 12000);
-        return () => window.clearTimeout(timeout);
-    }, [status]);
-    if (isolated) return <IsolatedWebPage url={url} onExit={() => setIsolated(false)} />;
-    return (
-        <section className="browser-live-page" data-browser-live-page>
-            <div className="browser-live-bar">
-                <span role="status">{status === 'loading' ? s.loading_web : status === 'waiting' ? s.slow_web : s.embedded_web_hint}</span>
-                <button type="button" onClick={() => setIsolated(true)}>{s.isolated_browser}</button>
-                <a href={url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">{s.open_externally}</a>
-            </div>
-            <iframe src={url} title={s.live_web_title} data-browser-live-frame
-                sandbox="allow-scripts allow-forms" referrerPolicy="no-referrer"
-                onLoad={() => setStatus('idle')} />
-        </section>
-    );
-};
+// Live browsing is an implementation detail, not an extra browser mode toolbar.
+const LiveWebPage: React.FC<{ url: string }> = ({ url }) => <IsolatedWebPage url={url} />;
 
 // --- WebView Component ---
 const BrowserView: React.FC<{ url: string; address: string; onAddress: (value: string) => void; onNavigate: (value: string) => void; scrollTop: number; onScroll: (value: number) => void }> = ({ url, address, onAddress, onNavigate, scrollTop, onScroll }) => {
@@ -262,6 +239,9 @@ const BrowserContent: React.FC = () => {
     const history = readBrowserTabHistory(activeTab), historyEntry = history.entries[history.index];
     const [reloadVersion, setReloadVersion] = useState(0);
     const contentRoot = useRef<HTMLDivElement>(null);
+    const liveControls = useRef<LiveControls | null>(null);
+    const [liveNavigation, setLiveNavigation] = useState<LiveNavigation | null>(null);
+    const liveBridge = useMemo(() => ({ controls: liveControls, report: setLiveNavigation }), []);
 
     const isTabsOverlayOpen = new URLSearchParams(location.search).get('panel') === 'tabs';
     const activityId = useActivityId(), liveEntry = useRef(location.key);
@@ -363,6 +343,10 @@ const BrowserContent: React.FC = () => {
             else go('home.open');
             return true;
         }
+        if (liveControls.current && liveNavigation?.canGoBack) {
+            liveControls.current.command('back');
+            return true;
+        }
         const next = moveTab(activeTabId, -1, activeTab, currentScroll());
         if (!next) return false;
         if (next.url) go('view.open', {}, { mode: 'replace' });
@@ -370,10 +354,11 @@ const BrowserContent: React.FC = () => {
         return true;
     };
     useAppNavigationHandler('browser', { onBack: handleBackPress });
-    const canGoBack = history.index > 0;
-    const canGoForward = history.index + 1 < history.entries.length;
+    const canGoBack = Boolean(liveNavigation?.canGoBack) || history.index > 0;
+    const canGoForward = Boolean(liveNavigation?.canGoForward) || history.index + 1 < history.entries.length;
     const handleForward = () => {
         if (!ownsPage()) return;
+        if (liveControls.current && liveNavigation?.canGoForward) { liveControls.current.command('forward'); return; }
         const next = moveTab(activeTabId, 1, activeTab, currentScroll());
         if (!next) return;
         if (next.url) go('history.forward.view', { tabId: activeTabId });
@@ -385,12 +370,17 @@ const BrowserContent: React.FC = () => {
     };
     const handleReload = () => {
         if (!ownsPage()) return;
-        if (reloadTab(activeTabId, activeTab, currentScroll())) setReloadVersion(version => version + 1);
+        if (!reloadTab(activeTabId, activeTab, currentScroll())) return;
+        if (liveControls.current) liveControls.current.command('reload');
+        else setReloadVersion(version => version + 1);
     };
+    useEffect(() => {
+        if (liveNavigation?.url) setAddressDraft(liveNavigation.url);
+    }, [liveNavigation?.url]);
     const viewKey = `${activeTabId}:${history.index}:${activeTab.url}:${reloadVersion}`;
 
     return (
-        <div ref={contentRoot} className="browser-content-reference h-full min-h-0 w-full flex flex-col bg-app-surface overflow-hidden select-none">
+        <LiveBrowserContext.Provider value={liveBridge}><div ref={contentRoot} className="browser-content-reference h-full min-h-0 w-full flex flex-col bg-app-surface overflow-hidden select-none">
             <div ref={tabStrip} className="browser-reference-tabs" aria-label={s.tabs} data-scroll-container="tabs" data-scroll-direction="horizontal">
                 {tabs.map(tab => {
                     const replacement = tab.id === activeTabId ? tabs.find(item => item.id !== tab.id) : activeTab;
@@ -491,7 +481,7 @@ const BrowserContent: React.FC = () => {
         iframe { scrollbar-width: none; }
         iframe::-webkit-scrollbar { display: none; }
       `}} />
-        </div>
+        </div></LiveBrowserContext.Provider>
     );
 };
 

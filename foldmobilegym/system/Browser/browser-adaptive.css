@@ -28,13 +28,12 @@
 }
 
 /* The live site's viewport follows this pane, not the outer desktop window. */
-.browser-live-page { display: flex; flex-direction: column; height: 100%; min-height: 0; min-width: 0; }
-.browser-live-page > iframe { display: block; flex: 1 1 0; width: 100%; min-height: 0; border: 0; background: #fff; }
-.browser-live-bar { flex-shrink: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 3px 10px; padding: 5px 12px; font-size: 12px; border-bottom: 1px solid rgb(120 130 150 / .2); }
-.browser-live-bar > a { color: var(--app-accent, #1a73e8); text-decoration: underline; padding-block: 4px; }
 .browser-isolated-page { display:flex; flex-direction:column; height:100%; min-height:0; }
-.browser-session-url { font-size:11px; padding:3px 12px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .browser-session-surface { flex:1; min-height:0; position:relative; overflow:hidden; background:white; touch-action:none; }
 .browser-session-surface > img { display:block; width:100%; height:100%; user-select:none; }
 .browser-session-input { position:absolute; left:0; bottom:0; width:1px; height:1px; padding:0; border:0; opacity:0; }
-.browser-live-bar > button { color:var(--app-accent,#1a73e8); padding:4px; }
+
+.browser-page-error { padding:32px 24px; color:var(--app-text,#333); }
+.browser-page-error h1 { font-size:20px; margin-bottom:16px; }
+.browser-page-error p { font-size:14px; margin-bottom:20px; }
+.browser-page-error button { padding:8px 18px; border-radius:20px; background:#1a73e8; color:white; }

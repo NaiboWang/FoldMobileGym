@@ -1,15 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { LiveBrowserContext } from './liveBrowserContext';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import { useAppStrings } from '../../os/useAppStrings';
 import { strings } from './res/strings';
 import { stringsEn } from './res/strings.en';
-type Shot = { image: string; url: string; title: string; width: number; height: number };
+type Shot = { image: string; url: string; title: string; width: number; height: number; canGoBack: boolean; canGoForward: boolean };
 type Session = { id: string; token: string };
 async function request(action: string, body: object, token: string) {
   const response = await fetch(`/api/browser-session/${action}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Browser-Token': token }, body: JSON.stringify(body) });
   if (!response.ok) throw Error('Session unavailable');
   return response.json();
 }
-export function IsolatedWebPage({ url, onExit }: { url: string; onExit: () => void }) {
+export function IsolatedWebPage({ url }: { url: string }) {
+  const bridge = useContext(LiveBrowserContext);
   const s = useAppStrings(strings, stringsEn);
   const root = useRef<HTMLDivElement>(null), input = useRef<HTMLTextAreaElement>(null);
   const session = useRef<Session | null>(null), pending = useRef(Promise.resolve());
@@ -39,6 +41,8 @@ export function IsolatedWebPage({ url, onExit }: { url: string; onExit: () => vo
       owned = { id, token };
       if (!alive) { await request('close', { id }, token); return; }
       session.current = owned;
+      const controls = { command: (type: 'back' | 'forward' | 'reload') => command({ type }) };
+      if (bridge) bridge.controls.current = controls;
       let viewport = '';
       let failures = 0;
       const refresh = async () => {
@@ -48,7 +52,8 @@ export function IsolatedWebPage({ url, onExit }: { url: string; onExit: () => vo
             const next = JSON.stringify(dimensions.current);
             if (next !== viewport) { await request('resize', { id, ...dimensions.current }, token); viewport = next; }
             const nextShot = await request('frame', { id }, token) as Shot;
-            if (alive) { current.current = nextShot; setShot(nextShot); setFailed(false); failures = 0; }
+            if (alive) { current.current = nextShot; setShot(nextShot); setFailed(false); failures = 0;
+              bridge?.report({ url: nextShot.url, canGoBack: nextShot.canGoBack, canGoForward: nextShot.canGoForward }); }
           }
           if (alive) timer = setTimeout(refresh, 350);
         } catch {
@@ -60,8 +65,8 @@ export function IsolatedWebPage({ url, onExit }: { url: string; onExit: () => vo
       };
       await refresh();
     })().catch(() => { if (alive) setFailed(true); });
-    return () => { alive = false; clearTimeout(timer); observer.disconnect(); if (session.current === owned) session.current = null; if (owned) void request('close', { id: owned.id }, owned.token).catch(() => {}); };
-  }, [url, retry]);
+    return () => { if (bridge) { bridge.controls.current = null; bridge.report(null); } alive = false; clearTimeout(timer); observer.disconnect(); if (session.current === owned) session.current = null; if (owned) void request('close', { id: owned.id }, owned.token).catch(() => {}); };
+  }, [url, retry, bridge]);
   function coordinates(x: number, y: number) {
     const rect = root.current?.getBoundingClientRect(), image = root.current?.querySelector('img');
     const frame = image?.naturalWidth ? { width: image.naturalWidth, height: image.naturalHeight } : current.current;
@@ -75,13 +80,10 @@ export function IsolatedWebPage({ url, onExit }: { url: string; onExit: () => vo
     return () => node?.removeEventListener('wheel', wheel);
   }, []);
   return <section className="browser-isolated-page" data-browser-isolated-page>
-    <div className="browser-live-bar"><span>{s.isolated_browser}</span>
-      <button type="button" onClick={() => command({ type: 'back' })}>{s.go_back}</button>
-      <button type="button" onClick={() => command({ type: 'forward' })}>{s.go_forward}</button>
-      <button type="button" onClick={() => command({ type: 'reload' })}>{s.reload_page}</button>
-      <button type="button" onClick={onExit}>{s.embed_mode}</button></div>
-    {shot?.url && <div className="browser-session-url" title={shot.url}>{shot.url}</div>}
-    {failed && <div role="alert" className="p-3 text-sm">{s.isolated_unavailable}<button type="button" onClick={() => setRetry(v => v + 1)}>{s.retry_web}</button><a href={url} target="_blank" rel="noopener noreferrer">{s.open_externally}</a></div>}
+    {failed && <div role="alert" className="browser-page-error">
+      <h1>{s.page_unavailable}</h1><p>{s.page_connection_hint}</p>
+      <button type="button" onClick={() => setRetry(v => v + 1)}>{s.reload_page}</button>
+    </div>}
     <div ref={root} className="browser-session-surface" data-browser-session-surface data-keep-keyboard data-keyboard-scroll="none" onPointerDown={event => { event.preventDefault(); const point = coordinates(event.clientX, event.clientY); if (point) { command({ type: 'click', ...point }); input.current?.focus({ preventScroll: true }); } }}>
       {shot ? <img src={`data:image/jpeg;base64,${shot.image}`} alt={shot.title || s.live_web_title} draggable={false} /> : !failed && <p role="status">{s.loading_web}</p>}
       <textarea ref={input} className="browser-session-input" aria-label={s.web_keyboard}
