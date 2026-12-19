@@ -10,11 +10,12 @@ const fixture = createServer((req,res)=>{
   res.setHeader('Content-Type','text/html; charset=utf-8');
   res.setHeader('Content-Security-Policy', "frame-ancestors 'none'");
   res.setHeader('X-Frame-Options','DENY');
+  if (req.url?.startsWith('/results?')) { events.push('SearchSubmitted'); res.end("<!doctype html><title>Search results fixture</title><body style='min-height:1600px'><h1>Search completed</h1><script>addEventListener('scroll',()=>fetch('/report?value=Scrolled'))</script>"); return; }
   if (req.url === '/') visits++;
   res.end(`<!doctype html><meta name="viewport" content="width=device-width"><title>Independent browser fixture</title>
     <style>body{margin:0;min-height:1600px}#wide{display:none}@media(min-width:600px){#wide{display:block}#narrow{display:none}}</style>
-    <div id="wide">Wide</div><div id="narrow">Narrow</div><input id="text" onfocus="fetch('/report?value=Focused')" oninput="fetch('/report?value='+encodeURIComponent(this.value))" style="position:absolute;left:20px;top:100px;width:240px;height:35px">
-    <button id="click" style="position:absolute;left:20px;top:180px;width:240px;height:40px" onclick="this.textContent='Clicked';fetch('/report?value=Clicked')">Try</button>
+    <div id="wide">Wide</div><div id="narrow">Narrow</div><form action="/results" method="get"><input name="q" id="text" onfocus="fetch('/report?value=Focused')" oninput="fetch('/report?value='+encodeURIComponent(this.value))" style="position:absolute;left:20px;top:100px;width:240px;height:35px">
+    <button type="submit" id="click" style="position:absolute;left:20px;top:180px;width:240px;height:40px" onclick="this.textContent='Clicked';fetch('/report?value=Clicked')">Search</button></form>
     <script>addEventListener('scroll',()=>fetch('/report?value=Scrolled'))</script><a href="/second" style="position:absolute;left:20px;top:250px">Next page</a>`);
 });
 fixture.listen(0,'127.0.0.1');await once(fixture,'listening');
@@ -52,6 +53,9 @@ try{
 
  assert.ok(events.includes('foldable test'), 'typing reaches the real website');
  assert.ok(events.includes('Clicked'), 'clicking changes the real website');
+ await p.waitForFunction(()=>document.querySelector('.browser-session-url')?.textContent.includes('/results?'),{timeout:15000});
+ assert.ok(events.includes('SearchSubmitted'),'form submission reaches the results page');
+ await p.waitForFunction(()=>document.querySelector('[data-browser-session-surface] img')?.alt==='Search results fixture',{timeout:15000});
  const beforeFold=visits;
  const wide=await p.$eval('[data-browser-session-surface] img',img=>({width:img.naturalWidth,height:img.naturalHeight,src:img.src}));
  assert.ok(wide.width>=600);

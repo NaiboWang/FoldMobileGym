@@ -24,7 +24,7 @@ import { BookmarkButton } from './BookmarkButton';
 import { useActivityId } from '../../os/ActivityContext';
 import { getTracker } from '../../os/utils/memoryHistoryTracker';
 import { readBrowserTabHistory } from './tabHistory';
-import { externalBrowserAddress, resolveBrowserAddress } from './webAddress';
+import { externalBrowserAddress, resolveBrowserAddress, prefersIsolatedBrowsing } from './webAddress';
 
 // --- Home Component ---
 const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: number; onScroll?: (value: number) => void }> = ({ onNavigate, scrollTop = 0, onScroll }) => {
@@ -117,7 +117,7 @@ const BrowserHome: React.FC<{ onNavigate: (url: string) => void; scrollTop?: num
 const LiveWebPage: React.FC<{ url: string }> = ({ url }) => {
     const s = useAppStrings(strings, stringsEn);
     const [status, setStatus] = useState<'loading' | 'waiting' | 'idle'>('loading');
-    const [isolated, setIsolated] = useState(false);
+    const [isolated, setIsolated] = useState(() => prefersIsolatedBrowsing(url));
     useEffect(() => {
         if (status !== 'loading') return;
         const timeout = window.setTimeout(() => setStatus('waiting'), 12000);

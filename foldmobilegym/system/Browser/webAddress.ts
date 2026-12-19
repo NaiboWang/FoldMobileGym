@@ -10,7 +10,7 @@ export function resolveBrowserAddress(input: string): string | null {
     return externalBrowserAddress(`https://${value}`);
   }
   if (/^[a-z][a-z\d+.-]*:/i.test(value)) return null;
-  return `https://www.google.com/search?q=${encodeURIComponent(value)}`;
+  return `https://www.baidu.com/s?wd=${encodeURIComponent(value)}`;
 }
 
 /** Revalidate imported/persisted tab state at the actual network sink. */
@@ -22,4 +22,12 @@ export function externalBrowserAddress(value: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Search pages require first-party storage and navigation, not an opaque iframe. */
+export function prefersIsolatedBrowsing(value: string): boolean {
+  const address = externalBrowserAddress(value);
+  if (!address) return false;
+  const host = new URL(address).hostname.toLowerCase();
+  return host === 'baidu.com' || host.endsWith('.baidu.com');
 }

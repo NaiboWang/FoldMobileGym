@@ -40,6 +40,7 @@ export function IsolatedWebPage({ url, onExit }: { url: string; onExit: () => vo
       if (!alive) { await request('close', { id }, token); return; }
       session.current = owned;
       let viewport = '';
+      let failures = 0;
       const refresh = async () => {
         if (!alive || session.current !== owned) return;
         try {
@@ -47,10 +48,15 @@ export function IsolatedWebPage({ url, onExit }: { url: string; onExit: () => vo
             const next = JSON.stringify(dimensions.current);
             if (next !== viewport) { await request('resize', { id, ...dimensions.current }, token); viewport = next; }
             const nextShot = await request('frame', { id }, token) as Shot;
-            if (alive) { current.current = nextShot; setShot(nextShot); }
+            if (alive) { current.current = nextShot; setShot(nextShot); setFailed(false); failures = 0; }
           }
           if (alive) timer = setTimeout(refresh, 350);
-        } catch { if (alive) setFailed(true); }
+        } catch {
+          // A form submission destroys the old document's execution context.
+          // Keep polling during navigation instead of freezing the last frame.
+          if (alive && ++failures <= 5) timer = setTimeout(refresh, 600);
+          else if (alive) setFailed(true);
+        }
       };
       await refresh();
     })().catch(() => { if (alive) setFailed(true); });

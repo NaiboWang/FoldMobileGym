@@ -17,3 +17,7 @@ Run through the local Vite dev or preview server on `127.0.0.1` or `localhost`. 
 This is screenshot-based interactive browsing, not a native WebView: frames update a few times per second. It does not yet support downloads, popup windows, file uploads, audio forwarding, text selection or continuous drag gestures. Login requirements, CAPTCHAs, network restrictions and site policies still apply. No promise that every website works is made. Use this mode only for tasks that explicitly allow live network access. Existing offline benchmark pages and evaluation rules are unchanged.
 
 Run `node scripts/verify_browser_isolated.mjs http://127.0.0.1:3100/` to test against a local fixture that sends both `X-Frame-Options: DENY` and a restrictive `frame-ancestors` header. The test verifies real page-side input/click receipts, unchanged navigation count when folding, and denial of unauthenticated API commands. It does not depend on a third-party website.
+
+## Keyword search
+
+Typing keywords into the simulator address bar opens a Baidu results URL. Baidu URLs default to isolated browsing because an opaque embedded frame cannot reliably provide the site's normal storage and form behavior. A page navigation may briefly invalidate its screenshot; the viewer retries rather than permanently freezing the old page. Baidu may still require an interactive security check or fail due to network/site policy. A successful HTTP response alone is not proof that results were displayed. Do not treat verification pages as successful searches or attempt to bypass them.
