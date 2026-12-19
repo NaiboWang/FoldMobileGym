@@ -64,6 +64,16 @@ try{
  for(let i=0;i<30&&!events.includes('Scrolled');i++)await new Promise(r=>setTimeout(r,200));
  assert.ok(events.includes('Scrolled'),'wheel events scroll the real page');
  const unauthorized=await p.evaluate(async()=>{const r=await fetch('/api/browser-session/create',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});return r.status;});assert.equal(unauthorized,403);
+ if(process.argv.includes('--online')) {
+  const created=await p.evaluate(async token=>{const r=await fetch('/api/browser-session/create',{method:'POST',headers:{'Content-Type':'application/json','X-Browser-Token':token},body:JSON.stringify({url:'https://github.com/NaiboWang/FoldMobileGym',width:800,height:600})});return r.json();},headers.token);
+  assert.ok(created.id);
+  const remote=await api('frame',{id:created.id});
+  assert.equal(remote.status,200);
+  assert.match(remote.data.title,/FoldMobileGym|GitHub/i);
+  assert.ok(remote.data.image.length>100);
+  await api('close',{id:created.id});
+  console.log('Public GitHub page rendered in an independent Chromium session.');
+ }
  await p.evaluate(()=>window.__OS__.closeApp('browser'));
  assert.deepEqual(errors,[]);
  console.log(JSON.stringify({passed:true,blockedSiteRendered:true,unfoldedWidth:wide.width,foldedWidth:narrow,unauthorizedRejected:true}));
