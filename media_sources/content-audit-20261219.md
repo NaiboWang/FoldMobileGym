@@ -1,5 +1,18 @@
 # Built-in content and media review — 2026-12-19
 
+## Follow-up — 2026-12-20
+
+The original audit below is historical. The **v0.3.3** local release candidate supersedes v0.3.2. The candidate is not a public download unless its asset and checksum are independently confirmed in Releases.
+
+- `ef6da6e`: repaired 48 broken JPEG paths (16 filenames across eBay, Taobao, and the Taobao installation patch). Reused existing catalog photos by product type, not filename alone, plus an original trading-card illustration. The same legacy filename represents a phone in eBay and headphones in Taobao. The installer migrates only the exact legacy responses. All 48 JPEGs decoded locally, and all 32 runtime URLs decoded in the browser.
+- The candidate has 188,686 targets and 176,577 distinct payloads. Archive SHA-256: `99ed203f585dd0e4e7491fe29e0488b1fec5254f921516df62b3b9470f025ede` (2,069,979,082 bytes). The full installed tree matched in check-only mode. All 131,146 raster paths were readable by the metadata scanner, with zero GPS tags, coordinate pairs, or tested XMP location markers. This checks headers, not the subject matter of every picture. The complete archive also passed the fingerprint audit after the source-data cleanup.
+- `bca3e7a`: removed 8 previously missed Bilibili JSONL message copies. Removed 29 spam threads and two previously empty X posts, plus the associated thread replies, standalone spam replies, and empty leaves (411 reply records in total). Preserved the content of surviving posts and replies. No dangling author or parent-post references were introduced. Removed a phone number from the name and status of a built-in nearby-person example and its English mapping. No phone number or spam URL is reproduced here.
+- The content gate now reads JSONL as well as JSON. The heuristic pass covered 72 built-in data files, separately from the 90-file known-removal check. Neither gate certifies all external media or all registry entries. No shared Git history was rewritten.
+- `c25cf6a`: localized settings, profile editing, feed samples, and offline map controls. The 30 launcher apps across two postures had no detected visible Han text on their entry screens. The extended audit opened 240 app/route/posture combinations, including those 60 entries, with no navigation errors. It still flagged 32 combinations containing Chinese data such as names, search history, file names, place names, mail, and notes. This is not a claim of complete localization. Use `node scripts/audit_english_visible_text.mjs http://127.0.0.1:3254/ --routes` from the frontend to review findings locally. Do not publish raw audit output.
+- TypeScript and the production build passed. Full frontend run: 4,025 passed, 9 skipped. Media utilities: 79 passed, 2 skipped. Browser checks covered an isolated public website, an embedded-site restriction test, form submission, back/forward, scrolling, and switching posture. The map terms link stayed unchanged across language switches.
+
+For privacy-sensitive updates, rebuild locally with `MOBILEGYM_RELEASE_HISTORY_LIMIT=0` for that build so cached bundles from earlier releases are not copied into the new output. Refresh already-open tabs. Previously downloaded packages, browser-side storage, external URLs, Git history, and hosted assets have separate lifecycles.
+
 ## Status and boundaries
 
 This is a bounded review, **not a full-content, privacy, copyright, or publication clearance**. It covers current built-in JSON data, known-removal fingerprints, selected local image pixels, and the standalone archive described below. It does not certify all image pixels, remote websites, external media, video/audio contents, or Git history.
