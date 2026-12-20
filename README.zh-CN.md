@@ -110,12 +110,12 @@ git clone https://github.com/NaiboWang/FoldMobileGym.git
 cd FoldMobileGym
 ```
 
-前往[媒体包下载页](https://github.com/NaiboWang/foldmobilegym/releases/tag/media-v0.3.0)，下载 [`foldagent-gui-media-full-v0.3.0.tar.gz`](https://github.com/NaiboWang/foldmobilegym/releases/download/media-v0.3.0/foldagent-gui-media-full-v0.3.0.tar.gz)。
+前往[媒体包下载页](https://github.com/NaiboWang/FoldMobileGym/releases/tag/media-v0.3.3)，下载 [`foldagent-gui-media-full-v0.3.3.tar.gz`](https://github.com/NaiboWang/FoldMobileGym/releases/download/media-v0.3.3/foldagent-gui-media-full-v0.3.3.tar.gz)。
 
 在刚才的 PowerShell 中执行以下命令，将示例路径替换为媒体包的实际保存位置：
 
 ```powershell
-python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.0.tar.gz"
+python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.3.tar.gz"
 ```
 
 安装程序会校验并安装素材。请等待安装成功并结束后再继续；文件较多时可能需要一些时间，请勿重复启动安装，也不要手动解压覆盖项目文件。
@@ -146,14 +146,14 @@ npm.cmd run dev -- --host 127.0.0.1 --port 3100 --strictPort
 
 请先安装 Git、Node.js 24.14.0 或更高版本（包含 npm）、Python 3（推荐 3.11 或更高版本），以及 Chrome 或 Edge。以下命令适用于 bash / zsh；使用的媒体包与 Windows 相同，也需要预留至少 15 GB 可用空间。
 
-先从[媒体包下载页](https://github.com/NaiboWang/foldmobilegym/releases/tag/media-v0.3.0)下载 [`foldagent-gui-media-full-v0.3.0.tar.gz`](https://github.com/NaiboWang/foldmobilegym/releases/download/media-v0.3.0/foldagent-gui-media-full-v0.3.0.tar.gz)。在准备保存项目的位置打开终端，依次执行：
+先从[媒体包下载页](https://github.com/NaiboWang/FoldMobileGym/releases/tag/media-v0.3.3)下载 [`foldagent-gui-media-full-v0.3.3.tar.gz`](https://github.com/NaiboWang/FoldMobileGym/releases/download/media-v0.3.3/foldagent-gui-media-full-v0.3.3.tar.gz)。在准备保存项目的位置打开终端，依次执行：
 
 ```bash
 git clone https://github.com/NaiboWang/FoldMobileGym.git
 cd FoldMobileGym
 
 # 将下方路径替换为媒体包的实际下载位置
-python3 tools/media/install_media_package.py --archive "$HOME/Downloads/foldagent-gui-media-full-v0.3.0.tar.gz"
+python3 tools/media/install_media_package.py --archive "$HOME/Downloads/foldagent-gui-media-full-v0.3.3.tar.gz"
 
 # 等待媒体安装成功后，再进入模拟器目录安装依赖并启动
 cd foldmobilegym
@@ -339,7 +339,7 @@ node --env-file=foldagent/.env foldagent/run.mjs --task-file tasks/unfolded_stat
 确认媒体包下载完整、保存路径正确，且 Python 可以正常运行。安装完成后，可在项目根目录运行以下命令检查素材；将示例路径替换为实际下载位置：
 
 ```powershell
-python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.0.tar.gz" --check-only
+python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.3.tar.gz" --check-only
 ```
 
 部分图片还依赖网络，请同时检查网络连接。如果提示磁盘空间不足或 Windows 路径过长，请将项目和媒体包放到空间充足的磁盘，并使用较短的文件夹路径。

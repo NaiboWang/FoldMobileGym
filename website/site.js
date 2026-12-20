@@ -12,7 +12,7 @@
   const commands = {powershell:document.getElementById('install-commands').textContent,bash:[
     'git clone https://github.com/NaiboWang/FoldMobileGym.git',
     'cd FoldMobileGym',
-    'python3 tools/media/install_media_package.py --archive "$HOME/Downloads/foldagent-gui-media-full-v0.3.0.tar.gz"',
+    'python3 tools/media/install_media_package.py --archive "$HOME/Downloads/foldagent-gui-media-full-v0.3.3.tar.gz"',
     'cd foldmobilegym',
     'PUPPETEER_SKIP_DOWNLOAD=true npm ci --no-audit --no-fund',
     'npm run dev -- --host 127.0.0.1 --port 3100 --strictPort'

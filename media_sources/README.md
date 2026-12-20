@@ -6,20 +6,20 @@
 
 请先安装 Python 3.11 或更高版本，并预留至少 15 GB 可用空间。
 
-从[媒体包下载页](https://github.com/NaiboWang/foldmobilegym/releases/tag/media-v0.3.0)下载 [`foldagent-gui-media-full-v0.3.0.tar.gz`](https://github.com/NaiboWang/foldmobilegym/releases/download/media-v0.3.0/foldagent-gui-media-full-v0.3.0.tar.gz)。如果下载页需要登录，请使用具有访问权限的账号。
+从[媒体包下载页](https://github.com/NaiboWang/FoldMobileGym/releases/tag/media-v0.3.3)下载 [`foldagent-gui-media-full-v0.3.3.tar.gz`](https://github.com/NaiboWang/FoldMobileGym/releases/download/media-v0.3.3/foldagent-gui-media-full-v0.3.3.tar.gz)。如果下载页需要登录，请使用具有访问权限的账号。
 
 在仓库根目录执行以下命令，将示例路径替换为实际下载位置。请等待安装完成，不要手动解压覆盖项目文件。
 
 ```powershell
-python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.0.tar.gz"
+python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.3.tar.gz"
 ```
 
 Linux / macOS 使用 `python3`，并替换为对应的文件路径。
 
-媒体包下载大小为 2,073,275,786 字节，SHA-256 为：
+媒体包下载大小为 2,069,979,082 字节，SHA-256 为：
 
 ```text
-6c308ab775a0af904776a7e9439dd37c97608b436b16ca89da18b5649737e12b
+99ed203f585dd0e4e7491fe29e0488b1fec5254f921516df62b3b9470f025ede
 ```
 
 安装程序会校验文件；如果已有文件的内容与媒体包不一致，安装会停止并保留原文件。
@@ -31,7 +31,7 @@ Linux / macOS 使用 `python3`，并替换为对应的文件路径。
 在仓库根目录执行：
 
 ```powershell
-python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.0.tar.gz" --check-only
+python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.3.tar.gz" --check-only
 ```
 
 如果安装失败，请确认下载完整、路径正确、磁盘空间充足，并参考[项目使用说明中的常见问题](../README.md#常见问题)。
@@ -47,7 +47,6 @@ python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gu
 
 源码中的 `foldmobilegym/content-review.json` 记录已确认删除的内容指纹。新安装会排除已删图片，并使用当前受审核的图片索引，旧索引只能在字节完全匹配时更新；用户修改的文件不会被覆盖。重打包工具 `tools/media/repack_reviewed_media.py` 完整验证固定旧包后，保留合适资源并移除已登记图片、所有同内容别名、过时正文副本以及图片索引中的旧路径。它不下载素材，也不代表全部图片都已人工审核。
 
+## 2026-12-20 媒体更新
 
-## 2026-12-19 审核进展
-
-本轮补充清理了 19 处经人工确认的不当文字，并去除了 1 张相册风景图的定位元数据，画面像素保持不变。新版 v0.3.2 媒体包已在本地生成并复核，但尚未替换公开 Release；不要把旧下载包称为本轮审核后的版本。完整范围、验证方法、抽查限制及仍待处理项见 [内容与媒体审核记录](content-audit-20261219.md)。本次不是对所有图片、外链、视频或 Git 历史的安全认证。
+v0.3.3 已发布，移除了已确认的问题图片和旧数据副本，去除了相册照片的定位元数据，修复了 48 个失效图片路径。请使用最新 main 分支的安装器和校验记录，不要直接解压覆盖项目。已有用户更新源码后，可用新版包重新运行安装命令；安装器只迁移精确匹配的旧文件，不覆盖用户自行修改的内容。详见[内容与媒体审核记录](content-audit-20261219.md)。本次审核不代表全部图片、外部链接、视频或 Git 历史已经人工核验。

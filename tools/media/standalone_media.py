@@ -15,7 +15,7 @@ from build_media_package import inputs, valid_records, add_bytes, DOCUMENTS
 from media_inventory import checked_file, checkout_name, digest, safe_name
 from content_review import load_review, retained_records, removed_local_files, purge_removed_media
 
-VERSION = "v0.3.0"
+VERSION = "v0.3.3"
 KIND = "project-standalone-local-media"
 PREFIX = "foldagent-gui-media-full/"
 INDEX = PREFIX + "package-index.json"

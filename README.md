@@ -98,12 +98,12 @@ git clone https://github.com/NaiboWang/FoldMobileGym.git
 cd FoldMobileGym
 ```
 
-Visit the [media package release page](https://github.com/NaiboWang/foldmobilegym/releases/tag/media-v0.3.0) and download [`foldagent-gui-media-full-v0.3.0.tar.gz`](https://github.com/NaiboWang/foldmobilegym/releases/download/media-v0.3.0/foldagent-gui-media-full-v0.3.0.tar.gz).
+Visit the [media package release page](https://github.com/NaiboWang/FoldMobileGym/releases/tag/media-v0.3.3) and download [`foldagent-gui-media-full-v0.3.3.tar.gz`](https://github.com/NaiboWang/FoldMobileGym/releases/download/media-v0.3.3/foldagent-gui-media-full-v0.3.3.tar.gz).
 
 In the same PowerShell window, run the following command, replacing the example path with the actual location of your downloaded media package:
 
 ```powershell
-python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.0.tar.gz"
+python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.3.tar.gz"
 ```
 
 The installer validates and installs the assets. Wait for it to finish successfully before continuing. Installation may take some time because there are many files. Do not start another installation while it is running or manually extract the archive over the project files.
@@ -134,14 +134,14 @@ npm.cmd run dev -- --host 127.0.0.1 --port 3100 --strictPort
 
 First install Git, Node.js 24.14.0 or later (including npm), Python 3 (3.11 or later recommended), and Chrome or Edge. The commands below work in bash / zsh. Use the same media package as on Windows and reserve at least 15 GB of free space.
 
-Download [`foldagent-gui-media-full-v0.3.0.tar.gz`](https://github.com/NaiboWang/foldmobilegym/releases/download/media-v0.3.0/foldagent-gui-media-full-v0.3.0.tar.gz) from the [media package release page](https://github.com/NaiboWang/foldmobilegym/releases/tag/media-v0.3.0). Open a terminal where you want to store the project and run these commands in order:
+Download [`foldagent-gui-media-full-v0.3.3.tar.gz`](https://github.com/NaiboWang/FoldMobileGym/releases/download/media-v0.3.3/foldagent-gui-media-full-v0.3.3.tar.gz) from the [media package release page](https://github.com/NaiboWang/FoldMobileGym/releases/tag/media-v0.3.3). Open a terminal where you want to store the project and run these commands in order:
 
 ```bash
 git clone https://github.com/NaiboWang/FoldMobileGym.git
 cd FoldMobileGym
 
 # Replace the path below with the actual location of your downloaded media package
-python3 tools/media/install_media_package.py --archive "$HOME/Downloads/foldagent-gui-media-full-v0.3.0.tar.gz"
+python3 tools/media/install_media_package.py --archive "$HOME/Downloads/foldagent-gui-media-full-v0.3.3.tar.gz"
 
 # Wait for media installation to succeed before installing dependencies and starting the simulator
 cd foldmobilegym
@@ -327,7 +327,7 @@ Make sure the PowerShell window running the server is still open and check that 
 Check that the media package was fully downloaded, its path is correct, and Python runs properly. After installation, run the following command from the repository root to check the assets, replacing the example path with the actual download location:
 
 ```powershell
-python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.0.tar.gz" --check-only
+python tools/media/install_media_package.py --archive "C:\Downloads\foldagent-gui-media-full-v0.3.3.tar.gz" --check-only
 ```
 
 Some images also require network access, so check your connection. If you see errors about insufficient disk space or Windows path length limits, move the project and media package to a drive with sufficient space and use shorter folder paths.
