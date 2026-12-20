@@ -399,6 +399,11 @@ def install(archive: Path, root: Path, release: dict, check_only=False, progress
         for name, replacement in load_review(root).get('reviewed_replacements', {}).items():
             if name not in rows or name in skipped or rows[name]['sha256'] not in pending:
                 continue
+            # New packages already contain authenticated replacement bytes.
+            # They may also be present under another path in a legacy archive.
+            # Only legacy payloads missing from the stream need a checkout copy.
+            if (stage / name).is_file():
+                continue
             source = checked_file(root, replacement['source'])
             data = source.read_bytes()
             if len(data) != rows[name]['bytes'] or hashlib.sha256(data).hexdigest() != rows[name]['sha256']:

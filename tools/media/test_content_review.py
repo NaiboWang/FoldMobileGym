@@ -135,6 +135,32 @@ class ContentReviewTests(unittest.TestCase):
             full.install(archive, target, release)
         self.assertEqual(old_file.read_bytes(), b'user-edited index')
 
+    def test_current_archive_restores_missing_replacement_without_checkout_copy(self):
+        owner, root, value = self.fixture()
+        archive, release = owner.package(root)
+        target = owner.target(root)
+        name = full.DATA + 'bilibili/synthetic.jpg'
+        original = b'old synthetic error response'
+        self.policy(target, original)
+        file = target / content_review.POLICY
+        policy = json.loads(file.read_text())
+        policy['reviewed_replacements'] = {name: {
+            'source': name,
+            'original': {'bytes': len(original), 'sha256': hashlib.sha256(original).hexdigest()},
+            'bytes': len(value), 'sha256': hashlib.sha256(value).hexdigest(),
+        }}
+        file.write_text(json.dumps(policy))
+        self.assertFalse((target / name).exists())
+        self.assertTrue(full.install(archive, target, release)['passed'])
+        self.assertEqual((target / name).read_bytes(), value)
+        (target / name).write_bytes(original)
+        self.assertTrue(full.install(archive, target, release)['passed'])
+        self.assertEqual((target / name).read_bytes(), value)
+        (target / name).write_bytes(b'user changed these bytes')
+        with self.assertRaisesRegex(RuntimeError, 'differs'):
+            full.install(archive, target, release)
+        self.assertEqual((target / name).read_bytes(), b'user changed these bytes')
+
     def test_unknown_content_policy_fails_closed(self):
         owner, root, value = self.fixture()
         self.policy(root, value)
