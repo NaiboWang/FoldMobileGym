@@ -49,6 +49,7 @@ const PHONE_SETTINGS_PAGE_TITLES_ZH: Record<string, string> = {
 const PHONE_SETTINGS_TEXT_EN: Record<string, string> = {
   '联系人显示范围': 'Visible contacts',
   '账户：该页面由系统动态生成，模拟暂不支持': 'Accounts: this page is generated dynamically by the system and is not available in the simulator',
+  '其他': 'Other',
   '其他设置': 'Other settings',
   '设备': 'Device',
   '支持蓝牙': 'Bluetooth supported',

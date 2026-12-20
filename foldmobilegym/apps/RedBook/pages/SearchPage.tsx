@@ -1,3 +1,5 @@
+import { useRedBookSampleText } from '../hooks/useSampleText';
+import { useLocale } from '../locale';
 import { useRedBookStrings } from '../hooks/useRedBookStrings';
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -44,6 +46,14 @@ export const SearchPage: React.FC = () => {
   const users = useMemo(() => view.userIds.map(id => view.usersById[id]).filter(Boolean), [view.userIds, view.usersById]);
   const { bindTap, bindBack, go, back } = useRedBookGestures();
   const s = useRedBookStrings();
+  const sampleText = useRedBookSampleText();
+  const locale = useLocale();
+  const heatLabel = (heat: string) => {
+    const match = heat.match(/^([0-9]+(?:\.[0-9]+)?)万$/u);
+    return locale === 'en' && match
+      ? new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 3 }).format(Number(match[1]) * 10000)
+      : heat;
+  };
   const inputRef = useRef<HTMLInputElement>(null);
   
   const keyword = searchParams.get('q') || '';
@@ -262,7 +272,7 @@ export const SearchPage: React.FC = () => {
                           {...bindTap('search.query.submit.push', { params: { q: item, tab: activeTab }, onTrigger: () => handleSearch(item) })}
                           className="text-[14px] text-app-text truncate"
                       >
-                          {item}
+                          {sampleText(item)}
                       </span>
                   ))}
               </div>
@@ -286,15 +296,15 @@ export const SearchPage: React.FC = () => {
                                <span className={`text-[15px] font-bold w-4 text-center ${getRankColor(idx)}`}>
                                    {idx + 1}
                                </span>
-                               <span className="min-w-0 flex-1 truncate text-[14px] text-app-text">{item.keyword}</span>
+                               <span className="min-w-0 flex-1 truncate text-[14px] text-app-text">{sampleText(item.keyword)}</span>
                                {(item.isHot || item.isNew || item.label) && (
                                    <span className={`flex h-[14px] flex-shrink-0 items-center rounded-[2px] px-1 text-[10px] leading-[14px] text-white ${getTagColor(item.isHot ? 'isHot' : item.isNew ? 'isNew' : 'label')}`}>
-                                       {s[getTagText(item)]}
+                                       {s[getTagText(item)] ?? sampleText(item.label)}
                                    </span>
                                )}
                            </div>
                            {item.heat && (
-                               <span className="flex-shrink-0 pl-3 text-[12px] text-app-text-muted">{item.heat}</span>
+                               <span className="flex-shrink-0 pl-3 text-[12px] text-app-text-muted">{heatLabel(item.heat)}</span>
                            )}
                       </div>
                   ))}

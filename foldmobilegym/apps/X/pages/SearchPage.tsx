@@ -1,3 +1,5 @@
+import { useLocale } from '@/os/locale';
+import { strings as originalLabels } from '../res/strings';
 import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useXStore, selectTrends, selectUser } from '../state';
@@ -11,6 +13,11 @@ export const SearchPage: React.FC<{ isActive?: boolean }> = ({ isActive = true }
   const location = useLocation();
   const { bindTap } = useXGestures(isActive);
   const s = useXStrings();
+  const locale = useLocale();
+  const relatedTopics = (subtitle: string) => {
+    if (locale !== 'en' || !subtitle.startsWith(originalLabels.trend_related)) return subtitle;
+    return s.trend_related + subtitle.slice(originalLabels.trend_related.length).split('、').join(', ');
+  };
 
   const searchParams = new URLSearchParams(location.search);
   const tab = searchParams.get('tab');
@@ -144,11 +151,11 @@ export const SearchPage: React.FC<{ isActive?: boolean }> = ({ isActive = true }
                     <div className="font-bold text-md">{trend.title}</div>
                   ) : (
                     <>
-                      <div className="text-xs text-gray-500">{trend.category}</div>
+                      <div className="text-xs text-gray-500">{trend.category?.replace(originalLabels.trend_us, s.trend_us)}</div>
                       <div className="font-bold text-md mt-0.5">{trend.title}</div>
                     </>
                   )}
-                  {trend.subtitle && <div className="text-sm text-gray-500 mt-0.5">{trend.subtitle}</div>}
+                  {trend.subtitle && <div className="text-sm text-gray-500 mt-0.5">{relatedTopics(trend.subtitle)}</div>}
                   {trend.postsCount && <div className="text-xs text-gray-500 mt-0.5">{trend.postsCount}</div>}
                 </div>
                 <div className="text-gray-500">⋯</div>

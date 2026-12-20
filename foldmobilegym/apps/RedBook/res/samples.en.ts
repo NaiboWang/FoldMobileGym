@@ -1,5 +1,22 @@
 // Exact built-in display text only; source data and user edits stay unchanged.
 export const samplesEn: ReadonlyMap<string, string> = new Map([
+  ["梗", "Meme"],
+  ["马年纪念币开始预约", "Year of the Horse coin reservations open"],
+  ["不婚不恋主义", "Single by choice"],
+  ["取悦自己的top1消费", "My favorite way to treat myself"],
+  ["1231咖啡", "1231 Coffee"],
+  ["赵云龙胆皮肤点券价格", "Zhao Yun skin price in tokens"],
+  ["贺娇龙因意外坠马逝世", "He Jiaolong dies after a riding accident"],
+  ["谁抢到了马年纪念币", "Who got a Year of the Horse coin?"],
+  ["面条主理人的吃商觉醒了", "A noodle maker discovers new flavors"],
+  ["看了好久才反应过来这不是画", "I thought it was a painting"],
+  ["轧戏有自己的图书馆三十秒", "The 30-second library scene in Love Between Lines"],
+  ["在玄武湖偶遇烫头鸭", "Curly-feathered duck spotted at Xuanwu Lake"],
+  ["全国铁路新增243列客车", "243 new passenger trains nationwide"],
+  ["国考查分及后续攻略", "Civil service exam results and next steps"],
+  ["小城大事张维伊喜剧效果拉满", "Zhang Weiyi steals the show in The Dream Maker"],
+  ["歌手2026官宣", "Singer 2026 announced"],
+  ["一直被朋友安利这家东北风味的大份菜，份量看着就很过瘾。第一次特地过去的时候已经收摊了，只能遗憾地回家；过了几天又专门再跑一趟，终于顺利吃到。热气腾腾端上来那一刻真的值了，里面的肉菜都很下饭，吃着特别满足，属于那种会让人惦记着再来一次的类型。", "Friends kept recommending this place for generous portions of northeastern Chinese food. It had already closed when I first went, so I tried again a few days later. The moment those steaming dishes arrived, I knew it was worth the trip. The meat and vegetables went perfectly with rice. I left full and already wanting to go back."],
   ["蹲了好久才轮到这顿东北大份菜，头一回跑去没赶上，第二次总算吃上了", "Finally tried these hearty northeastern dishes on my second visit"],
   ["M 开头单词大挑战，敢来接招吗？", "The M-word challenge: how many words can you name?"],
   ["给毛孩子安排新鞋啦，颜值绝了！", "New shoes for my furry friend. So cute!"],
@@ -27,6 +44,7 @@ export const samplesEn: ReadonlyMap<string, string> = new Map([
 
 const originals: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "xpctqzmeh": {
+    "content": "一直被朋友安利这家东北风味的大份菜，份量看着就很过瘾。第一次特地过去的时候已经收摊了，只能遗憾地回家；过了几天又专门再跑一趟，终于顺利吃到。热气腾腾端上来那一刻真的值了，里面的肉菜都很下饭，吃着特别满足，属于那种会让人惦记着再来一次的类型。",
     "title": "蹲了好久才轮到这顿东北大份菜，头一回跑去没赶上，第二次总算吃上了"
   },
   "sf2cuy8rd": {

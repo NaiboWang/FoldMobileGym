@@ -1,7 +1,42 @@
 import type { StringKey } from './strings';
 
 export const stringsEn: Partial<Record<StringKey, string>> = {
+  category_set_home: 'Set home address',
   app_name: 'Maps',
+
+  // Labels in the bundled offline map controls.
+  sdk_shortcuts: 'Keyboard shortcuts',
+  sdk_map: 'Map',
+  sdk_terms: 'Terms',
+  sdk_terms_tab: 'Terms (opens in a new tab)',
+  sdk_data: 'Map data',
+  sdk_report: 'Report a map error',
+  sdk_report_tab: 'Report a map error (opens in a new tab)',
+  sdk_report_hint: 'Report errors in road maps or imagery to Google',
+  sdk_open: 'Open this area in Google Maps (opens a new window)',
+  sdk_fullscreen: 'Toggle fullscreen view',
+  sdk_units: 'Click to switch between metric and imperial units',
+  sdk_home: 'Home',
+  sdk_end: 'End',
+  sdk_page_up: 'Page Up',
+  sdk_page_down: 'Page Down',
+  sdk_zoom_in: 'Zoom in',
+  sdk_zoom_out: 'Zoom out',
+  sdk_drag: 'Press Alt + Enter to start dragging with the keyboard. Move the marker with the arrow keys. Press Enter to finish or Esc to cancel.',
+  sdk_scale: 'Map scale: {distance} per {pixels} pixels',
+  sdk_arrow_left: 'Left arrow',
+  sdk_pan_left: 'Pan left',
+  sdk_arrow_right: 'Right arrow',
+  sdk_pan_right: 'Pan right',
+  sdk_arrow_up: 'Up arrow',
+  sdk_pan_up: 'Pan up',
+  sdk_arrow_down: 'Down arrow',
+  sdk_pan_down: 'Pan down',
+  sdk_unit_m: 'm',
+  sdk_unit_km: 'km',
+  sdk_unit_ft: 'ft',
+  sdk_unit_mi: 'mi',
+
 
   // ─── Bottom Navigation Tabs ───
   tab_explore: 'Explore',

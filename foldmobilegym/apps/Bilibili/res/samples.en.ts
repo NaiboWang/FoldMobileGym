@@ -1,5 +1,12 @@
 // Exact built-in display text only; source data stays unchanged.
 export const samplesEn: ReadonlyMap<string, string> = new Map([
+  ["铁壁观察", "Iron Wall Review"],
+  ["【深度解析1001】电商增值征税与资源转化机制探讨", "In-depth analysis 1001: E-commerce VAT and resource conversion"],
+  ["经典曲目《花海》创意钢琴翻奏版", "A creative piano cover of the classic Sea of Flowers"],
+  ["UP主回忆录之玄学与美食的日常片段", "Creator diaries: everyday superstitions and food"],
+  ["摸鱼小能手阿魔", "Amo on Break"],
+  ["客串配音：地下世界的冷面角色演绎", "Guest voice acting: the stoic underworld character"],
+  ["音梦拾遗", "Echoes of Dreams"],
   ["最新大片上线！霸道千金爱上普通骑手？剧情太离谱笑不活了", "New release: a wealthy heiress falls for a delivery rider"],
   ["多国军事力量介入南美局势：领导人出行引发关注", "South America: military involvement and a closely watched visit"],
   ["30+独居女孩40平小户型改造，入住体验大公开？！", "Living solo after 30: a tour of my renovated 40-square-meter home"],

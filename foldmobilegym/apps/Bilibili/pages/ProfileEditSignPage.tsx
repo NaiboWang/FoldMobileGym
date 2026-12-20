@@ -35,13 +35,13 @@ export const ProfileEditSignPage: React.FC = () => {
                 <button {...bindBack()} className="p-1 -ml-2 relative z-20">
                     <ChevronLeft size={24} className="text-app-text" />
                 </button>
-                <h1 className="text-[16px] font-medium text-app-text">修改个性签名</h1>
+                <h1 className="text-[16px] font-medium text-app-text">{strings.profile_edit_bio}</h1>
                 <button
                     onClick={handleSave}
                     className={`text-[14px] font-medium ${!available || sign.trim() === source.current.value ? 'text-gray-400' : 'text-app-primary'}`}
                     disabled={!available || sign.trim() === source.current.value}
                 >
-                    保存
+                    {strings.profile_save}
                 </button>
             </div>
 
@@ -56,7 +56,7 @@ export const ProfileEditSignPage: React.FC = () => {
                             }
                         }}
                         className="w-full h-40 bg-transparent text-[15px] focus:outline-none resize-none placeholder-gray-400"
-                        placeholder="请输入新个性签名"
+                        placeholder={strings.profile_enter_bio}
                         autoFocus
                     />
                     <div className="absolute right-0 top-32 text-[12px] text-gray-400">

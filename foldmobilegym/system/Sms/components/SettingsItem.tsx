@@ -1,8 +1,25 @@
+import { useAppStrings } from '@/os/useAppStrings';
+import { strings } from '../res/strings';
+import { stringsEn } from '../res/strings.en';
 import React from 'react';
 import { IcNavForward } from '../res/icons';
 import { isToggle } from '../types';
 import type { SettingsToggle, SettingsNavItem } from '../types';
 import { useSmsGestures } from '../hooks/useSmsGestures';
+
+// Only resolve built-in settings metadata, never conversation or user text.
+const settingsKeys = new Map<string, keyof typeof strings>();
+for (const [key, value] of Object.entries(strings)) {
+    if (/^(settings_|summary_)/.test(key)) settingsKeys.set(value, key as keyof typeof strings);
+}
+
+function useSettingsLabel() {
+    const localized = useAppStrings(strings, stringsEn);
+    return (label: string) => {
+        const key = settingsKeys.get(label);
+        return key ? localized[key] : label;
+    };
+}
 
 interface SettingsItemProps {
     item: SettingsToggle | SettingsNavItem;
@@ -35,6 +52,7 @@ export const SettingsItem: React.FC<SettingsItemProps> = ({
     showDivider = true,
 }) => {
     const { go } = useSmsGestures();
+    const label = useSettingsLabel();
 
     const handleClick = () => {
         if (!isToggle(item) && item.targetPage) {
@@ -67,10 +85,10 @@ export const SettingsItem: React.FC<SettingsItemProps> = ({
                 onClick={!isToggleItem ? handleClick : undefined}
             >
                 <div className="flex-1 min-w-0">
-                    <div className="text-[16px] text-app-text">{item.title}</div>
+                    <div className="text-[16px] text-app-text">{label(item.title)}</div>
                     {item.summary && (
                         <div className="text-[13px] text-gray-400 mt-0.5 leading-snug">
-                            {item.summary}
+                            {label(item.summary)}
                         </div>
                     )}
                 </div>
@@ -99,15 +117,18 @@ interface SettingsCategoryProps {
 export const SettingsCategory: React.FC<SettingsCategoryProps> = ({
     title,
     children,
-}) => (
-    <div className="mb-4">
-        {title && (
-            <div className="px-6 py-2 text-[14px] text-blue-500 font-medium">
-                {title}
+}) => {
+    const label = useSettingsLabel();
+    return (
+        <div className="mb-4">
+            {title && (
+                <div className="px-6 py-2 text-[14px] text-blue-500 font-medium">
+                    {label(title)}
+                </div>
+            )}
+            <div className="bg-app-surface rounded-2xl mx-4 overflow-hidden">
+                {children}
             </div>
-        )}
-        <div className="bg-app-surface rounded-2xl mx-4 overflow-hidden">
-            {children}
         </div>
-    </div>
-);
+    );
+};

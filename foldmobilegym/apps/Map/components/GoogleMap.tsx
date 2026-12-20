@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { useMapStore, selectIsLoaded, selectLoadError, selectGoogle } from '../state';
 import { GOOGLE_MAP_VECTOR_MAP_ID, OFFLINE_GOOGLE_MAP_VECTOR_MAP_ID } from '../constants';
 import { hasGoogleMapsApiKey } from '../utils/googleMapsConfig';
+import { useLocale } from '../locale';
+import { localizeOfflineControls } from '../utils/offlineControls';
 import { useMapLongPress } from '../hooks/useMapLongPress';
 import { mapClickClientPoint } from '../utils/mapLongPress';
 
@@ -128,6 +130,7 @@ export const GoogleMap: React.FC<GoogleMapProps> = ({
   onIdle,
   options,
 }) => {
+  const locale = useLocale();
   const isLoaded = useMapStore(selectIsLoaded);
   const loadError = useMapStore(selectLoadError);
   const google = useMapStore(selectGoogle);
@@ -162,6 +165,11 @@ export const GoogleMap: React.FC<GoogleMapProps> = ({
       mapDiv.remove();
     };
   }, [isLoaded, loadError, google]);
+
+  useLayoutEffect(() => {
+    if (locale !== 'en' || hasGoogleMapsApiKey() || !mapInstance || !mapRef.current) return;
+    return localizeOfflineControls(mapRef.current);
+  }, [locale, mapInstance, isLoaded, loadError, google]);
 
   const applyMapVisualSize = useCallback(() => {
     const wrapper = wrapperRef.current;

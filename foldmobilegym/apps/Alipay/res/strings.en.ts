@@ -4,6 +4,7 @@
 import type { StringKey } from './strings';
 
 export const stringsEn: Partial<Record<StringKey, string>> = {
+  finance_page_search_hint: 'Coal stocks rally again. Is another boom coming?',
   reference_life_phone: "Mobile services",
   reference_life_lifePay: "Utility bills",
   reference_life_health: "Healthcare",

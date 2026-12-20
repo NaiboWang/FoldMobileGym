@@ -1,3 +1,5 @@
+import { samplePostText } from '../res/samples.en';
+import { useRedditSampleText } from '../hooks/useSampleText';
 import React from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useAppStrings } from '@/os/useAppStrings';
@@ -104,6 +106,7 @@ const ProfilePostImageCarousel: React.FC<{ images: string[] }> = ({ images }) =>
 
 export const ProfilePage: React.FC = () => {
   const s = useAppStrings(strings, stringsEn);
+  const sampleText = useRedditSampleText();
   const posts = useRedditPosts();
   const { user, postsTable, commentsTable, postVotes, joinedCommunityIds } = useRedditStore(useShallow((st) => ({
     user: st.user,
@@ -499,12 +502,12 @@ export const ProfilePage: React.FC = () => {
                           className="font-bold text-base leading-snug text-black mb-1 cursor-pointer"
                           {...bindTap('post.comments.open', { params: { postId: post.id } })}
                         >
-                          {post.title}
+                          {samplePostText(post.id, 'title', post.title, sampleText)}
                         </h3>
 
                         {/* Content preview */}
                         {post.content && (
-                          <p className="text-sm text-gray-600 line-clamp-2 mb-2">{post.content}</p>
+                          <p className="text-sm text-gray-600 line-clamp-2 mb-2">{samplePostText(post.id, 'content', post.content, sampleText)}</p>
                         )}
 
                         {/* Images */}

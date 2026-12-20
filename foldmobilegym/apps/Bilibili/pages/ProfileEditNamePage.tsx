@@ -35,13 +35,13 @@ export const ProfileEditNamePage: React.FC = () => {
                 <button {...bindBack()} className="p-1 -ml-2 relative z-20">
                     <ChevronLeft size={24} className="text-app-text" />
                 </button>
-                <h1 className="text-[16px] font-medium text-app-text">修改昵称</h1>
+                <h1 className="text-[16px] font-medium text-app-text">{strings.profile_edit_name}</h1>
                 <button
                     onClick={handleSave}
                     className={`text-[14px] font-medium ${!available || name.trim() === source.current.value || !name.trim() ? 'text-gray-400' : 'text-app-primary'}`}
                     disabled={!available || name.trim() === source.current.value || !name.trim()}
                 >
-                    保存
+                    {strings.profile_save}
                 </button>
             </div>
 
@@ -53,7 +53,7 @@ export const ProfileEditNamePage: React.FC = () => {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         className="w-full bg-transparent border-b-2 border-app-primary py-2 text-[15px] focus:outline-none placeholder-gray-400"
-                        placeholder="请输入新昵称"
+                        placeholder={strings.profile_enter_name}
                         autoFocus
                     />
                     {name && (
@@ -67,8 +67,8 @@ export const ProfileEditNamePage: React.FC = () => {
                 </div>
 
                 <div className="flex justify-between mt-3 text-[12px] text-gray-400">
-                    <span>修改昵称需要消耗6枚硬币</span>
-                    <span>如何获取硬币？</span>
+                    <span>{strings.profile_cost}</span>
+                    <span>{strings.profile_coins}</span>
                 </div>
             </div>
         </div>

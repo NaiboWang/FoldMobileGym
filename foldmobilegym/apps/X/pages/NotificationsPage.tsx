@@ -80,7 +80,7 @@ export const NotificationsPage: React.FC<{ isActive?: boolean }> = ({ isActive =
                 </div>
                 <div className="text-app-text mb-1">
                   <span className="font-bold">{notification.actor.name}</span>
-                  <span className="text-gray-500 ml-1">{notification.time}</span>
+                  <span className="text-gray-500 ml-1">{notification.time.replace(/^(\d+)小时$/, `$1${s.elapsed_hours}`).replace(/^(\d+)天$/, `$1${s.elapsed_days}`)}</span>
                 </div>
                 <div className="text-gray-300">{notification.content}</div>
               </div>

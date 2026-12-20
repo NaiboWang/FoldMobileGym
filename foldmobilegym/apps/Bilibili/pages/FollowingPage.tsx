@@ -1,3 +1,4 @@
+import { useBilibiliSampleText } from '../hooks/useSampleText';
 import React, { useMemo } from 'react';
 import { IcEditSquare, IcAdd, IcPlay, IcMoreVertical, IcMessage, IcLike, IcHistory, IcForward } from '../res/icons';
 import { useLocation, useSearchParams } from 'react-router-dom';
@@ -26,6 +27,7 @@ export const FollowingPage: React.FC = () => {
     const { pathname } = useLocation();
     const [searchParams] = useSearchParams();
     const locale = useLocale();
+    const sampleText = useBilibiliSampleText();
     const user = useBilibiliStore(s => s.user);
     const toggleFollow = useBilibiliStore(s => s.toggleFollow);
     const ownsEntry = useBilibiliEntryOwner();
@@ -168,7 +170,7 @@ export const FollowingPage: React.FC = () => {
                                     <span className="bili-following-rail-avatar">
                                         {author.face ? <img src={author.face} alt="" referrerPolicy="no-referrer" /> : null}
                                     </span>
-                                    <span className="bili-following-rail-name">{author.name}</span>
+                                    <span className="bili-following-rail-name">{sampleText(author.name ?? '')}</span>
                                 </button>
                             );
                         })}
@@ -194,7 +196,7 @@ export const FollowingPage: React.FC = () => {
                                                     <div className="w-full h-full bg-gradient-to-br from-sky-100 to-pink-100" />
                                                 )}
                                             </div>
-                                            <div className="text-[10px] text-app-text truncate w-full text-center">{author.name}</div>
+                                            <div className="text-[10px] text-app-text truncate w-full text-center">{sampleText(author.name ?? '')}</div>
                                         </div>
                                     );
                                 })}
@@ -247,7 +249,7 @@ export const FollowingPage: React.FC = () => {
                                                 )}
                                             </div>
                                             <div className="flex flex-col">
-                                                <div className="text-[13px] font-medium text-app-primary">{item.author.name}</div>
+                                                <div className="text-[13px] font-medium text-app-primary">{sampleText(item.author.name ?? '')}</div>
                                                 <div className="text-[10px] text-app-text-muted flex items-center gap-1">
                                                     {formatBilibiliRelativeTime(item.date, currentTime, locale)} · {text.uploadedVideo}
                                                 </div>
@@ -257,7 +259,7 @@ export const FollowingPage: React.FC = () => {
                                     </div>
 
                                     <div className="text-[14px] text-app-text leading-6 mb-2 line-clamp-3">
-                                        {item.desc || (locale === 'en' ? `Check out my new video: ${item.title}! Hope you like it.` : `分享新视频：${item.title}`)}
+                                        {item.desc || (locale === 'en' ? `Check out my new video: ${sampleText(item.title ?? '')}! Hope you like it.` : `分享新视频：${sampleText(item.title ?? '')}`)}
                                     </div>
 
                                     <div
@@ -281,7 +283,7 @@ export const FollowingPage: React.FC = () => {
                                     </div>
 
                                     <div className="text-[15px] text-app-text mb-3 leading-snug line-clamp-2 font-medium">
-                                        {item.title}
+                                        {sampleText(item.title ?? '')}
                                     </div>
 
                                     <div className="flex items-center gap-16 text-gray-400 text-[13px] px-2">
@@ -318,7 +320,7 @@ export const FollowingPage: React.FC = () => {
                                                 )}
                                             </div>
                                             <div className="flex flex-col min-w-0">
-                                                <div className="text-[14px] font-medium text-app-text leading-tight truncate">{author.name}</div>
+                                                <div className="text-[14px] font-medium text-app-text leading-tight truncate">{sampleText(author.name ?? '')}</div>
                                                 <div className="text-[11px] text-app-text-muted mt-0.5 leading-tight truncate">
                                                     {author.official?.title || (author.official?.role === 0 ? text.up : author.sign) || text.up}
                                                 </div>
@@ -368,7 +370,7 @@ export const FollowingPage: React.FC = () => {
                                                 </div>
 
                                                 <div className="text-[12px] text-app-text leading-[1.4] line-clamp-2 min-h-[2.8em]">
-                                                    {video.title}
+                                                    {sampleText(video.title ?? '')}
                                                 </div>
                                             </div>
                                         ))}

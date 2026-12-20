@@ -2,6 +2,11 @@
  * X 字符串资源，对应 AOSP res/values/strings.xml
  */
 export const strings = {
+  trend_us: "美国 的趋势",
+  trend_related: "趋势 ",
+  elapsed_hours: "小时",
+  elapsed_days: "天",
+
   app_name: 'X',
 
   // —— Home 首页 ——————————————————————————————————————————————————————————————

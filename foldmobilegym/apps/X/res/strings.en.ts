@@ -1,6 +1,11 @@
 import type { StringKey } from './strings';
 
 export const stringsEn: Partial<Record<StringKey, string>> = {
+  trend_us: "Trending in the United States",
+  trend_related: "Trending with ",
+  elapsed_hours: "h",
+  elapsed_days: "d",
+
   app_name: 'X',
 
   // —— Home ————————————————————————————————————————————————————————————————
