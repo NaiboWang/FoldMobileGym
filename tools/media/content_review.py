@@ -95,13 +95,18 @@ def audit(root: Path) -> dict:
             if checksum in denied_all:
                 issues.append({'path': name, 'field': location, 'issue': 'reviewed content reintroduced'})
     for name in tracked_names(root):
-        if not name.startswith(('foldmobilegym/apps/', 'foldmobilegym/system/', 'foldmobilegym/os/', 'media_sources/')) or not name.endswith('.json'):
+        if not name.startswith(('foldmobilegym/apps/', 'foldmobilegym/system/', 'foldmobilegym/os/', 'media_sources/')) or not name.endswith(('.json', '.jsonl')):
             continue
         path = root / name
         if not path.is_file():
             continue
-        data = json.loads(checked_file(root, name).read_text(encoding='utf-8'))
-        walk(data, name)
+        with checked_file(root, name).open(encoding='utf-8-sig') as stream:
+            if name.endswith('.jsonl'):
+                for number, line in enumerate(stream, 1):
+                    if line.strip():
+                        walk(json.loads(line), name, f'/line/{number}')
+            else:
+                walk(json.load(stream), name)
         checked += 1
     # Never include removed URLs, text or thumbnails in audit output.
     local = list(removed_local_files(root))

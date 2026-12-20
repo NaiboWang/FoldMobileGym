@@ -161,6 +161,28 @@ class ContentReviewTests(unittest.TestCase):
             full.install(archive, target, release)
         self.assertEqual((target / name).read_bytes(), b'user changed these bytes')
 
+    def test_review_checks_nested_jsonl_without_echoing_removed_text(self):
+        from unittest.mock import patch
+        _, root, _ = self.fixture()
+        self.policy(root, b"absent synthetic media")
+        file = root / content_review.POLICY
+        policy = json.loads(file.read_text())
+        text = 'synthetic removed reply only'
+        policy['removed_text_sha256'] = [hashlib.sha256(text.encode()).hexdigest()]
+        file.write_text(json.dumps(policy))
+        name = 'foldmobilegym/apps/Demo/data/details.jsonl'
+        path = root / name
+        path.parent.mkdir(parents=True)
+        row = json.dumps({'replies': [{'message': text}]})
+        path.write_text('{}\n' + row + '\n')
+        with patch.object(content_review, 'tracked_names', return_value=[name]):
+            report = content_review.audit(root)
+            self.assertFalse(report['passed'])
+            self.assertEqual(report['issues'][0]['field'], '/line/2/replies/0/message')
+            self.assertNotIn(text, json.dumps(report))
+            path.write_text('{}\n')
+            self.assertTrue(content_review.audit(root)['passed'])
+
     def test_unknown_content_policy_fails_closed(self):
         owner, root, value = self.fixture()
         self.policy(root, value)

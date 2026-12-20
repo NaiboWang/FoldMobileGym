@@ -19,6 +19,9 @@ RULES = {
     "adult_content": re.compile(
         r"\b(?:porn(?:hub|ography|ographic)?|hentai|blowjobs?|handjobs?|cumshots?|gangbang|onlyfans|masturbat\w*|incest|nudes?|nsfw|sexual intercourse|sex tapes?|sex videos?|anal sex|oral sex)\b"
         r"|色情(?!感|绪|歌|况)|裸照|裸体|做爱|性交(?!流|织|往)|口交|自慰|强奸|轮奸|约炮|一夜情|禁忌恋|性虐|露点(?!脸)|乳头|阴茎|阴道|精液|淫秽", re.I),
+    "adult_promotion": re.compile(
+        r"成人(?:精品|视频|电影)|看片网址|黄片网址|关注我主页|视频看我主页|色情直播|内射|射精|痴女|无码|淫妻|找炮友|porn movies|91porn", re.I),
+    "possible_phone_in_text": re.compile(r"(?<![a-zA-Z0-9])(?:\+?86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?![a-zA-Z0-9])"),
     "graphic_violence": re.compile(
         r"\b(?:behead\w*|dismember\w*|gore|gory|suicide methods?|kill yourself)\b|碎尸|分尸|砍头|自杀教程|血腥视频", re.I),
     "privacy_context": re.compile(
@@ -45,22 +48,34 @@ def strings(value, pointer=""):
     elif isinstance(value, str):
         yield pointer, value
 
+def data_strings(path: Path):
+    with path.open(encoding="utf-8-sig") as stream:
+        if path.suffix == ".jsonl":
+            for number, line in enumerate(stream, 1):
+                if line.strip():
+                    yield from strings(json.loads(line), f"/line/{number}")
+        else:
+            yield from strings(json.load(stream))
+
+
 def candidates(root: Path = ROOT, names=None) -> dict:
     rows, sources, totals = [], [], collections.Counter()
     for name in tracked_names(root) if names is None else sorted(set(names)):
         if (not name.startswith(("foldmobilegym/apps/", "foldmobilegym/system/"))
-                or "/data/" not in name or not name.endswith(".json")):
+                or "/data/" not in name or not name.endswith((".json", ".jsonl"))):
             continue
         path = checked_file(root, name)
-        raw = path.read_bytes()
-        value = json.loads(raw.decode("utf-8-sig"))
+        with path.open("rb") as stream:
+            source_digest = hashlib.file_digest(stream, "sha256").hexdigest()
         totals["json_files"] += 1
-        sources.append({"path": name, "sha256": hashlib.sha256(raw).hexdigest()})
-        for field, text in strings(value):
+        sources.append({"path": name, "sha256": source_digest})
+        for field, text in data_strings(path):
             totals["string_values_and_keys"] += 1
             if text.startswith(("https://", "http://")):
                 totals["remote_reference_fields"] += 1
             categories = [label for label, rule in RULES.items() if rule.search(text)]
+            if text.startswith(("https://", "http://", "./", "/")) or text.isdecimal():
+                categories = [label for label in categories if label != "possible_phone_in_text"]
             if categories:
                 rows.append({"path": name, "field": field, "categories": categories,
                              "sha256": fingerprint(text)})

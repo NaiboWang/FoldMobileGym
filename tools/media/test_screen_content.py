@@ -58,6 +58,19 @@ class ScreenContentTests(unittest.TestCase):
             self.assertNotIn("example.invalid", json.dumps(report))
             self.assertEqual(path.read_bytes(), raw)
 
+    def test_jsonl_triage_is_line_scoped_and_does_not_echo_contact_data(self):
+        with tempfile.TemporaryDirectory(prefix="fold-content-test-") as temp:
+            root = Path(temp)
+            name = "foldmobilegym/apps/Demo/data/details.jsonl"
+            path = root / name
+            path.parent.mkdir(parents=True)
+            sample = "Phone: " + "13" + "0" * 9
+            path.write_text('{}\n' + json.dumps({'bio': sample}) + '\n', encoding="utf-8")
+            report = screen_content.candidates(root, [name])
+            self.assertEqual(report['candidates'][0]['field'], '/line/2/bio')
+            self.assertEqual(report['candidates'][0]['categories'], ['possible_phone_in_text'])
+            self.assertNotIn(sample, json.dumps(report))
+
     def test_common_words_are_not_explicit_sex(self):
         for text in ["理性交流", "角色情感", "暮色情歌", "火候与上色情况", "多露点脸", "Dick Van Dyke", "Moby Dick"]:
             self.assertIsNone(screen_content.RULES["adult_content"].search(text), text)
