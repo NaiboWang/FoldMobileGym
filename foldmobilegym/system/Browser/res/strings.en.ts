@@ -9,6 +9,7 @@ export const stringsEn: Partial<Record<StringKey, string>> = {
   web_keyboard: 'Web page keyboard input',
 
   page_unavailable: "This site can't be reached",
+  browser_start_hint: 'The local browser could not start. Check that Chrome or Edge is installed, then try again.',
   page_connection_hint: "Check your connection, then reload the page.",
 
   live_web_title: 'Live web page',

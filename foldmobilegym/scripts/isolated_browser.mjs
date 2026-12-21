@@ -1,5 +1,6 @@
 /** Local-only, opt-in independent Chromium sessions. Does not rewrite website headers. */
 import crypto from 'node:crypto';
+import { launchIsolatedBrowser } from './browser_executable.mjs';
 
 export function checkedWebUrl(value, serverOrigin) {
   if (typeof value !== 'string' || value.length > 4096 || !/^https?:\/\//i.test(value) || /[\s\\\x00-\x1f]/.test(value)) throw Error('Invalid web address');
@@ -26,11 +27,12 @@ export function isolatedBrowserPlugin({ launch } = {}) {
   const token = crypto.randomBytes(32).toString('hex');
   let sweeper;
   async function browser() {
-    if (!browserPromise) browserPromise = (async () => {
-      if (launch) return launch();
-      const { default: puppeteer } = await import('puppeteer');
-      return puppeteer.launch({ headless: true, ...(process.env.FOLDAGENT_BROWSER_PATH ? { executablePath: process.env.FOLDAGENT_BROWSER_PATH } : {}) });
-    })().catch(error => { browserPromise = null; throw error; });
+    if (!browserPromise) {
+      const starting = Promise.resolve().then(launch ?? launchIsolatedBrowser);
+      browserPromise = starting;
+      const reset = () => { if (browserPromise === starting) browserPromise = null; };
+      starting.then(instance => instance.once?.('disconnected', reset), reset);
+    }
     return browserPromise;
   }
   async function closeSession(id) {
@@ -88,7 +90,13 @@ export function isolatedBrowserPlugin({ launch } = {}) {
         const url = checkedWebUrl(input.url, origin);
         creating++;
         let context;
-        try { context = await (await browser()).createBrowserContext(); } catch (error) { creating--; throw error; }
+        try {
+          context = await (await browser()).createBrowserContext();
+        } catch {
+          creating--;
+          console.warn('[Browser] Could not start a local browser session. Check Chrome or Edge on the Vite host and FOLDAGENT_BROWSER_PATH.');
+          return send(res, 503, { error: 'Local browser unavailable' });
+        }
         let page;
         try {
           page = await context.newPage();

@@ -10,6 +10,7 @@ export const strings = {
   web_keyboard: '网页键盘输入',
 
   page_unavailable: "无法访问此网站",
+  browser_start_hint: '无法启动本机浏览器。请检查 Chrome 或 Edge 是否已安装，然后重试。',
   page_connection_hint: "请检查网络连接，然后重新加载。",
 
   live_web_title: '实时网页',

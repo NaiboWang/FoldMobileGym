@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
-import puppeteer from 'puppeteer';
+import { launchIsolatedBrowser } from './browser_executable.mjs';
 const base = process.argv[2] || 'http://127.0.0.1:3253/';
 let visits = 0;
 const events = [];
@@ -20,7 +20,7 @@ const fixture = createServer((req,res)=>{
 });
 fixture.listen(0,'127.0.0.1');await once(fixture,'listening');
 const url=`http://127.0.0.1:${fixture.address().port}/`;
-const b=await puppeteer.launch({headless:true});
+const b=await launchIsolatedBrowser();
 try{
  const p=await b.newPage();await p.setViewport({width:1400,height:1000});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));

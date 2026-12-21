@@ -37,4 +37,31 @@ describe('independent web session boundaries', () => {
       expect(closed).toBe(1);
     }finally{await plugin.closeBundle();server.close();}
   });
+  it('distinguishes launch failures from website failures and releases the startup slot for retry', async () => {
+    let attempts = 0;
+    const plugin = isolatedBrowserPlugin({ launch: async () => {
+      attempts++;
+      throw Error('private local executable path');
+    }});
+    const server = createServer();
+    plugin.configurePreviewServer({ middlewares: { use(fn: any) { server.on('request', fn); } }, httpServer: server } as any);
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    try {
+      const endpoint = `http://127.0.0.1:${(server.address() as any).port}/api/browser-session/`;
+      const { token } = await (await fetch(endpoint + 'capabilities')).json();
+      for (let i = 0; i < 5; i++) {
+        const response = await fetch(endpoint + 'create', {
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Browser-Token': token },
+          body: JSON.stringify({ url: 'https://www.baidu.com/', width: 400, height: 700 }),
+        });
+        expect(response.status).toBe(503);
+        expect(await response.json()).toEqual({ error: 'Local browser unavailable' });
+      }
+      expect(attempts).toBe(5);
+    } finally {
+      await plugin.closeBundle();
+      server.close();
+    }
+  });
 });
