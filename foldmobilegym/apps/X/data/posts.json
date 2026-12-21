@@ -79,19 +79,6 @@
     }
   },
   {
-    "id": "p_2011650110065881153",
-    "authorId": "fkysly",
-    "content": "Claude Code 显然相对来说就是不安全的，只不过说可能 Claude 团队觉得程序员自生自灭吧；\nClaude Cowork 相对来说沙盒运行还是比较安全的，虽然也能攻破，可能 Claude 团队觉得非程序员的电脑容易被搞坏。",
-    "time": "12d",
-    "tweetUrl": "https://x.com/fkysly/status/2011650110065881153",
-    "stats": {
-      "comments": 26,
-      "retweets": 54,
-      "likes": 150,
-      "views": 4254
-    }
-  },
-  {
     "id": "p_2011644083048190022",
     "authorId": "goocarlos",
     "content": "凯曾说：\"视角比智商重要100倍\"\n人机交互的第一性原理不是技术性的，而是认知性和哲学性的：\n\"不要问'这个技术能做什么'，而要问'人类想如何思考和创造'，然后让技术去适应那个答案。\"",
@@ -1194,10 +1181,9 @@
   {
     "id": "p_2011386434889113764",
     "authorId": "lencx_",
-    "content": "ChatGPT 官网细节处理的真好，页面所有可点击元素都有 data-testid，对话有 data-message-id。Claude 也大概看了下，仅有部分支持，没 ChatGPT 全，Gemini 压根就搞（各种自定义 html tag 😅）...",
+    "content": "",
     "time": "13d",
     "image": "https://pbs.twimg.com/media/G-nfKFnaEAAu5kt.jpg",
-    "tweetUrl": "https://x.com/lencx_/status/2011386434889113764",
     "stats": {
       "comments": 20,
       "retweets": 91,
@@ -2099,19 +2085,6 @@
     }
   },
   {
-    "id": "p_2010929170663227609",
-    "authorId": "waylybaye",
-    "content": "为什么 OpenAI 的产品越来越没有吸引力了，以前像期待科技春晚一样期待他们的发布会，现在只期待 Google 和  Anthropic 了。",
-    "time": "14d",
-    "tweetUrl": "https://x.com/waylybaye/status/2010929170663227609",
-    "stats": {
-      "comments": 28,
-      "retweets": 95,
-      "likes": 451,
-      "views": 2651
-    }
-  },
-  {
     "id": "p_2010929377593413960",
     "authorId": "yuyy614893671",
     "content": "看了一下要去出差的地方，零下十几度，立刻把我给整不会了，已经很多年没去过那么冷的地方了，怎么穿衣服啊？又要保暖，又要专业好看?\n\n我只能想到大棉裤......",
@@ -2277,10 +2250,9 @@
   {
     "id": "p_2010996310103748681",
     "authorId": "lencx_",
-    "content": "写了篇《深度解析：Claude Code Cowork》，也似乎有点理解 Anthropic 前段时间为啥封杀各种第三方了，明显是想掌控一切，全都要...\nhttps://t.co/g2BHcwajNW",
+    "content": "",
     "time": "14d",
     "image": "https://pbs.twimg.com/media/G-h-VL1bUAAB6ZZ.jpg",
-    "tweetUrl": "https://x.com/lencx_/status/2010996310103748681",
     "stats": {
       "comments": 21,
       "retweets": 39,
@@ -2314,19 +2286,6 @@
       "retweets": 23,
       "likes": 214,
       "views": 3103
-    }
-  },
-  {
-    "id": "p_2011049087966331128",
-    "authorId": "fkysly",
-    "content": "智谱 GLM Coding Plan 的速度好慢啊，我已经是 Max 包年套餐了，在 Claude Code 里用，输入一下要等好久才能有反应，跟 Claude Code 默认的体验差距太远了，不知道是不是最近有啥改动造成的。理论上Max套餐不应该这个速度\n基本上发一个消息，要40s+到1min，才会开始回复",
-    "time": "13d",
-    "tweetUrl": "https://x.com/fkysly/status/2011049087966331128",
-    "stats": {
-      "comments": 36,
-      "retweets": 12,
-      "likes": 99,
-      "views": 4850
     }
   },
   {
@@ -4334,10 +4293,9 @@
   {
     "id": "p_2010194109521346581",
     "authorId": "yihui_indie",
-    "content": "本期Agent Skills的课程写完了，明天发视频教程。比我想的难写，调试了很多Case效果不好。\n\n和几个朋友确认后，结论是：Opus-4.5确实降智了！（大家有感受吗）",
+    "content": "",
     "time": "16d",
     "image": "https://pbs.twimg.com/media/G-Wkb4dbsAAxqni.jpg",
-    "tweetUrl": "https://x.com/yihui_indie/status/2010194109521346581",
     "stats": {
       "comments": 41,
       "retweets": 77,
@@ -4821,19 +4779,6 @@
       "retweets": 32,
       "likes": 280,
       "views": 3559
-    }
-  },
-  {
-    "id": "p_2010385277299376522",
-    "authorId": "fkysly",
-    "content": "Codex 用了半小时就受不了了，太难用了，从 Claude Code 切到 Codex，就像回到了原始社会，GPT 5.2 白瞎了这么好的模型。MCP 管理难用、StatusLine 压根不支持自定义（官方 Issue 那么久了都没时间处理）。\n\n用 OpenCode 吧，OpenCode 正好现在支持了 GPT 的官方认证了。",
-    "time": "15d",
-    "tweetUrl": "https://x.com/fkysly/status/2010385277299376522",
-    "stats": {
-      "comments": 31,
-      "retweets": 5,
-      "likes": 440,
-      "views": 5702
     }
   },
   {
@@ -5383,19 +5328,6 @@
     }
   },
   {
-    "id": "p_2009816482696573169",
-    "authorId": "vikingmute",
-    "content": "今天的大 drama 是：Anthropic  开始封禁一些第三方工具使用它的 Claude  API，影响最大的是 OpenCode\nhttps://t.co/PYL713klVs\n以及 Crush（Anthropic 直接要求他们删除）\nhttps://t.co/JlBAnoqzLP\n\n我觉得 Anthropic 一直就吃相很难看了，OpenCode 启动晚但迭代飞快，自己家的 Claude Code",
-    "time": "17d",
-    "tweetUrl": "https://x.com/vikingmute/status/2009816482696573169",
-    "stats": {
-      "comments": 6,
-      "retweets": 85,
-      "likes": 443,
-      "views": 5850
-    }
-  },
-  {
     "id": "p_2009821900369998083",
     "authorId": "fkysly",
     "content": "OpenAI 不如直接把 OpenCode 收购算了，反正，至少名字来说，一眼看上去也就是一家公司。",
@@ -5588,19 +5520,6 @@
     }
   },
   {
-    "id": "p_2009872082025545805",
-    "authorId": "waylybaye",
-    "content": "Anthropic 对待 Agent 的封闭策略太短视了，让他们失去了成为 Agent 时代标准霸主的机会。Claude 在 Agent 时代，短暂领先了同行，但是他们选择了封闭。企业不可能在其分发的二进制黑盒上搭建内部系统，只能选择更加开放的第三方。他们的 SDK 本有机会成为所有公司的地基的。",
-    "time": "17d",
-    "tweetUrl": "https://x.com/waylybaye/status/2009872082025545805",
-    "stats": {
-      "comments": 20,
-      "retweets": 81,
-      "likes": 329,
-      "views": 4709
-    }
-  },
-  {
     "id": "p_2009878873354449392",
     "authorId": "manateelazycat",
     "content": "很多程序员说AI真的是人工智能，好用\n\n其实真正的智能是你不知道的知识\n\n如果你知道你要干啥，AI也知道你要干啥\n\n你们会发现，其实软件工程就是搬砖的工作，把国外抄的各种武功秘籍重新柔和把菜端上来\n\n只不过以前是人肉搬砖，现在是AI搬砖",
@@ -5709,19 +5628,6 @@
     }
   },
   {
-    "id": "p_2009924846558290151",
-    "authorId": "plusyip",
-    "content": "OpenAI 会允许在 Open Code 等第三方工具使用 Codex 的订阅套餐，他们自己做的 Codex 太难用也是一个因素吧 😂",
-    "time": "17d",
-    "tweetUrl": "https://x.com/plusyip/status/2009924846558290151",
-    "stats": {
-      "comments": 1,
-      "retweets": 82,
-      "likes": 6,
-      "views": 8091
-    }
-  },
-  {
     "id": "p_2009928790802321821",
     "authorId": "LeeMmai",
     "content": "生蚝自助，90分钟不限量（但得等），炫！",
@@ -5775,19 +5681,6 @@
       "retweets": 83,
       "likes": 429,
       "views": 3700
-    }
-  },
-  {
-    "id": "p_2009970283541869016",
-    "authorId": "yihui_indie",
-    "content": "好神奇，我今天反复测试了一下午，同一个提示词 + 同一个SKILL，在开发前端落地页需求的时候。\n\nCodex + GPT-5.2-Codex开发出来的效果，远远好过Claude Code + Opus-4.5。简单的说，GPT-5.2-Codex 的审美好得离谱...\n\n是我太久没用了Codex开发前端了，是最近有什么更新吗？",
-    "time": "16d",
-    "tweetUrl": "https://x.com/yihui_indie/status/2009970283541869016",
-    "stats": {
-      "comments": 37,
-      "retweets": 68,
-      "likes": 387,
-      "views": 2785
     }
   },
   {
@@ -24160,19 +24053,6 @@
     "tweetUrl": "https://x.com/lencx_/status/1968497202134757734"
   },
   {
-    "id": "p_1968489819333706184",
-    "authorId": "waylybaye",
-    "content": "使用了一周 Codex，我的测试一直和中推捧 Codex 踩 Claude Code 相反。Codex（gpt-5(-codex)?-high）的验收率远低于 Claude（Opus+Sonnet）。但是 Codex 做 Code Review 效果非常好，经常能一针见血指出 bug。",
-    "time": "1h",
-    "stats": {
-      "comments": 154,
-      "retweets": 307,
-      "likes": 1534,
-      "views": 15433
-    },
-    "tweetUrl": "https://x.com/waylybaye/status/1968489819333706184"
-  },
-  {
     "id": "p_1968478052738023585",
     "authorId": "lencx_",
     "content": "AI 的加持，让学习变简单了。以前自己找知识，现在让 AI 找，自己只需做验证就好。看是第一步，写是第二步（缺一不可）。只输入不输出没啥意义，容易被撑爆、遗忘，输出有点筛选过滤的意思，浓缩一下，精华就出来了。所以写文章，就是让“输入+思考”变得具象化。有了载体，散乱知识才能被系统的串起来。",
@@ -33356,19 +33236,6 @@
     "tweetUrl": "https://x.com/waylybaye/status/1999366931514786246"
   },
   {
-    "id": "p_1999353559276748993",
-    "authorId": "waylybaye",
-    "content": "感觉 Google 逐渐掌握 AI 领导权对开发者来说可能是好事。Google 体量够大，收入多元，不会把整个上下游都吃干抹净。国内公司字节这种，C 端很饥渴，会尝试吃掉所有利润。OpenAI/Anthropic 收入太单一，也会积极扩展自己的业务边界。Google 不差钱，又有大公司病，更有可能会和开发者分享市场。",
-    "time": "1h",
-    "stats": {
-      "comments": 155,
-      "retweets": 310,
-      "likes": 1550,
-      "views": 15592
-    },
-    "tweetUrl": "https://x.com/waylybaye/status/1999353559276748993"
-  },
-  {
     "id": "p_1999338021595005094",
     "authorId": "waylybaye",
     "content": "「33 号远征队」预算一个多亿，几百人的外包，也算独立游戏吗……",
@@ -39590,7 +39457,7 @@
   {
     "id": "p_1974143592022356098",
     "authorId": "lencx_",
-    "content": "垃圾公众号，迷之审核。我都快不记得自己骂过多少次了，不聊政治，不抄袭，就单纯聊点技术资讯都会封，真有意思。估计是动了某些人的利益吧…",
+    "content": "",
     "time": "1h",
     "stats": {
       "comments": 22,
@@ -39598,8 +39465,7 @@
       "likes": 215,
       "views": 2243
     },
-    "image": "https://pbs.twimg.com/media/G2WRIjFa8AEsVrY.jpg",
-    "tweetUrl": "https://x.com/lencx_/status/1974143592022356098"
+    "image": "https://pbs.twimg.com/media/G2WRIjFa8AEsVrY.jpg"
   },
   {
     "id": "p_1974112324597555488",
@@ -40886,7 +40752,7 @@
   {
     "id": "p_1997589263123386557",
     "authorId": "vikingmute",
-    "content": "2025年在百度搜索 python\n\n在排名前三位还能下到这种垃圾 真的是行业之耻  竞价排名还是没有下限啊\n\n一行小字赫然写着 99元每月自动续费",
+    "content": "",
     "time": "1h",
     "stats": {
       "comments": 61,
@@ -40894,8 +40760,7 @@
       "likes": 608,
       "views": 6171
     },
-    "image": "https://pbs.twimg.com/media/G7jc1_2aUAAPa6j.jpg",
-    "tweetUrl": "https://x.com/vikingmute/status/1997589263123386557"
+    "image": "https://pbs.twimg.com/media/G7jc1_2aUAAPa6j.jpg"
   },
   {
     "id": "p_1997574435818369133",
@@ -46912,7 +46777,7 @@
   {
     "id": "p_1909760671556026763",
     "authorId": "nishuang",
-    "content": "为什么苹果要搞“没必要”的创新\n\n不管是难用的 iOS 18 相册，还是十年用不上一次的卫星通信，或者 iPhone 17 Pro “前后摄像头同时拍摄”的传闻功能…这些“没必要”创新背后都有充分理由\n\n其中一个原因是“感知淘汰”（Perceived Obsolescence）\n\n即苹果不断投入新硬件、新功能、新体验…让用户觉得手上的",
+    "content": "",
     "time": "1h",
     "stats": {
       "comments": 102,
@@ -46920,8 +46785,7 @@
       "likes": 1017,
       "views": 10267
     },
-    "image": "https://pbs.twimg.com/media/GoCk7qCXcAAzFU9.jpg",
-    "tweetUrl": "https://x.com/nishuang/status/1909760671556026763"
+    "image": "https://pbs.twimg.com/media/GoCk7qCXcAAzFU9.jpg"
   },
   {
     "id": "p_1909738872243704043",
@@ -51927,19 +51791,6 @@
     "tweetUrl": "https://x.com/waylybaye/status/1983085383488532595"
   },
   {
-    "id": "p_1983065371579232734",
-    "authorId": "waylybaye",
-    "content": "Claude Code 好像又偷降成本了，使用 Sonnet 4.5 后，它会混合使用大量的 Haiku 4.5。有办法强制它只使用 Sonnet 4.5 吗？我的 Max 订阅使用 Sonnet 都根本用不完，别用 Haiku 来充数啊。",
-    "time": "1h",
-    "stats": {
-      "comments": 155,
-      "retweets": 309,
-      "likes": 1541,
-      "views": 15507
-    },
-    "tweetUrl": "https://x.com/waylybaye/status/1983065371579232734"
-  },
-  {
     "id": "p_1983052971085836697",
     "authorId": "skywind3000",
     "content": "中午做了个恶梦：我的 iphone 莫名其妙变成了安卓。",
@@ -55317,7 +55168,7 @@
   {
     "id": "p_1992832249977577599",
     "authorId": "waylybaye",
-    "content": "我说 Codex 最近怎么不再  Review PR 了，原来是 OpenAI 把这功能偷偷砍了一刀。（我自己的 PR 它也分不清是不是我，所以完全不工作了）",
+    "content": "",
     "time": "1h",
     "stats": {
       "comments": 155,
@@ -55325,8 +55176,7 @@
       "likes": 1548,
       "views": 15573
     },
-    "image": "https://pbs.twimg.com/media/G6f1OlcbEAA7dbG.png",
-    "tweetUrl": "https://x.com/waylybaye/status/1992832249977577599"
+    "image": "https://pbs.twimg.com/media/G6f1OlcbEAA7dbG.png"
   },
   {
     "id": "p_1992756463685517474",
@@ -58331,19 +58181,6 @@
       "views": 2413
     },
     "tweetUrl": "https://x.com/nextify2024/status/1873706461689467192"
-  },
-  {
-    "id": "p_1873692379192115522",
-    "authorId": "yuxiyou",
-    "content": "酒店公共 wifi login page 出不来，google chatgpt 都给出一堆垃圾方案，小红书第一个结果直接解决… 不得不说小红书在这种生活小疑难杂症搜索上是独一档的",
-    "time": "1h",
-    "stats": {
-      "comments": 100,
-      "retweets": 199,
-      "likes": 993,
-      "views": 10020
-    },
-    "tweetUrl": "https://x.com/yuxiyou/status/1873692379192115522"
   },
   {
     "id": "p_2003304086016495791",
@@ -65498,19 +65335,6 @@
     "tweetUrl": "https://x.com/yihong0618/status/1972524977569309170"
   },
   {
-    "id": "p_1972520215520149529",
-    "authorId": "lencx_",
-    "content": "公众号编辑器咋又刷屏了。难用是真的，也不是一两天了。我在公众号一直用自己写的 markdown 解析器转排版，目前有 300 多篇原创。\n\n要说问题可太多了，如：\n- gif 上限 300 帧\n- 之前可 devtool 编辑元素，现在会自动恢复原状\n- 近几个月新 bug，一直正常的 code 排版在贴入后缩进/空格莫名丢失\n- ...",
-    "time": "1h",
-    "stats": {
-      "comments": 22,
-      "retweets": 43,
-      "likes": 215,
-      "views": 2244
-    },
-    "tweetUrl": "https://x.com/lencx_/status/1972520215520149529"
-  },
-  {
     "id": "p_1972515183768842545",
     "authorId": "yihong0618",
     "content": "iOS 26 越用越顺眼。人还是需要些新鲜感。",
@@ -68950,19 +68774,6 @@
     },
     "image": "https://pbs.twimg.com/media/G44MNhTXIAA7TCn.jpg",
     "tweetUrl": "https://x.com/Morecryptoonl/status/1985538573957820601"
-  },
-  {
-    "id": "p_1985533917953499399",
-    "authorId": "waylybaye",
-    "content": "Apple 为了推 iMessage 熟人社交，把 iOS 26 信息 App 的短信功能改的太难用，其实除了美国，用 iMessage 的很少。咱不行就把 iMessage 拆出来单独做一个 Apple Chat App 吧。",
-    "time": "1h",
-    "stats": {
-      "comments": 155,
-      "retweets": 309,
-      "likes": 1544,
-      "views": 15535
-    },
-    "tweetUrl": "https://x.com/waylybaye/status/1985533917953499399"
   },
   {
     "id": "p_1985512416587944381",
@@ -72560,19 +72371,6 @@
     },
     "image": "https://pbs.twimg.com/media/G0afPyBW0AAQUDe.png",
     "tweetUrl": "https://x.com/bubblemaps/status/1965434434020409719"
-  },
-  {
-    "id": "p_1965333305546739730",
-    "authorId": "lencx_",
-    "content": "额，感觉推特时间线都烂了，一个 claude 降智 bug 都能刷屏，刷了 1 分钟，起码看到十几个人在聊。信息流刷的越多，越有种信息茧房的错觉。也可能是 x 开始打广告费了，越来越多的普通人开始尝试让自己成为信息焦点，好赚取流量费…\n\n信息的冗余复制要远高于创新，看似在爆炸增长，实则营造繁荣假象！",
-    "time": "1h",
-    "stats": {
-      "comments": 22,
-      "retweets": 43,
-      "likes": 215,
-      "views": 2240
-    },
-    "tweetUrl": "https://x.com/lencx_/status/1965333305546739730"
   },
   {
     "id": "p_1965227274229481544",
@@ -101555,7 +101353,7 @@
   {
     "id": "p_1991597446590525811",
     "authorId": "dotey",
-    "content": "ChatGPT 5.1 Pro 生成的内容挺糟糕的，过于喜欢列表，目前为止写作方面还没有让我觉得好的案例",
+    "content": "",
     "time": "1h",
     "stats": {
       "comments": 146,
@@ -101563,8 +101361,7 @@
       "likes": 1452,
       "views": 14619
     },
-    "image": "https://pbs.twimg.com/media/G6OTOa8W8AABe0u.jpg",
-    "tweetUrl": "https://x.com/dotey/status/1991597446590525811"
+    "image": "https://pbs.twimg.com/media/G6OTOa8W8AABe0u.jpg"
   },
   {
     "id": "p_1991579990098604480",
@@ -103265,19 +103062,6 @@
     "tweetUrl": "https://x.com/Creati_AI_App/status/1999081088652849626"
   },
   {
-    "id": "p_1999016222399328693",
-    "authorId": "waylybaye",
-    "content": "大家有没有发现 Claude Code 分不清中文全角引号和英文半角引号？它总是把字符串中的全角引号改成英文引号导致编译失败。让它改回来，它也必须依靠外部工具来改。",
-    "time": "1h",
-    "stats": {
-      "comments": 155,
-      "retweets": 310,
-      "likes": 1550,
-      "views": 15593
-    },
-    "tweetUrl": "https://x.com/waylybaye/status/1999016222399328693"
-  },
-  {
     "id": "p_1998988337139589546",
     "authorId": "lencx_",
     "content": "AI coding 与程序员最大的区别可能就剩品味了，而且这个趋势会越来越明显…",
@@ -103290,19 +103074,6 @@
     },
     "image": "https://pbs.twimg.com/media/G73VS8FasAAT_Qn.jpg",
     "tweetUrl": "https://x.com/lencx_/status/1998988337139589546"
-  },
-  {
-    "id": "p_1998937752877019233",
-    "authorId": "skywind3000",
-    "content": "怀疑微软是不是混进商业间谍了？Windows 开发团队今年一整年唯一的成果就是让 Windows 11 变的比去年更糟糕。",
-    "time": "1h",
-    "stats": {
-      "comments": 26,
-      "retweets": 51,
-      "likes": 254,
-      "views": 2636
-    },
-    "tweetUrl": "https://x.com/skywind3000/status/1998937752877019233"
   },
   {
     "id": "p_1998934871356617096",
@@ -103382,19 +103153,6 @@
       "views": 6390
     },
     "tweetUrl": "https://x.com/yuyy614893671/status/1998822798836511129"
-  },
-  {
-    "id": "p_1998808358510539110",
-    "authorId": "skywind3000",
-    "content": "通用语言做 UI 要想做的爽必然要涉及到语言扩展，所以 react 对 js 增加了 jsx，所以 c++ builder 为普通 cpp 增加了属性，反射，rtti，类成员函数指针，还有比 c++11 早了十多年的闭包，而不做扩展的 qt 写起来就会觉得十分别扭，比如 qobject 那一大堆恶心的属性宏，也能用，但写着笨拙。",
-    "time": "1h",
-    "stats": {
-      "comments": 26,
-      "retweets": 51,
-      "likes": 254,
-      "views": 2636
-    },
-    "tweetUrl": "https://x.com/skywind3000/status/1998808358510539110"
   },
   {
     "id": "p_1998784766712131853",
@@ -103826,7 +103584,7 @@
   {
     "id": "p_1989924326695747776",
     "authorId": "yihui_indie",
-    "content": "剪映这个无耻的弹框，是用的什么API实现的啊🤣\n一度让我感觉自己在用Windows",
+    "content": "",
     "time": "1h",
     "stats": {
       "comments": 39,
@@ -103834,8 +103592,7 @@
       "likes": 388,
       "views": 3973
     },
-    "image": "https://pbs.twimg.com/media/G52hcg8a8AAulyR.jpg",
-    "tweetUrl": "https://x.com/yihui_indie/status/1989924326695747776"
+    "image": "https://pbs.twimg.com/media/G52hcg8a8AAulyR.jpg"
   },
   {
     "id": "p_1989849200318673265",
@@ -109529,7 +109286,7 @@
   {
     "id": "p_1917844475466113453",
     "authorId": "KimKatieUSA",
-    "content": "Kaitlan loves reporting Fake News.  @kaitlancollins why are you such a pathetic reporter you can't even do your due diligence, in the very least, contacting Tesla directly to confirm that Emily wasn't providing you with Fake News?  You're such a bottom of the barrel scraper;",
+    "content": "",
     "time": "1h",
     "stats": {
       "comments": 49,
@@ -109538,8 +109295,7 @@
       "views": 4997
     },
     "image": "https://pbs.twimg.com/media/Gp2NJFZbAAAGLyo.jpg",
-    "video": "https://video.twimg.com/amplify_video/1917844264916283392/vid/avc1/1920x1080/OW7m4ajDrDOzXmZ2.mp4?tag=16",
-    "tweetUrl": "https://x.com/KimKatieUSA/status/1917844475466113453"
+    "video": "https://video.twimg.com/amplify_video/1917844264916283392/vid/avc1/1920x1080/OW7m4ajDrDOzXmZ2.mp4?tag=16"
   },
   {
     "id": "p_1917704035051688169",
@@ -115009,19 +114765,6 @@
     "content": "冷知识  \n\n8块钱的ChatGPT Business 能用网页版的ChatGPT Pro\n\n但是20美金的ChatGPT Plus 用不了 Pro",
     "time": "3d",
     "tweetUrl": "https://x.com/Pluvio9yte/status/2030846695794209188",
-    "stats": {
-      "comments": 10,
-      "retweets": 5,
-      "likes": 20,
-      "views": 100
-    }
-  },
-  {
-    "id": "p_2030850957848789059",
-    "authorId": "maoshen",
-    "content": "著名名场段：雷军回应小米汽车抄袭：没有任何一个细节是抄袭的～～\n\n网友破防了～～",
-    "time": "3d",
-    "tweetUrl": "https://x.com/maoshen/status/2030850957848789059",
     "stats": {
       "comments": 10,
       "retweets": 5,
@@ -157806,9 +157549,8 @@
   {
     "id": "p_1576275977352536065",
     "authorId": "VitalikButerin",
-    "content": "So many scam accounts have blue checkmarks these days.\n\nSeems like a complete failure of blue checkmarks in their current form. I'm definitely seeing the wisdom of turning twitter into an open API and letting third parties try to make the best UIs to solve these problems.",
+    "content": "",
     "time": "2022-10-01T18:20:53.000Z",
-    "tweetUrl": "https://x.com/VitalikButerin/status/1576275977352536065",
     "stats": {
       "comments": 1278,
       "retweets": 1628,
@@ -172879,19 +172621,6 @@
     "image": "https://pbs.twimg.com/media/F6v_aKBaMAATIH3.jpg"
   },
   {
-    "id": "p_1916598080595505294",
-    "authorId": "dhh",
-    "content": "Forcing Google to sell Chrome is just stupid. We already have plenty of alternatives, like Firefox and Chromium. All the value in Chrome is that Google is incentivized to CONTINUE to invest heavily in moving the web forward. It's a classic wealth v riches misunderstanding.",
-    "time": "2025-04-27T20:59:25.000Z",
-    "tweetUrl": "https://x.com/dhh/status/1916598080595505294",
-    "stats": {
-      "comments": 151,
-      "retweets": 348,
-      "likes": 7042,
-      "views": 792856
-    }
-  },
-  {
     "id": "p_1917834147076153348",
     "authorId": "dhh",
     "content": "Apple was asked by the judge to give up almost nothing in the first round of this lawsuit. They refused. Now they have to give up everything. Epic win by @TimSweeneyEpic and @MarkRein. Justice prevails in the end. Incredible day for app developers everywhere 🪩",
@@ -173566,19 +173295,6 @@
       "retweets": 366,
       "likes": 3849,
       "views": 433357
-    }
-  },
-  {
-    "id": "p_1361278748277018625",
-    "authorId": "dhh",
-    "content": "\"Spotify is letting employees work from anywhere — while still paying San Francisco and New York salaries\" 😍. This is making Twitter and Facebook look awful with their if-you-move-we'll-dunk-your-pay policy. Same remote-capable work, same pay 👏 https://t.co/Ozg5w85Arg",
-    "time": "2021-02-15T11:38:39.000Z",
-    "tweetUrl": "https://x.com/dhh/status/1361278748277018625",
-    "stats": {
-      "comments": 48,
-      "retweets": 617,
-      "likes": 3987,
-      "views": 448894
     }
   },
   {

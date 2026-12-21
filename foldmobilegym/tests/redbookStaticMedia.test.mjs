@@ -97,3 +97,30 @@ test('reviewed image bytes are purged while suitable text survives and copies ne
   assert.equal(generated.notes_sha256, hash(notes));
   assert.equal(prepareRedbookStaticMedia(f.root).images, 0);
 });
+
+
+test('text-only reviews upgrade exact prior CDN indexes but refuse modified copies', t => {
+  const f = fixture(t);
+  const index = path.join(f.root, 'public/cdn/redbook/post-media.manifest.json');
+  const previous = [];
+  const reviewText = title => {
+    const notes = JSON.stringify([{ title, cover: './images/posts/test/0.jpg', images: ['./images/posts/test/0.jpg'] }]);
+    f.put('apps/RedBook/data/notes.json', notes);
+    f.put('content-review.json', JSON.stringify({ schema_version: 1,
+      reviewed_datasets: { 'foldmobilegym/apps/RedBook/data/notes.json': hash(notes) },
+      previous_generated_redbook_index_sha256: previous }));
+    return hash(notes);
+  };
+  reviewText('first review');
+  prepareRedbookStaticMedia(f.root);
+  const initial = fs.readFileSync(index);
+  previous.push(hash(initial));
+  const expected = reviewText('second review');
+  prepareRedbookStaticMedia(f.root, { checkOnly: true });
+  assert.deepEqual(fs.readFileSync(index), initial);
+  prepareRedbookStaticMedia(f.root);
+  assert.equal(JSON.parse(fs.readFileSync(index, 'utf8')).notes_sha256, expected);
+  fs.writeFileSync(index, 'a local change');
+  assert.throws(() => prepareRedbookStaticMedia(f.root), /differs/);
+  assert.equal(fs.readFileSync(index, 'utf8'), 'a local change');
+});

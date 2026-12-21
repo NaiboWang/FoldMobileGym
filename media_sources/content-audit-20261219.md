@@ -1,5 +1,15 @@
 # Built-in content and media review — 2026-12-19
 
+## Follow-up — 2026-12-21: built-in posts and comments
+
+Reviewed selected examples of disparaging product and team commentary, including cross-model comparisons, in the bundled social feeds. This is a demo-data edit, not a runtime filter or an assessment of whether the opinions are correct. Neutral product mentions and user input are not blocked.
+
+- X: removed 21 text-only posts, their 151 dependent replies, and 44 individually reviewed replies on other threads. Removed captions from 11 media posts, retaining the original media. Retired the associated source links. Retained 100% of X post image/video references.
+- Reddit: removed 15 comments and one image caption with source links, retaining the image. RedBook: removed four leaf comments. Bilibili: removed four leaf comments in both the main data and its JSONL copy. No changes to experimental tasks, scoring, or the standalone media package.
+- The RedBook build accepts the exact fingerprint of the previous generated CDN index when upgrading reviewed text; unrelated user edits are still rejected. Added regression tests for index migration, empty posts and orphaned X reply threads.
+- Production build and TypeScript passed. Frontend: 4,026 passed, 9 skipped; RedBook static media tests: 11 passed. The reviewed-content check passed on 90 files. Both X timelines were checked in English and Chinese, folded and unfolded (8 combinations). The served X data matched the reviewed source, and no old build assets were retained in the preview.
+- This was a targeted review, not a guarantee about all text, pixels, external links, or Git history.
+
 ## Follow-up — 2026-12-20
 
 The original audit below is historical. The [v0.3.3 media release](https://github.com/NaiboWang/FoldMobileGym/releases/tag/media-v0.3.3) supersedes the v0.3.2 candidate. The GitHub asset size and SHA-256 matched the local archive, and an anonymous HTTP range request returned the matching first 1,024 bytes. The entire archive was not downloaded a second time. Use the current main branch for the updated installer pin.

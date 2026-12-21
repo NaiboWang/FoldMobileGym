@@ -73,9 +73,17 @@ export function prepareRedbookStaticMedia(projectRoot, { checkOnly = false } = {
       throw Error(`Missing or corrupt packaged media: ${item.relative}`);
     }
     item.exists = fs.existsSync(item.destination);
-    if (item.exists && sha(fs.readFileSync(item.destination)) !== item.hash) {
-      if (!item.generatedBytes || sha(fs.readFileSync(item.destination)) !== sha(fs.readFileSync(item.source))) throw Error(`Existing generated asset differs: ${item.relative}`);
-      item.replaceOwnedManifest = true;
+    if (item.exists) {
+      const current = sha(fs.readFileSync(item.destination));
+      if (current === item.hash) continue;
+      // Text-only reviews change notes_sha256, even when all photos are unchanged.
+      // Only replace a byte-exact previous generated manifest, never a user edit.
+      const previous = review?.previous_generated_redbook_index_sha256;
+      if (!item.generatedBytes || (current !== sha(fs.readFileSync(item.source))
+        && !(Array.isArray(previous) && previous.includes(current)))) {
+        throw Error(`Existing generated asset differs: ${item.relative}`);
+      }
+      item.replaceOwnedManifest = current;
     }
   }
   // Purge exact reviewed bytes in both source and generated output locations.
@@ -90,7 +98,13 @@ export function prepareRedbookStaticMedia(projectRoot, { checkOnly = false } = {
   if (!checkOnly) for (const target of purge) fs.unlinkSync(target);
   let copied = 0;
   if (!checkOnly) for (const item of plan) {
-    if (item.replaceOwnedManifest) fs.writeFileSync(item.destination, item.generatedBytes);
+    if (item.replaceOwnedManifest) {
+      noLinks(root, item.destination);
+      if (sha(fs.readFileSync(item.destination)) !== item.replaceOwnedManifest) {
+        throw Error(`Generated manifest changed during preparation: ${item.relative}`);
+      }
+      fs.writeFileSync(item.destination, item.generatedBytes);
+    }
     if (!item.exists) {
       fs.mkdirSync(path.dirname(item.destination), { recursive: true });
       if (item.generatedBytes) fs.writeFileSync(item.destination, item.generatedBytes, { flag: 'wx' });
