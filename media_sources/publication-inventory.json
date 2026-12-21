@@ -3,7 +3,7 @@
   "generated_by": "tools/media/publication_inventory.py",
   "scope": "Tracked paths read from this worktree. Presence/hash/reference inventory only; no network, pixel, history or rights audit.",
   "public_clearance": "not_assessed",
-  "input_media_manifest_sha256": "e7a154217db739d524a2e47a384780c3dfdfa35558c664de071de2d9276aa82e",
+  "input_media_manifest_sha256": "b63356999c03ea9629a3d97c7e42ef1338645ebaed61356c0f883bfd8f83057d",
   "readmes": [
     {
       "path": "README.md",
@@ -404,7 +404,7 @@
     {
       "authority": "external-preview.redd.it",
       "category": "non_loopback",
-      "recorded_occurrences": 939
+      "recorded_occurrences": 918
     },
     {
       "authority": "goodokbad.com",
@@ -424,7 +424,7 @@
     {
       "authority": "i.redd.it",
       "category": "non_loopback",
-      "recorded_occurrences": 849
+      "recorded_occurrences": 777
     },
     {
       "authority": "images.unsplash.com",
@@ -464,7 +464,7 @@
     {
       "authority": "preview.redd.it",
       "category": "non_loopback",
-      "recorded_occurrences": 632
+      "recorded_occurrences": 610
     },
     {
       "authority": "sns-avatar-qc.xhscdn.com",

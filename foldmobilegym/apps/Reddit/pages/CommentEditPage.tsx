@@ -1,3 +1,6 @@
+import { useAppStrings } from '@/os/useAppStrings';
+import { strings } from '../res/strings';
+import { stringsEn } from '../res/strings.en';
 import React from 'react';
 import { IcClose, IcLink, IcImage, IcSticker } from '../res/icons';
 import { useLocation } from 'react-router-dom';
@@ -13,6 +16,7 @@ function getIdsFromPath(pathname: string): { postId: string; commentId: string }
 }
 
 export const CommentEditPage: React.FC = () => {
+  const s = useAppStrings(strings, stringsEn);
   const { user, commentsTable } = useRedditStore(useShallow((s) => ({
     user: s.user,
     commentsTable: s.comments,
@@ -25,7 +29,9 @@ export const CommentEditPage: React.FC = () => {
   const commentId = ids?.commentId ?? null;
 
   const myName = String(user.username || 'Embarrassed_Fee8630');
-  const target: Comment | null = commentId ? commentsTable[commentId] ?? null : null;
+  const candidate = commentId ? commentsTable[commentId] : null;
+  const target: Comment | null = candidate && candidate.id === commentId && candidate.postId === postId
+    && user.commentIds.includes(candidate.id) ? candidate : null;
 
   const [text, setText] = React.useState('');
   const inputRef = React.useRef<HTMLTextAreaElement | null>(null);
@@ -58,18 +64,18 @@ export const CommentEditPage: React.FC = () => {
       <div className="flex items-center justify-between px-4 pt-10 pb-3 border-b border-gray-100">
         <button
           type="button"
-          aria-label="Close"
+          aria-label={s.post_close}
           className="w-10 h-10 -ml-2 rounded-full flex items-center justify-center active:bg-gray-100"
           {...bindBack()}
         >
           <IcClose className="w-6 h-6 text-gray-800" strokeWidth={2} />
         </button>
 
-        <div className="text-[18px] font-bold text-app-text">Reply</div>
+        <div className="text-[18px] font-bold text-app-text">{s.comment_edit_title}</div>
 
         <button
           type="button"
-          onClick={() => {}}
+          disabled={!canPost}
           {...bindTap(
             { kind: 'action', id: 'commentEdit.post.submit' },
             {
@@ -79,7 +85,7 @@ export const CommentEditPage: React.FC = () => {
           )}
           className={`text-[15px] font-bold ${canPost ? 'text-[#0045AC]' : 'text-gray-300'}`}
         >
-          Post
+          {s.post_menu_save}
         </button>
       </div>
 
@@ -92,7 +98,7 @@ export const CommentEditPage: React.FC = () => {
           ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Your reply"
+          placeholder={s.comment_edit_hint}
           className="mt-2 w-full min-h-[180px] text-[16px] text-app-text placeholder-gray-400 outline-none resize-none"
         />
       </div>
@@ -102,7 +108,7 @@ export const CommentEditPage: React.FC = () => {
       {/* Bottom toolbar (visual only) */}
       <div className="border-t border-gray-100 bg-app-surface px-5 py-3 flex items-center justify-between text-gray-600">
         <div className="flex items-center gap-5">
-          <button type="button" onClick={() => {}} aria-label="Link" className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
+          <button type="button" onClick={() => {}} aria-label={s.post_link} className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
             <IcLink className="w-6 h-6" strokeWidth={2} />
           </button>
         </div>
@@ -110,10 +116,10 @@ export const CommentEditPage: React.FC = () => {
           <button type="button" onClick={() => {}} aria-label="GIF" className="h-10 px-3 rounded-full border border-app-border text-[13px] font-bold text-gray-600 active:bg-gray-100">
             GIF
           </button>
-          <button type="button" onClick={() => {}} aria-label="Image" className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
+          <button type="button" onClick={() => {}} aria-label={s.post_photo} className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
             <IcImage className="w-6 h-6" strokeWidth={2} />
           </button>
-          <button type="button" onClick={() => {}} aria-label="Sticker" className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
+          <button type="button" onClick={() => {}} aria-label={s.post_sticker} className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
             <IcSticker className="w-6 h-6" strokeWidth={2} />
           </button>
         </div>

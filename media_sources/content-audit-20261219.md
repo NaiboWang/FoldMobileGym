@@ -1,5 +1,13 @@
 # Built-in content and media review — 2026-12-19
 
+## Reddit media follow-up — 2026-12-21
+
+The Reddit fixture contains 2,997 posts. Of 2,048 distinct original post image URLs, 89 returned a byte-identical 130 × 60 PNG deletion notice with HTTP 404. Another 20 failed both HEAD and GET with 404 and an XML response instead of an image. The latter are unavailable previews, not evidence that the original picture was deleted. One URL was shared between posts. Only these unavailable references were retired: 110 image fields, two matching URLs embedded in otherwise preserved text, and obsolete manifest examples. No post, comment, title, vote or application task was removed. These changes do not recover the original pictures.
+
+Ten network errors and two Imgur references (rate limited or not attempted) were left untouched. The other 1,927 URLs returned HTTP 200 to HEAD; this is not evidence of successful image decoding, suitability, or future availability. An old release manifest can list a superseded external URL as an example, but the installer uses current checkout metadata; it does not fetch those examples. The separately published v0.3.3 media archive is unchanged.
+
+After updating a checkout, run `node scripts/verify_reddit_remote_image.mjs http://127.0.0.1:3100/` from `foldmobilegym` with a local server running. It uses a synthetic response, not real third-party images, to exercise delayed image loading, bounded retry and removal states. Source checks also guard against reintroducing the exact retired links. These tests do not certify every external resource.
+
 ## Follow-up — 2026-12-21: built-in posts and comments
 
 Reviewed selected examples of disparaging product and team commentary, including cross-model comparisons, in the bundled social feeds. This is a demo-data edit, not a runtime filter or an assessment of whether the opinions are correct. Neutral product mentions and user input are not blocked.

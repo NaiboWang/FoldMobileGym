@@ -1,4 +1,4 @@
-import { samplePostText } from '../res/samples.en';
+import { postPresentation } from '../utils/postPresentation';
 import { useRedditSampleText } from '../hooks/useSampleText';
 import { PostMoreMenu } from '../components/PostMoreMenu';
 import React from 'react';
@@ -121,6 +121,8 @@ const PostCard: React.FC<PostCardProps> = React.memo(({
 }) => {
   const { bindTap } = useRedditGestures();
   const sampleText = useRedditSampleText();
+  const labels = useAppStrings(strings, stringsEn);
+  const view = postPresentation(post, sampleText);
   const communityId = post.subreddit;
   return (
     <div
@@ -143,7 +145,7 @@ const PostCard: React.FC<PostCardProps> = React.memo(({
                 <span className="shrink-0">•</span>
                 <button
                   type="button"
-                  aria-label="Open user profile"
+                  aria-label={labels.post_profile}
                   {...bindTap('profile.user.open', { params: { username: normalizeUsername(post.author) } })}
                   className="w-4 h-4 rounded-full bg-gray-200 overflow-hidden relative flex-shrink-0"
                 >
@@ -157,7 +159,7 @@ const PostCard: React.FC<PostCardProps> = React.memo(({
                 <span className="shrink-0">{post.timeAgo}</span>
               </div>
             </div>
-            {post.isAd && <span className="text-xs text-app-text-muted">Promoted</span>}
+            {post.isAd && <span className="text-xs text-app-text-muted">{labels.post_promoted}</span>}
           </div>
         </div>
         <div className="flex items-center gap-1 shrink-0 ml-2">
@@ -169,25 +171,30 @@ const PostCard: React.FC<PostCardProps> = React.memo(({
               )}
               className={`px-3 py-1 rounded-full text-xs font-bold ${isJoined ? 'bg-gray-200 text-gray-700' : 'bg-[#0045AC] text-white'}`}
             >
-              {isJoined ? 'Joined' : 'Join'}
+              {isJoined ? labels.post_joined : labels.post_join}
             </button>
           )}
           {!post.isAd && (
-            <button type="button" aria-label="Post menu" onClick={() => onMoreMenu(post.id)} className="w-8 h-8 rounded-full flex items-center justify-center text-gray-600 active:bg-gray-100">
+            <button type="button" aria-label={labels.post_menu_label} onClick={() => onMoreMenu(post.id)} className="w-8 h-8 rounded-full flex items-center justify-center text-gray-600 active:bg-gray-100">
               <IcMoreVert className="w-5 h-5" strokeWidth={2} />
             </button>
           )}
         </div>
       </div>
 
-      {/* Title */}
-      <div className="px-4 pb-2">
-        <h3 className="font-bold text-lg leading-snug text-black">{samplePostText(post.id, 'title', post.title, sampleText)}</h3>
-      </div>
+      {(view.title || view.content || view.removed) && (
+        <div className="px-4 pb-2">
+          {view.title && <h3 className="font-bold text-lg leading-snug text-black">{view.title}</h3>}
+          {view.content && !view.images.length && (
+            <p className="mt-1 text-sm text-gray-700 line-clamp-3 whitespace-pre-wrap break-words">{view.content}</p>
+          )}
+          {view.removed && <span className="text-sm text-app-text-muted">{labels.post_removed}</span>}
+        </div>
+      )}
 
       {/* Images */}
       {(() => {
-        const imgs = post.images ?? (post.image ? [post.image] : []);
+        const imgs = view.images;
         if (imgs.length === 0) return null;
         if (imgs.length === 1) {
           return (
@@ -217,15 +224,15 @@ const PostCard: React.FC<PostCardProps> = React.memo(({
 
           <div className="flex items-center gap-2 min-w-0">
             <button type="button" {...bindTap('post.comments.open', { params: { postId: post.id } })} className="flex items-center gap-2 border border-app-border rounded-full px-3 py-1.5 bg-app-surface active:bg-gray-50">
-              <img src={asset('basic/icon_comment.png')} alt="Comments" className="w-6 h-5 object-contain opacity-60" draggable={false} />
+              <img src={asset('basic/icon_comment.png')} alt={labels.search_tab_comments} className="w-6 h-5 object-contain opacity-60" draggable={false} />
               <span className="text-sm font-bold text-gray-700">{post.comments}</span>
             </button>
             <div className="h-(--app-medal-btn-size) w-(--app-medal-btn-size) rounded-full border border-app-border bg-app-surface flex items-center justify-center" aria-hidden="true">
               <IcMedal className="w-(--app-medal-icon-size) h-(--app-medal-icon-size) text-app-text-muted" strokeWidth={1.8} />
             </div>
             <button {...bindTap({ kind: 'action', id: 'homeFeed.item.share' }, { params: { postId: post.id }, onTrigger: () => onShare(post) })} className="flex items-center gap-2 border border-app-border rounded-full px-3 py-1.5 bg-app-surface">
-              <img src={asset('basic/icon_share.png')} alt="Share" className="w-6 h-5 object-contain opacity-60" draggable={false} />
-              <span className="text-sm font-bold text-gray-700">{typeof post.shares === 'number' && post.shares > 0 ? String(post.shares) : 'Share'}</span>
+              <img src={asset('basic/icon_share.png')} alt={labels.post_share} className="w-6 h-5 object-contain opacity-60" draggable={false} />
+              <span className="text-sm font-bold text-gray-700">{typeof post.shares === 'number' && post.shares > 0 ? String(post.shares) : labels.post_share}</span>
             </button>
           </div>
         </div>

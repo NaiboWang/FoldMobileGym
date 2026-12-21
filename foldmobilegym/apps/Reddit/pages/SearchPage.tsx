@@ -14,8 +14,9 @@ import { useSearchMemory } from '../hooks/useSearchMemory';
 import { useSearchOwner } from '../hooks/useSearchOwner';
 import { buildRedditSearchIndex, readSearchTab, searchHitKey, searchReddit, type SearchHit, type SearchTab } from '../utils/search';
 import '../search.css';
-import { VirtualPostImage } from '../components/VirtualPostImage';
-import { isVirtualPostImage } from '../utils/postImage';
+import { RemotePostImage } from '../components/RemotePostImage';
+import { postPresentation } from '../utils/postPresentation';
+import { useRedditSampleText } from '../hooks/useSampleText';
 
 const ROW_HEIGHT = { posts: 156, communities: 82, comments: 180 };
 const SEARCH_ACTIONS = {
@@ -41,7 +42,8 @@ export const SearchPage: React.FC = () => {
     if (ownCommit >= 0) { pending.current.splice(0, ownCommit + 1); return; }
     setQuery(routeQuery);
   }, [routeQuery]);
-  const index = useMemo(() => buildRedditSearchIndex(posts, comments, REDDIT_COMMUNITIES), [posts, comments]);
+  const sampleText = useRedditSampleText();
+  const index = useMemo(() => buildRedditSearchIndex(posts, comments, REDDIT_COMMUNITIES, sampleText), [posts, comments, sampleText]);
   const hits = useMemo(() => searchReddit(index, query, tab, communityId), [index, query, tab, communityId]);
   const liveHits = useRef(hits); liveHits.current = hits;
   const selectedCommunity = REDDIT_COMMUNITIES.find(community => community.id === communityId);
@@ -119,6 +121,7 @@ export const SearchPage: React.FC = () => {
           : hasQuery && !hits.length ? <div className="reddit-search-empty"><strong>{s.search_no_results}</strong><p>{s.search_try_other}</p></div>
             : <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>{virtualizer.getVirtualItems().map(item => {
               const hit = rows[item.index];
+              const view = hit.kind === 'communities' ? null : postPresentation(hit.post, sampleText);
               const binding = hit.kind === 'communities'
                 ? bindTap('search.community.open', { params: { community: hit.community.id }, onTrigger: () => openHit(hit) })
                 : bindTap('post.comments.open', { params: { postId: hit.post.id, ...(hit.kind === 'comments' ? { commentId: hit.comment.id } : {}) }, onTrigger: () => openHit(hit) });
@@ -131,13 +134,13 @@ export const SearchPage: React.FC = () => {
                     <span className="reddit-search-copy"><strong>{hit.community.name}</strong><small>{hit.community.members} {s.search_members}</small></span><IcSearch size={18} aria-hidden="true" />
                   </> : <>
                     <span className="reddit-search-copy"><small>{hit.post.subreddit} · {hit.kind === 'comments' ? hit.comment.author : hit.post.author}</small>
-                      <strong>{hit.post.title}</strong>
-                      {hit.kind === 'comments' ? <span className="reddit-search-snippet">{hit.comment.body}</span> : <span className="reddit-search-snippet">{hit.post.content}</span>}
+                      {(view?.title || view?.removed) && <strong>{view.removed ? s.post_removed : view.title}</strong>}
+                      {hit.kind === 'comments' ? <span className="reddit-search-snippet">{hit.comment.body.trim() ? hit.comment.body : s.post_removed}</span> : <span className="reddit-search-snippet">{view?.content}</span>}
                       <small className="reddit-search-metrics"><IcUpvote size={15} aria-hidden="true" />{hit.kind === 'comments' ? hit.comment.score ?? 0 : hit.post.upvotes}<IcComment size={15} aria-hidden="true" />{hit.kind === 'comments' ? s.search_tab_comments : hit.post.comments}</small>
                     </span>
-                    {hit.kind === 'posts' && hit.post.image && (isVirtualPostImage(hit.post.image)
-                      ? <VirtualPostImage className="reddit-search-thumbnail" source={hit.post.image} />
-                      : <img className="reddit-search-thumbnail" src={hit.post.image} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />)}
+                    {hit.kind === 'posts' && view?.images[0] && (
+                      <RemotePostImage src={view.images[0]} className="reddit-search-thumbnail" thumbnail />
+                    )}
                   </>}
                 </button>
               </div>;

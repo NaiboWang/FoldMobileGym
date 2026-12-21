@@ -1,4 +1,4 @@
-import { samplePostText } from '../res/samples.en';
+import { postPresentation } from '../utils/postPresentation';
 import { useRedditSampleText } from '../hooks/useSampleText';
 import { PostMoreMenu } from '../components/PostMoreMenu';
 import React from 'react';
@@ -176,6 +176,7 @@ export const PostCommentsPage: React.FC = () => {
   const [selectedOwnCommentId, setSelectedOwnCommentId] = React.useState<string | null>(null);
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const post = useRedditPostById(postId);
+  const view = post && postPresentation(post, sampleText);
   const allComments = useRedditComments(postId);
   const selectedComment = allComments.find(c => c.id === overlayParams.get('selectedComment'));
   const moreMenu = sheet === 'comment' && selectedComment ? { comment: selectedComment } : null;
@@ -342,7 +343,7 @@ export const PostCommentsPage: React.FC = () => {
         >
           <button
             type="button"
-            aria-label="Open user profile"
+            aria-label={s.post_profile}
             {...bindTap('profile.user.open', { params: { username: normalizeUsername(c.author) } })}
             className="w-9 h-9 rounded-full bg-gray-200 overflow-hidden flex-shrink-0"
           >
@@ -364,10 +365,10 @@ export const PostCommentsPage: React.FC = () => {
                 {c.author}
               </span>
               <span className="text-gray-400">•</span>
-              <span className="text-app-text-muted">{displayScore} points</span>
+              <span className="text-app-text-muted">{(displayScore === 1 ? s.comment_point : s.comment_points).replace('{{count}}', String(displayScore))}</span>
             </div>
             <div className="mt-1 text-[15px] text-app-text leading-relaxed whitespace-pre-wrap">
-              {c.body}
+              {c.body.trim() ? c.body : s.post_removed}
             </div>
             {/* Action bar (right-bottom): ... / reply / medal / up-score-down */}
             <div
@@ -386,7 +387,7 @@ export const PostCommentsPage: React.FC = () => {
                   },
                 )}
                 className="w-9 h-9 rounded-full flex items-center justify-center active:bg-gray-100"
-                aria-label="More"
+                aria-label={s.post_more}
               >
                 <IcMoreVert className="w-5 h-5 text-app-text-muted" strokeWidth={2} />
               </button>
@@ -395,17 +396,17 @@ export const PostCommentsPage: React.FC = () => {
                 type="button"
                 {...bindTap('comment.reply.open', { params: { postId: postId ?? '', commentId: c.id } })}
                 className="h-9 px-2 rounded-full flex items-center justify-center gap-1.5 active:bg-gray-100"
-                aria-label="Reply"
+                aria-label={s.comment_reply}
               >
                 <IcReply className="w-5 h-5 text-app-text-muted" strokeWidth={2} />
-                <span className="text-[13px] font-semibold text-gray-600">Reply</span>
+                <span className="text-[13px] font-semibold text-gray-600">{s.comment_reply}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => {}}
                 className="w-9 h-9 rounded-full flex items-center justify-center active:bg-gray-100"
-                aria-label="Medal"
+                aria-label={s.post_award}
               >
                 <IcMedal className="w-5 h-5 text-app-text-muted" strokeWidth={2} />
               </button>
@@ -417,16 +418,16 @@ export const PostCommentsPage: React.FC = () => {
                       type="button"
                       onClick={() => {}}
                       className="w-9 h-9 rounded-full flex items-center justify-center active:bg-gray-100"
-                      aria-label="Upvote (disabled)"
+                      aria-label={s.post_upvote}
                     >
                       <IcUpvote className="w-5 h-5 text-gray-400" strokeWidth={1.5} />
                     </button>
-                    <span className="min-w-[28px] text-center text-app-text-muted font-semibold">Vote</span>
+                    <span className="min-w-[28px] text-center text-app-text-muted font-semibold">{s.post_vote}</span>
                     <button
                       type="button"
                       onClick={() => {}}
                       className="w-9 h-9 rounded-full flex items-center justify-center active:bg-gray-100"
-                      aria-label="Downvote (disabled)"
+                      aria-label={s.post_downvote}
                     >
                       <IcDownvote className="w-5 h-5 text-gray-400" strokeWidth={1.5} />
                     </button>
@@ -440,7 +441,7 @@ export const PostCommentsPage: React.FC = () => {
                         { params: { postId: postId ?? '', commentId: c.id }, onTrigger: () => voteComment(c.id, 'up') },
                       )}
                       className="w-9 h-9 rounded-full flex items-center justify-center active:bg-gray-100"
-                      aria-label="Upvote"
+                      aria-label={s.post_upvote}
                     >
                       <IcUpvote
                         className={`w-5 h-5 ${voted === 'up' ? 'text-app-primary' : 'text-app-text-muted'}`}
@@ -457,7 +458,7 @@ export const PostCommentsPage: React.FC = () => {
                         { params: { postId: postId ?? '', commentId: c.id }, onTrigger: () => voteComment(c.id, 'down') },
                       )}
                       className="w-9 h-9 rounded-full flex items-center justify-center active:bg-gray-100"
-                      aria-label="Downvote"
+                      aria-label={s.post_downvote}
                     >
                       <IcDownvote
                         className={`w-5 h-5 ${voted === 'down' ? 'text-[#7193FF]' : 'text-app-text-muted'}`}
@@ -485,7 +486,7 @@ export const PostCommentsPage: React.FC = () => {
       <div inert={overlayOpen} className="reddit-reference-comment-header flex items-center justify-between px-3 pt-10 pb-2 text-white">
         <button
           type="button"
-          aria-label="Close"
+          aria-label={s.post_close}
           className="w-10 h-10 rounded-full flex items-center justify-center active:bg-white/10"
           {...bindBack()}
         >
@@ -493,18 +494,18 @@ export const PostCommentsPage: React.FC = () => {
         </button>
         <span className="reddit-reference-community">{post?.subreddit ?? ''}</span>
         <div className="flex items-center gap-2">
-          <button type="button" aria-label="Search" disabled className="w-10 h-10 rounded-full flex items-center justify-center opacity-40">
+          <button type="button" aria-label={s.post_search} disabled className="w-10 h-10 rounded-full flex items-center justify-center opacity-40">
             <IcSearch className="w-6 h-6" strokeWidth={2} />
           </button>
           <button
             type="button"
-            aria-label="Sort comments"
+            aria-label={s.post_comments_sort}
             {...bindTap('postComments.sort.open', { params: { postId: postId ?? '' } })}
             className="w-10 h-10 rounded-full flex items-center justify-center active:bg-white/10"
           >
             <IcFilter className="w-6 h-6" strokeWidth={2} />
           </button>
-          <button type="button" aria-label="More" disabled={!post}
+          <button type="button" aria-label={s.post_more} disabled={!post}
             {...bindTap('postComments.postMenu.open', { params: { postId: postId ?? '' } })}
             className="w-10 h-10 rounded-full flex items-center justify-center disabled:opacity-40">
             <IcMoreVert className="w-6 h-6" strokeWidth={2} />
@@ -561,7 +562,7 @@ export const PostCommentsPage: React.FC = () => {
 
               <button
                 type="button"
-                aria-label="Join"
+                aria-label={isJoined ? s.post_joined : s.post_join}
                 disabled={!communityIdForPost}
                 {...(communityIdForPost
                   ? bindTap(
@@ -576,22 +577,22 @@ export const PostCommentsPage: React.FC = () => {
                   isJoined ? 'bg-gray-200 text-app-text' : 'bg-[#0B5CAD] text-white'
                 } ${!communityIdForPost ? 'opacity-40' : 'active:opacity-90'}`}
               >
-                {isJoined ? 'Joined' : 'Join'}
+                {isJoined ? s.post_joined : s.post_join}
               </button>
             </div>
 
             <div className="mt-2 text-[20px] font-extrabold text-app-text leading-snug">
-              {post ? samplePostText(post.id, 'title', post.title, sampleText) : 'Post'}
+              {view ? (view.removed ? s.post_removed : view.title) : s.post_noun}
             </div>
 
-            {post?.content && (
+            {view?.content && (
               <p className="mt-3 text-[15px] leading-relaxed whitespace-pre-wrap break-words text-app-text">
-                {samplePostText(post.id, 'content', post.content, sampleText)}
+                {view.content}
               </p>
             )}
 
             {(() => {
-              const imgs = post?.images ?? (post?.image ? [post.image] : []);
+              const imgs = view?.images ?? [];
               if (imgs.length === 0) return null;
               if (imgs.length === 1) {
                 return (
@@ -608,7 +609,7 @@ export const PostCommentsPage: React.FC = () => {
               <div className="w-full flex items-center justify-around text-app-text-muted">
                 <button
                   type="button"
-                  aria-label="Upvote post"
+                  aria-label={s.post_upvote}
                   {...bindTap(
                     { kind: 'action', id: 'postComments.post.vote.select.up' },
                     { params: { postId: postId ?? '' }, onTrigger: () => votePost('up') },
@@ -624,7 +625,7 @@ export const PostCommentsPage: React.FC = () => {
 
                 <button
                   type="button"
-                  aria-label="Downvote post"
+                  aria-label={s.post_downvote}
                   {...bindTap(
                     { kind: 'action', id: 'postComments.post.vote.select.down' },
                     { params: { postId: postId ?? '' }, onTrigger: () => votePost('down') },
@@ -639,7 +640,7 @@ export const PostCommentsPage: React.FC = () => {
 
                 <button
                   type="button"
-                  aria-label="Comments"
+                  aria-label={s.search_tab_comments}
                   onClick={() => {}}
                   className="flex items-center gap-1.5 active:opacity-70"
                 >
@@ -649,7 +650,7 @@ export const PostCommentsPage: React.FC = () => {
 
                 <button
                   type="button"
-                  aria-label="Award"
+                  aria-label={s.post_award}
                   onClick={() => {}}
                   className="flex items-center justify-center active:opacity-70"
                 >
@@ -658,7 +659,7 @@ export const PostCommentsPage: React.FC = () => {
 
                 <button
                   type="button"
-                  aria-label="Share"
+                  aria-label={s.post_share}
                   {...bindTap(
                     { kind: 'action', id: 'postComments.post.share' },
                     { params: { postId: postId ?? '' }, onTrigger: () => { if (post) setShareNotice(copyPostShare(post)); } },
@@ -678,7 +679,7 @@ export const PostCommentsPage: React.FC = () => {
         {/* Comments */}
         <div className="bg-app-surface">
           {rootComments.length === 0 ? (
-            <div className="px-4 py-10 text-center text-app-text-muted text-sm">No comments.</div>
+            <div className="px-4 py-10 text-center text-app-text-muted text-sm">{s.comment_empty}</div>
           ) : (
             <div className="px-4 py-2">
               {rootComments.map((c) => renderComment(c, 0))}
@@ -698,13 +699,13 @@ export const PostCommentsPage: React.FC = () => {
               ref={inputRef}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="Join the conversation"
+              placeholder={s.comment_input}
               className="w-full bg-transparent outline-none text-[15px] text-app-text placeholder-gray-500"
             />
           </div>
           <button
             type="button"
-            aria-label="Send"
+            aria-label={s.post_send}
             onPointerDown={(e) => e.preventDefault()}
             {...bindTap(
               { kind: 'action', id: 'postComments.comment.submit' },
@@ -738,7 +739,7 @@ export const PostCommentsPage: React.FC = () => {
           {/* Comment preview card in shadow area */}
           <div className="px-4 pb-3" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
             <div className="bg-app-surface rounded-2xl px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.25)] text-[14px] text-gray-800 leading-relaxed line-clamp-4">
-              {moreMenu.comment.body}
+              {moreMenu.comment.body.trim() ? moreMenu.comment.body : s.post_removed}
             </div>
           </div>
 
@@ -759,7 +760,7 @@ export const PostCommentsPage: React.FC = () => {
               {isOwnUserComment(moreMenu.comment) && (
                 <MoreMenuItem
                   icon={<IcEdit className="w-5 h-5" strokeWidth={2} />}
-                  label="Edit"
+                  label={s.comment_edit}
                   actionProps={bindTap('comment.edit.open', {
                     params: { postId: postId ?? '', commentId: moreMenu.comment.id },
                     onTrigger: () => {
@@ -771,7 +772,7 @@ export const PostCommentsPage: React.FC = () => {
               )}
               <MoreMenuItem
                 icon={<IcShare className="w-5 h-5" strokeWidth={2} />}
-                label="Share"
+                label={s.post_share}
                 actionProps={bindTap(
                   { kind: 'action', id: 'postComments.item.share' },
                   { params: { postId: postId ?? '', commentId: moreMenu.comment.id }, onTrigger: () => {
@@ -780,14 +781,14 @@ export const PostCommentsPage: React.FC = () => {
                   } },
                 )}
               />
-              <MoreMenuItem icon={<IcShare className="w-5 h-5" strokeWidth={2} />} label="Share as post" />
-              <MoreMenuItem icon={<IcBookmark className="w-5 h-5" strokeWidth={2} />} label="Save" />
-              <MoreMenuItem icon={<IcLanguage className="w-5 h-5" strokeWidth={2} />} label="Translate" />
-              <MoreMenuItem icon={<IcSettings className="w-5 h-5" strokeWidth={2} />} label="Translation settings" />
-              <MoreMenuItem icon={<IcBell className="w-5 h-5" strokeWidth={2} />} label="Follow comment" />
+              <MoreMenuItem icon={<IcShare className="w-5 h-5" strokeWidth={2} />} label={s.comment_share_post} />
+              <MoreMenuItem icon={<IcBookmark className="w-5 h-5" strokeWidth={2} />} label={s.post_menu_save} />
+              <MoreMenuItem icon={<IcLanguage className="w-5 h-5" strokeWidth={2} />} label={s.post_menu_translate} />
+              <MoreMenuItem icon={<IcSettings className="w-5 h-5" strokeWidth={2} />} label={s.post_menu_translate_settings} />
+              <MoreMenuItem icon={<IcBell className="w-5 h-5" strokeWidth={2} />} label={s.comment_follow} />
               <MoreMenuItem
                 icon={<IcCopy className="w-5 h-5" strokeWidth={2} />}
-                label="Copy text"
+                label={s.post_menu_copy_text}
                 actionProps={bindTap(
                   { kind: 'action', id: 'postComments.item.copyText' },
                   { params: { postId: postId ?? '', commentId: moreMenu.comment.id }, onTrigger: () => {
@@ -797,13 +798,13 @@ export const PostCommentsPage: React.FC = () => {
                   } },
                 )}
               />
-              <MoreMenuItem icon={<IcExpandAll className="w-5 h-5" strokeWidth={2} />} label="Collapse thread" />
-              <MoreMenuItem icon={<IcUserBlock className="w-5 h-5" strokeWidth={2} />} label="Block account" />
-              <MoreMenuItem icon={<IcFlag className="w-5 h-5" strokeWidth={2} />} label="Report" />
+              <MoreMenuItem icon={<IcExpandAll className="w-5 h-5" strokeWidth={2} />} label={s.comment_collapse} />
+              <MoreMenuItem icon={<IcUserBlock className="w-5 h-5" strokeWidth={2} />} label={s.comment_block} />
+              <MoreMenuItem icon={<IcFlag className="w-5 h-5" strokeWidth={2} />} label={s.post_menu_report} />
               {isOwnUserComment(moreMenu.comment) && (
                 <MoreMenuItem
                   icon={<IcDelete className="w-5 h-5" strokeWidth={2} />}
-                  label="Delete"
+                  label={s.comment_delete_confirm}
                   actionProps={bindTap('postComments.item.delete.open', { params: { postId: postId ?? '' } })}
                 />
               )}

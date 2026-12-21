@@ -1,3 +1,4 @@
+import { samplePostText } from '../res/samples.en';
 import type { Comment, RedditCommentsOverlay, RedditCommunity, RedditPost } from '../types';
 
 export type SearchTab = 'all' | 'posts' | 'communities' | 'comments';
@@ -32,7 +33,7 @@ export function resolvePostComments(post: RedditPost | null, table: RedditCommen
 }
 
 type Entry = { hit: SearchHit; fields: string[] };
-export function buildRedditSearchIndex(posts: RedditPost[], table: RedditCommentsOverlay, communities: RedditCommunity[]) {
+export function buildRedditSearchIndex(posts: RedditPost[], table: RedditCommentsOverlay, communities: RedditCommunity[], display?: (text: string) => string) {
   const entries: Entry[] = [];
   const add = (hit: SearchHit, fields: string[]) => entries.push({ hit, fields: fields.map(normalizeSearchText) });
   const seenCommunities = new Set<string>();
@@ -52,7 +53,16 @@ export function buildRedditSearchIndex(posts: RedditPost[], table: RedditComment
   for (const post of posts) {
     if (seenPosts.has(post.id)) continue;
     seenPosts.add(post.id);
-    add({ kind: 'posts', post }, [post.title, post.content ?? '', post.author, post.subreddit]);
+    const fields = [post.title, post.content ?? '', post.author, post.subreddit];
+    // Keep source queries valid; also index the exact caption shown in this locale.
+    if (display) {
+      for (const field of ['title', 'content'] as const) {
+        const source = post[field] ?? '';
+        const label = samplePostText(post.id, field, source, display);
+        if (label !== source) fields.push(label);
+      }
+    }
+    add({ kind: 'posts', post }, fields);
   }
   // Resolve base IDs against the full overlay so moved/deleted comments cannot
   // leak through the original post. Runtime-only rows use the per-post group.

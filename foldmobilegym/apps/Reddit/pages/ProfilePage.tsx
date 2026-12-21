@@ -205,7 +205,8 @@ export const ProfilePage: React.FC = () => {
       }
 
       // Direct reply under a post: show the post content/title (black text).
-      return post.content?.trim() || post.title?.trim() || '';
+      return samplePostText(post.id, 'content', post.content ?? '', sampleText).trim()
+        || samplePostText(post.id, 'title', post.title, sampleText).trim();
     };
 
     const rows = all
@@ -230,7 +231,7 @@ export const ProfilePage: React.FC = () => {
       .sort((a, b) => b.created - a.created);
 
     return rows;
-  }, [commentsTable, myComments, posts]);
+  }, [commentsTable, myComments, posts, sampleText]);
 
   return (
     <div className="flex flex-col h-full bg-app-surface">
@@ -260,7 +261,7 @@ export const ProfilePage: React.FC = () => {
           </button>
           <button
             type="button"
-            aria-label="Share"
+            aria-label={s.post_share}
             className="w-10 h-10 rounded-full flex items-center justify-center active:bg-white/10"
           >
             <IcShare className="w-5 h-5 text-white" strokeWidth={2} />
@@ -484,7 +485,7 @@ export const ProfilePage: React.FC = () => {
                                 isJoined ? 'bg-gray-200 text-gray-700' : 'bg-[#0045AC] text-white'
                               }`}
                             >
-                              {isJoined ? 'Joined' : 'Join'}
+                              {isJoined ? s.post_joined : s.post_join}
                             </button>
                             <button
                               type="button"
@@ -559,7 +560,7 @@ export const ProfilePage: React.FC = () => {
                             >
                               <img
                                 src={asset('basic/icon_comment.png')}
-                                alt="Comments"
+                                alt={s.search_tab_comments}
                                 className="w-5 h-4 object-contain opacity-60"
                                 draggable={false}
                               />
@@ -573,11 +574,11 @@ export const ProfilePage: React.FC = () => {
                             <button className="flex items-center gap-1 border border-app-border rounded-full px-2.5 py-1 bg-app-surface">
                               <img
                                 src={asset('basic/icon_share.png')}
-                                alt="Share"
+                                alt={s.post_share}
                                 className="w-5 h-4 object-contain opacity-60"
                                 draggable={false}
                               />
-                              <span className="text-xs font-bold text-gray-700">Share</span>
+                              <span className="text-xs font-bold text-gray-700">{s.post_share}</span>
                             </button>
                           </div>
                         </div>

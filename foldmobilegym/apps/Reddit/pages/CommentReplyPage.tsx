@@ -1,3 +1,6 @@
+import { useAppStrings } from '@/os/useAppStrings';
+import { strings } from '../res/strings';
+import { stringsEn } from '../res/strings.en';
 import React from 'react';
 import { IcClose, IcLink, IcImage, IcSticker, IcSend } from '../res/icons';
 import { useLocation } from 'react-router-dom';
@@ -27,6 +30,7 @@ function formatAge(createdUtc?: number): string {
 }
 
 export const CommentReplyPage: React.FC = () => {
+  const s = useAppStrings(strings, stringsEn);
   const storeAddReplyComment = useRedditStore((s) => s.addReplyComment);
   const { bindBack, bindTap, back } = useRedditGestures();
   const location = useLocation();
@@ -48,17 +52,17 @@ export const CommentReplyPage: React.FC = () => {
     return allComments.find((c: Comment) => c.id === commentId) ?? null;
   }, [allComments, commentId]);
 
-  const canPost = text.trim().length > 0 && !!postId && !!commentId;
+  const canPost = text.trim().length > 0 && !!postId && !!commentId && !!targetComment;
 
   const submit = React.useCallback(() => {
-    if (!postId || !commentId) return;
+    if (!postId || !commentId || !targetComment) return;
     const body = text.trim();
     if (!body) return;
 
     storeAddReplyComment(postId, commentId, body);
 
     back(); // return to comments page
-  }, [back, commentId, postId, storeAddReplyComment, text]);
+  }, [back, commentId, postId, storeAddReplyComment, targetComment, text]);
 
   return (
     <div className="flex flex-col h-full bg-app-surface">
@@ -66,18 +70,18 @@ export const CommentReplyPage: React.FC = () => {
       <div className="flex items-center justify-between px-4 pt-10 pb-3 border-b border-gray-100">
         <button
           type="button"
-          aria-label="Close"
+          aria-label={s.post_close}
           className="w-10 h-10 -ml-2 rounded-full flex items-center justify-center active:bg-gray-100"
           {...bindBack()}
         >
           <IcClose className="w-6 h-6 text-gray-800" strokeWidth={2} />
         </button>
 
-        <div className="text-[18px] font-bold text-app-text">Reply</div>
+        <div className="text-[18px] font-bold text-app-text">{s.comment_reply}</div>
 
         <button
           type="button"
-          onClick={() => {}}
+          disabled={!canPost}
           {...bindTap(
             { kind: 'action', id: 'commentReply.post.submit' },
             {
@@ -87,25 +91,25 @@ export const CommentReplyPage: React.FC = () => {
           )}
           className={`text-[15px] font-bold ${canPost ? 'text-[#0045AC]' : 'text-gray-300'}`}
         >
-          Post
+          {s.create_post}
         </button>
       </div>
 
       {/* Context: the comment being replied to */}
       <div className="px-4 pt-4">
         <div className="text-[14px] text-gray-600">
-          <span className="font-semibold text-app-text">{targetComment?.author ?? 'Unknown'}</span>
+          <span className="font-semibold text-app-text">{targetComment?.author ?? s.post_unknown}</span>
           {targetComment?.created_utc ? <span className="text-gray-400"> • {formatAge(targetComment.created_utc)}</span> : null}
         </div>
         <div className="mt-2 text-[16px] text-app-text leading-relaxed">
-          {targetComment?.body ?? ''}
+          {targetComment?.body || s.post_removed}
         </div>
 
         <textarea
           ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Your reply"
+          placeholder={s.comment_reply_hint}
           className="mt-4 w-full min-h-[140px] text-[16px] text-app-text placeholder-gray-400 outline-none resize-none"
         />
       </div>
@@ -115,7 +119,7 @@ export const CommentReplyPage: React.FC = () => {
       {/* Bottom toolbar (visual only) */}
       <div className="border-t border-gray-100 bg-app-surface px-5 py-3 flex items-center justify-between text-gray-600">
         <div className="flex items-center gap-5">
-          <button type="button" onClick={() => {}} aria-label="Link" className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
+          <button type="button" onClick={() => {}} aria-label={s.post_link} className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
             <IcLink className="w-6 h-6" strokeWidth={2} />
           </button>
         </div>
@@ -123,10 +127,10 @@ export const CommentReplyPage: React.FC = () => {
           <button type="button" onClick={() => {}} aria-label="GIF" className="h-10 px-3 rounded-full border border-app-border text-[13px] font-bold text-gray-600 active:bg-gray-100">
             GIF
           </button>
-          <button type="button" onClick={() => {}} aria-label="Image" className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
+          <button type="button" onClick={() => {}} aria-label={s.post_photo} className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
             <IcImage className="w-6 h-6" strokeWidth={2} />
           </button>
-          <button type="button" onClick={() => {}} aria-label="Sticker" className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
+          <button type="button" onClick={() => {}} aria-label={s.post_sticker} className="w-10 h-10 rounded-full flex items-center justify-center active:bg-gray-100">
             <IcSticker className="w-6 h-6" strokeWidth={2} />
           </button>
         </div>

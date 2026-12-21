@@ -16,8 +16,8 @@ def load_review(root: Path) -> dict:
     review = json.loads(checked_file(root, POLICY).read_text(encoding='utf-8'))
     if review.get('schema_version') != 1:
         raise RuntimeError('Unsupported content review')
-    for key in ('removed_text_sha256', 'removed_reference_sha256', 'removed_media_sha256'):
-        rows = review.get(key)
+    for key in ('removed_text_sha256', 'removed_reference_sha256', 'removed_media_sha256', 'unavailable_post_image_sha256'):
+        rows = review.get(key, [] if key == 'unavailable_post_image_sha256' else None)
         if not isinstance(rows, list) or len(rows) != len(set(rows)) or any(not isinstance(x, str) or not re.fullmatch('[a-f0-9]{64}', x) for x in rows):
             raise RuntimeError('Invalid reviewed fingerprint list')
     return review
@@ -81,7 +81,9 @@ def audit(root: Path) -> dict:
     review = load_review(root)
     denied_text = set(review.get('removed_text_sha256', []))
     denied_refs = set(review.get('removed_reference_sha256', []))
-    denied_all = denied_text | denied_refs
+    # Dead CDN URLs apply only to current sources. They are not sensitive
+    # payloads; historical release metadata may contain an obsolete example.
+    denied_all = denied_text | denied_refs | set(review.get('unavailable_post_image_sha256', []))
     issues, checked = [], 0
     def walk(value, name, location=''):
         if isinstance(value, dict):

@@ -43176,7 +43176,7 @@
     },
     {
       "host": "external-preview.redd.it",
-      "count": 939,
+      "count": 918,
       "classification": "Reddit preview media",
       "files": [
         "mobilegym/apps/Reddit/data/posts.json"
@@ -43196,7 +43196,7 @@
     },
     {
       "host": "i.redd.it",
-      "count": 849,
+      "count": 777,
       "classification": "Reddit post media",
       "files": [
         "mobilegym/apps/Reddit/data/posts.json"
@@ -43208,15 +43208,14 @@
         "https://i.redd.it/02qyyydbd7gg1.jpeg",
         "https://i.redd.it/03836bfybqlg1.jpeg",
         "https://i.redd.it/03ow2iqxn3gg1.gif",
-        "https://i.redd.it/059zzcp80slg1.jpeg",
-        "https://i.redd.it/064or2myxulg1.jpeg"
+        "https://i.redd.it/059zzcp80slg1.jpeg"
       ],
       "downloaded": false,
       "reason": "third-party provenance/redistribution or availability is not established"
     },
     {
       "host": "preview.redd.it",
-      "count": 632,
+      "count": 610,
       "classification": "Reddit preview media",
       "files": [
         "mobilegym/apps/Reddit/data/posts.json"
@@ -43224,7 +43223,6 @@
       "examples": [
         "https://preview.redd.it/00fa80isjggg1.jpeg?width=640&format=pjpg&auto=webp&s=56decf17f12afd87999c800d37b290ad785595ee",
         "https://preview.redd.it/01g8fbm8c1lg1.png?width=949&format=png&auto=webp&s=777fc60faeb99b31ec3bba984f3c14c66b772079",
-        "https://preview.redd.it/03ubrpun2tlg1.jpg?width=4032&format=pjpg&auto=webp&s=5156cf247d120cc99cf634a4c8c8b7fbee79e6c1",
         "https://preview.redd.it/0couodyimuhg1.jpeg?width=975&format=pjpg&auto=webp&s=57992a4ab3362ffccaaf48bd2a73b02f1b315096",
         "https://preview.redd.it/0ewcqgy19zhg1.png?width=1080&format=png&auto=webp&s=e623dede89a7d4df72850dd14811398b32c9e866",
         "https://preview.redd.it/0eye2ij018lg1.png?width=1034&format=png&auto=webp&s=2ffce914505b1145b5546e23810241e6f0d9b399",

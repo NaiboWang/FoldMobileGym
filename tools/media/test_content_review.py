@@ -183,6 +183,27 @@ class ContentReviewTests(unittest.TestCase):
             path.write_text('{}\n')
             self.assertTrue(content_review.audit(root)['passed'])
 
+    def test_unavailable_cdn_links_are_checked_in_posts_and_manifest_only_by_digest(self):
+        from unittest.mock import patch
+        _, root, _ = self.fixture()
+        self.policy(root, b'absent media')
+        url = 'https://example.invalid/deleted-image.jpg'
+        policy_file = root / content_review.POLICY
+        policy = json.loads(policy_file.read_text())
+        policy['unavailable_post_image_sha256'] = [hashlib.sha256(url.encode()).hexdigest()]
+        policy_file.write_text(json.dumps(policy))
+        names = ['foldmobilegym/apps/Reddit/data/posts.json', 'media_sources/example.json']
+        for name in names:
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(json.dumps({'example': url}))
+        with patch.object(content_review, 'tracked_names', return_value=names):
+            report = content_review.audit(root)
+            self.assertEqual(len(report['issues']), 2)
+            self.assertNotIn(url, json.dumps(report))
+            for name in names:
+                (root / name).write_text(json.dumps({'example': ''}))
+            self.assertTrue(content_review.audit(root)['passed'])
+
     def test_unknown_content_policy_fails_closed(self):
         owner, root, value = self.fixture()
         self.policy(root, value)
