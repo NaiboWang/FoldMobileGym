@@ -318,9 +318,10 @@ node --env-file=foldagent/.env foldagent/run.mjs --task-file tasks/unfolded_stat
 
 请在同一台电脑上启动 Vite 开发或预览服务，并用本机地址（例如 `http://127.0.0.1:3100/`）进入模拟器。真实网页需要这台电脑能联网。直接打开静态 `dist`、项目介绍网站或通过局域网 IP 访问，都不能使用本机浏览器服务。此功能不依赖媒体包中的图片。
 
-安装命令会跳过 Puppeteer 额外下载 Chrome 的步骤。服务会优先使用已有的配套浏览器，也能自动寻找安装在常见位置的 Chrome、Edge 或 Chromium。如果没有识别到，请在启动 Vite 的终端里设置 `FOLDAGENT_BROWSER_PATH`，再重启服务。例如，使用 Windows PowerShell 和 Edge（请按实际安装路径调整）：
+安装命令会跳过 Puppeteer 额外下载 Chrome 的步骤。服务会优先使用已有的配套浏览器，也能自动寻找安装在常见位置的 Chrome、Edge 或 Chromium。如果没有识别到，请在启动 Vite 的终端里设置 `FOLDAGENT_BROWSER_PATH`，再重启服务。例如，从仓库根目录打开 Windows PowerShell，使用 Edge（请按实际安装路径调整）：
 
 ```powershell
+cd foldmobilegym
 $env:FOLDAGENT_BROWSER_PATH = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 npm.cmd run dev -- --host 127.0.0.1 --port 3100 --strictPort
 ```

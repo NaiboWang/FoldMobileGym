@@ -306,9 +306,10 @@ Manifest statuses such as `gui_validation_required` do not establish completed e
 
 Start the Vite dev or preview server on the same computer and use its local URL (e.g. `http://127.0.0.1:3100/`). Live sites require network access on that computer. A static copy of `dist`, the project website, or a LAN IP is not a substitute for the local browser service. The media archive does not contain live web pages.
 
-The install commands skip Puppeteer's extra Chrome download. The server can use a managed browser or a standard installation of Chrome, Edge, or Chromium. If your installation is elsewhere, set `FOLDAGENT_BROWSER_PATH` to the executable in the terminal **before restarting Vite**. Example for Windows PowerShell with Edge (adjust the path if needed):
+The install commands skip Puppeteer's extra Chrome download. The server can use a managed browser or a standard installation of Chrome, Edge, or Chromium. If your installation is elsewhere, set `FOLDAGENT_BROWSER_PATH` to the executable in the terminal **before restarting Vite**. From the repository root, run this example in Windows PowerShell with Edge (adjust the path if needed):
 
 ```powershell
+cd foldmobilegym
 $env:FOLDAGENT_BROWSER_PATH = "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 npm.cmd run dev -- --host 127.0.0.1 --port 3100 --strictPort
 ```
